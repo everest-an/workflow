@@ -1105,10 +1105,11 @@ async function startGatewayInUserSession(send?: (ch: string, data: any) => void)
     // Fast pre-filter: skip HTTP probe when port isn't listening yet (~10ms check)
     if (!(await tcpProbeGatewayPort())) {
       consecutivePortClosed++;
-      // If port has been closed for 20+ seconds after we spawned, the process
+      // If port has been closed for 45+ seconds after we spawned, the process
       // likely crashed during plugin loading.  Bail early instead of waiting
       // the full 90 s, so the caller can attempt a different recovery strategy.
-      if (consecutivePortClosed >= 10 && !launchRecently) {
+      // OpenClaw 2026.10+ can need 20-40 s of plugin loading on slower machines.
+      if (consecutivePortClosed >= 23 && !launchRecently) {
         console.warn('[gateway] Port closed for 20s after spawn — Gateway likely crashed during plugin load');
         send?.('chat:status', { type: 'gateway', message: 'Gateway process exited unexpectedly, retrying...' });
         break;

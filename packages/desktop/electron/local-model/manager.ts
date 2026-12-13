@@ -57,7 +57,7 @@ async function findFreePort(): Promise<number> {
 }
 
 /** Follow redirects (GitHub releases and Hugging Face both redirect to a CDN). */
-function openStream(url: string, rangeStart = 0, redirects = 0): Promise<http.IncomingMessage> {
+function openStreamNode(url: string, rangeStart = 0, redirects = 0): Promise<http.IncomingMessage> {
   return new Promise((resolve, reject) => {
     if (redirects > 6) {
       reject(new Error(`too many redirects: ${url}`));
@@ -70,7 +70,7 @@ function openStream(url: string, rangeStart = 0, redirects = 0): Promise<http.In
       const status = res.statusCode ?? 0;
       if (status >= 300 && status < 400 && res.headers.location) {
         res.resume();
-        openStream(new URL(res.headers.location, url).toString(), rangeStart, redirects + 1).then(resolve, reject);
+        openStreamNode(new URL(res.headers.location, url).toString(), rangeStart, redirects + 1).then(resolve, reject);
         return;
       }
       resolve(res);
@@ -78,6 +78,49 @@ function openStream(url: string, rangeStart = 0, redirects = 0): Promise<http.In
     req.on('error', reject);
     req.setTimeout(60_000, () => req.destroy(new Error('download timeout')));
   });
+}
+
+interface FetchResponse {
+  statusCode: number;
+  headers: Record<string, string | string[] | undefined>;
+  body: http.IncomingMessage;
+}
+
+/** Electron's net stack honours the OS proxy; the plain https module does not. */
+function electronNet(): any | null {
+  try {
+    // Lazy require so unit tests (pure Node) never load Electron.
+    const { net: electronNetModule } = require('electron');
+    return electronNetModule && typeof electronNetModule.request === 'function' ? electronNetModule : null;
+  } catch {
+    return null;
+  }
+}
+
+function openStreamElectron(netModule: any, url: string, rangeStart: number): Promise<FetchResponse> {
+  return new Promise((resolve, reject) => {
+    const headers: Record<string, string> = { 'User-Agent': 'WorkFlow-LocalModel/1.0' };
+    if (rangeStart > 0) headers.Range = `bytes=${rangeStart}-`;
+    const request = netModule.request({ url, method: 'GET', redirect: 'follow', headers });
+    request.on('response', (response: any) => {
+      resolve({ statusCode: response.statusCode ?? 0, headers: response.headers ?? {}, body: response });
+    });
+    request.on('error', reject);
+    request.end();
+  });
+}
+
+async function openStream(url: string, rangeStart = 0): Promise<FetchResponse> {
+  const netModule = electronNet();
+  if (netModule) {
+    try {
+      return await openStreamElectron(netModule, url, rangeStart);
+    } catch {
+      // Fall through to the plain HTTP client.
+    }
+  }
+  const res = await openStreamNode(url, rangeStart);
+  return { statusCode: res.statusCode ?? 0, headers: res.headers, body: res };
 }
 
 /** Resumable download: keeps a .part file and continues from its size. */
@@ -92,19 +135,19 @@ export async function downloadFile(
   let res = await openStream(url, start);
   if (start > 0 && res.statusCode === 416) {
     // Nothing left to fetch.
-    res.resume();
+    res.body.resume();
     renameSync(part, dest);
     return;
   }
   if (start > 0 && res.statusCode === 200) {
     // Server ignored the Range header → restart from zero.
-    res.resume();
+    res.body.resume();
     rmSync(part, { force: true });
     start = 0;
     res = await openStream(url, 0);
   }
   if (!res.statusCode || res.statusCode >= 400) {
-    res.resume();
+    res.body.resume();
     throw new Error(`HTTP ${res.statusCode} for ${url}`);
   }
 
@@ -114,14 +157,14 @@ export async function downloadFile(
   let received = start;
 
   await new Promise<void>((resolve, reject) => {
-    res.on('data', (chunk: Buffer) => {
+    res.body.on('data', (chunk: Buffer) => {
       received += chunk.length;
       onProgress?.(received, total);
     });
-    res.on('error', reject);
+    res.body.on('error', reject);
     out.on('error', reject);
     out.on('finish', resolve);
-    res.pipe(out);
+    res.body.pipe(out);
   });
 
   if (contentLength > 0 && received < total) {
