@@ -2,7 +2,8 @@
   "name": "workflow-desktop",
   "version": "0.5.0",
   "description": "WorkFlow Desktop — Visual AI agent manager with persistent memory",
-  "author": "everest-an",
+  "author": "Shenzhen San Ti An Yuan Technology Co., Ltd.",
+  "copyright": "Copyright © 2026 Shenzhen San Ti An Yuan Technology Co., Ltd.",
   "main": "dist-electron/main.js",
   "scripts": {
     "dev": "vite",
@@ -124,7 +125,16 @@
       "target": [
         "nsis"
       ],
-      "icon": "resources/icon.ico"
+      "icon": "resources/icon.ico",
+      "forceCodeSigning": true,
+      "signtoolOptions": {
+        "publisherName": "Shenzhen San Ti An Yuan Technology Co., Ltd.",
+        "certificateSubjectName": "Shenzhen San Ti An Yuan Technology Co., Ltd.",
+        "signingHashAlgorithms": [
+          "sha256"
+        ],
+        "rfc3161TimeStampServer": "http://timestamp.digicert.com"
+      }
     },
     "linux": {
       "target": [

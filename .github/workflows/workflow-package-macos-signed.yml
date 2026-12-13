@@ -1,0 +1,121 @@
+name: WorkFlow Package macOS (signed)
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: Git ref to package (branch, tag, or commit SHA)
+        required: false
+        default: main
+      notarize:
+        description: Submit to Apple notarization (requires Apple secrets)
+        type: boolean
+        default: true
+
+concurrency:
+  group: workflow-package-macos-signed-${{ github.event.inputs.git_ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: macOS ${{ matrix.arch }}
+    runs-on: macos-14
+    timeout-minutes: 60
+    concurrency:
+      group: workflow-package-macos-signed-${{ github.event.inputs.git_ref || github.ref }}-${{ matrix.arch }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.inputs.git_ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.24.0
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Ensure app-builder binary
+        run: |
+          if [ ! -f node_modules/app-builder-bin/mac/app-builder_arm64 ]; then
+            echo "app-builder_arm64 missing, installing app-builder-bin..."
+            npm install --no-audit --no-fund --no-save app-builder-bin@5.0.0
+          fi
+          ls -la node_modules/app-builder-bin/mac
+
+      - name: Import Developer ID certificate
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          if [ -z "$MAC_CERT_P12_BASE64" ]; then
+            echo "::error::MAC_CERT_P12_BASE64 is missing. Add the five Apple secrets to this repository first."
+            exit 1
+          fi
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          KEYCHAIN_PASSWORD=$(openssl rand -base64 32)
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          echo "$MAC_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MAC_CERT_PASSWORD" \
+            -T /usr/bin/codesign -T /usr/bin/productbuild
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          EXISTING="$(security list-keychains -d user | sed 's/^[[:space:]]*"//;s/"$//')"
+          security list-keychains -d user -s "$KEYCHAIN" $EXISTING
+          security default-keychain -s "$KEYCHAIN"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Build macOS package
+        working-directory: packages/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "true"
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          HC_NOTARIZE: ${{ inputs.notarize && '1' || '0' }}
+        run: |
+          npm run build
+          npx electron-builder --mac --${{ matrix.arch }} --publish never \
+            -c.mac.notarize=${{ inputs.notarize && 'true' || 'false' }} \
+            -c.beforeBuild=./scripts/skip-deps-before-build.cjs \
+            -c.buildDependenciesFromSource=false
+
+      - name: Assert macOS signature (and notarization when enabled)
+        working-directory: packages/desktop
+        env:
+          HC_NOTARIZE: ${{ inputs.notarize && '1' || '0' }}
+        run: |
+          APP=$(find release -maxdepth 2 -name "WorkFlow.app" -type d | head -n 1)
+          if [ -z "$APP" ]; then
+            echo "::error::WorkFlow.app not found"
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          spctl --assess --type execute -vv "$APP" || true
+          if [ "$HC_NOTARIZE" = "1" ]; then
+            xcrun stapler validate "$APP"
+          fi
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-macos-${{ matrix.arch }}-${{ github.run_number }}
+          if-no-files-found: error
+          path: |
+            packages/desktop/release/*.dmg
+            packages/desktop/release/*.zip
+            packages/desktop/release/latest-mac.yml
+            packages/desktop/release/*.blockmap
+            packages/desktop/release/builder-*.yml
