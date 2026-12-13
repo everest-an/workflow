@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="WorkFlow">
   <rect width="1024" height="1024" rx="228" fill="#0A0A0B"/>
-  <path
-    d="M218 346 C272 543 323 681 389 681 C451 681 484 548 512 451 C540 548 573 681 635 681 C701 681 752 543 806 346"
-    stroke="#F5F5F7"
-    stroke-width="79"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+
+  <!-- Left panel -->
+  <path d="M172 318 L470 398 L420 918 L196 978 Z"
+        fill="#F7F7F8" stroke="#F7F7F8" stroke-width="36" stroke-linejoin="round"/>
+  <path d="M300 472 L420 508 L382 850 L312 882 Z"
+        fill="#0A0A0B" stroke="#0A0A0B" stroke-width="26" stroke-linejoin="round"/>
+
+  <!-- Right panel (mirrored) -->
+  <path d="M852 318 L554 398 L604 918 L828 978 Z"
+        fill="#F7F7F8" stroke="#F7F7F8" stroke-width="36" stroke-linejoin="round"/>
+  <path d="M724 472 L604 508 L642 850 L712 882 Z"
+        fill="#0A0A0B" stroke="#0A0A0B" stroke-width="26" stroke-linejoin="round"/>
 </svg>
