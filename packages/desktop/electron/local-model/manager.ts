@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { LOCAL_MODEL_CATALOG, selectLocalModel, planSelfRepair } from './catalog';
+import { LOCAL_MODEL_CATALOG, listUsableModels, selectLocalModel, planSelfRepair } from './catalog';
 import { detectHardware } from './hardware';
 import { planLaunch, evaluatePerformance, type LaunchPlan, type PerfSample } from './tuner';
 import { resolveRuntime, selectBackend, serverBinaryName, modelUrl, assetUrl } from './runtime-assets';
@@ -320,7 +320,7 @@ export class LocalModelManager extends EventEmitter {
       const hw = detectHardware();
       const backend = selectBackend(hw);
       const selection = selectLocalModel(hw);
-      const spec =
+      let spec =
         (overrideModelId
           ? LOCAL_MODEL_CATALOG.find((m) => m.id === overrideModelId)
           : selection.model) ?? selection.model;
@@ -337,7 +337,31 @@ export class LocalModelManager extends EventEmitter {
       this.stopChild();
 
       const binary = await this.ensureRuntime(hw, backend);
-      const { modelPath, mmprojPath } = await this.ensureModel(spec);
+
+      // A missing/renamed upstream repo must not dead-end the feature: fall back
+      // to the next usable tier that downloads successfully.
+      let resolved = spec;
+      let paths: { modelPath: string; mmprojPath: string | null };
+      try {
+        paths = await this.ensureModel(resolved);
+      } catch (err) {
+        const alternatives = listUsableModels(hw, 'balanced').filter((m) => m.id !== spec.id);
+        let recovered: { spec: LocalModelSpec; paths: { modelPath: string; mmprojPath: string | null } } | null = null;
+        for (const alt of alternatives) {
+          try {
+            this.setStatus({ message: `${spec.label} source unavailable, trying ${alt.label}`, modelId: alt.id, modelLabel: alt.label });
+            recovered = { spec: alt, paths: await this.ensureModel(alt) };
+            break;
+          } catch {
+            // Try the next smaller tier.
+          }
+        }
+        if (!recovered) throw err;
+        resolved = recovered.spec;
+        paths = recovered.paths;
+      }
+      const { modelPath, mmprojPath } = paths;
+      spec = resolved;
 
       this.setStatus({ state: 'starting', message: `Starting ${spec.label}`, progress: 1 });
       const plan = await this.startServer(binary, hw, spec, modelPath, mmprojPath);

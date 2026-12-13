@@ -30,6 +30,8 @@ export interface LocalModelSpec {
   paramsB: number;
   /** Active parameters for MoE models (undefined for dense). */
   activeParamsB?: number;
+  /** Number of MoE layers, used to split experts onto the CPU when weights exceed VRAM. */
+  moeLayers?: number;
   quant: Quant;
   contextTokens: number;
   multimodal: boolean;

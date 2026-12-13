@@ -317,6 +317,13 @@ export function applyDesktopAwarenessPluginConfig(
       baseUrl: 'https://awareness.market/api/v1',
       embeddingLanguage: 'multilingual',
     },
+    // OpenClaw 2026.9+ blocks conversation-scoped hooks from non-bundled
+    // plugins unless this is set explicitly; without it auto-recall and
+    // agent_end memory capture silently do nothing.
+    hooks: {
+      ...(config.plugins.entries['openclaw-memory']?.hooks || {}),
+      allowConversationAccess: true,
+    },
   };
 
   config.plugins.allow = Array.from(new Set([...(normalizePluginAllow(config.plugins.allow) || []), ...DESKTOP_REQUIRED_PLUGINS]));
@@ -348,6 +355,13 @@ export function sanitizeDesktopAwarenessPluginConfig(config: Record<string, any>
   };
 
   if (!config.plugins) return;
+
+  // Migration for existing installs: OpenClaw 2026.9+ blocks conversation hooks
+  // from non-bundled plugins unless this flag is present.
+  const memoryEntry = config.plugins.entries?.['openclaw-memory'];
+  if (memoryEntry) {
+    memoryEntry.hooks = { ...(memoryEntry.hooks || {}), allowConversationAccess: true };
+  }
 
   const normalizedAllow = normalizePluginAllow(config.plugins.allow);
   if (normalizedAllow) config.plugins.allow = normalizedAllow;

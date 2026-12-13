@@ -38,6 +38,21 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
+ * How many MoE layers to keep on the CPU so the rest fits in VRAM.
+ * Returns 0 for dense models, unified memory, or models that already fit.
+ */
+export function planMoeOffload(model: LocalModelSpec, hw: HardwareProfile): number {
+  if (!model.activeParamsB) return 0;
+  if (hw.unifiedMemory) return 0;
+  const layers = model.moeLayers ?? 48;
+  const usableVram = Math.max(0, hw.vramGb * 0.85);
+  if (usableVram <= 0) return 0;
+  const ratio = 1 - usableVram / Math.max(1, model.downloadSizeGb);
+  if (ratio <= 0.05) return 0;
+  return Math.max(1, Math.min(layers - 4, Math.round(layers * ratio)));
+}
+
+/**
  * Build the llama-server launch plan for a machine + model.
  *
  * The plan is deliberately conservative on memory: context is capped by system
@@ -77,6 +92,15 @@ export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: Pl
     '-a',
     model.label,
   ];
+
+  // MoE models (e.g. Qwen4 35B-A3B) can be larger than VRAM. Keep the attention
+  // path on the GPU and park the expert layers on the CPU so 24 GB cards still
+  // run them (at the cost of system RAM bandwidth).
+  const moeOffload = planMoeOffload(model, hw);
+  if (moeOffload > 0) {
+    args.push('--n-cpu-moe', String(moeOffload));
+  }
+
   if (mmproj) {
     args.push('--mmproj', String(input.mmprojPath));
   }

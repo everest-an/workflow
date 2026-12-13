@@ -11,7 +11,7 @@ import {
   selectLocalModel,
 } from '../../electron/local-model/catalog';
 import type { HardwareProfile } from '../../electron/local-model/types';
-import { evaluatePerformance, planLaunch } from '../../electron/local-model/tuner';
+import { evaluatePerformance, planLaunch, planMoeOffload } from '../../electron/local-model/tuner';
 import {
   LLAMA_CPP_BUILD,
   assetUrl,
@@ -91,11 +91,16 @@ describe('local model hardware parsing', () => {
 });
 
 describe('local model selection', () => {
-  it('picks Qwen4 35B-A3B on 24 GB+ VRAM', () => {
-    const sel = selectLocalModel(hw({ vramGb: 24, ramGb: 32 }));
+  it('picks Qwen4 35B-A3B on 24 GB+ VRAM with enough RAM', () => {
+    const sel = selectLocalModel(hw({ vramGb: 24, ramGb: 64 }));
     expect(sel.model.id).toBe('qwen4-35b-a3b-abliterated');
     expect(sel.model.multimodal).toBe(true);
     expect(sel.fallback?.id).toBe('qwen3.8-27b-abliterated');
+  });
+
+  it('falls back to 27B when a 24 GB card has too little RAM for the MoE build', () => {
+    const sel = selectLocalModel(hw({ vramGb: 24, ramGb: 32 }));
+    expect(sel.model.id).toBe('qwen3.8-27b-abliterated');
   });
 
   it('picks Qwen3.8 27B on 16 GB VRAM', () => {
@@ -172,6 +177,17 @@ describe('local model launch planning', () => {
     expect(plan.args).toContain('-ngl');
     expect(plan.args).toContain('--jinja');
     expect(plan.args).toContain('--no-webui');
+  });
+
+  it('splits MoE experts onto the CPU when weights exceed VRAM', () => {
+    const plan = planLaunch(hw({ vramGb: 24, ramGb: 64, cpuCores: 16 }), ultra, {
+      port: 47803,
+      modelPath: 'ultra.gguf',
+    });
+    const index = plan.args.indexOf('--n-cpu-moe');
+    expect(index).toBeGreaterThan(-1);
+    expect(Number(plan.args[index + 1])).toBeGreaterThan(5);
+    expect(planMoeOffload(ultra, hw({ vramGb: 24, ramGb: 64 }))).toBeGreaterThan(5);
   });
 
   it('halves context and trims threads on each tuning step', () => {
