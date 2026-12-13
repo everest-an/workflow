@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@types/ws": "^8.18.1",
+    "https-proxy-agent": "^7.0.6",
     "jszip": "^3.10.1",
     "lucide-react": "^0.468.0",
     "npm": "^10.9.0",

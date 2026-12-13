@@ -5,7 +5,7 @@ import https from 'node:https';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { LOCAL_MODEL_CATALOG, listUsableModels, selectLocalModel, planSelfRepair } from './catalog';
 import { detectHardware } from './hardware';
@@ -99,61 +99,73 @@ interface FetchResponse {
   body: http.IncomingMessage;
 }
 
-/** Electron's net stack honours the OS proxy; the plain https module does not. */
-function electronNet(): any | null {
+/** Read the OS proxy: env vars first, then the Windows Internet Settings registry. */
+export function resolveProxyUrl(): string | null {
+  const env =
+    process.env.HTTPS_PROXY || process.env.https_proxy ||
+    process.env.HTTP_PROXY || process.env.http_proxy ||
+    process.env.ALL_PROXY || process.env.all_proxy;
+  if (env) return env;
+  if (process.platform !== 'win32') return null;
   try {
-    // Lazy require so unit tests (pure Node) never load Electron.
-    const { net: electronNetModule } = require('electron');
-    return electronNetModule && typeof electronNetModule.request === 'function' ? electronNetModule : null;
+    const out = execFileSync(
+      'reg',
+      ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings', '/v', 'ProxyServer'],
+      { encoding: 'utf8', windowsHide: true },
+    );
+    const line = out.split(/\r?\n/).find((l) => /ProxyServer\s+REG_SZ/i.test(l));
+    const value = line?.split(/REG_SZ\s+/i)[1]?.trim();
+    if (!value) return null;
+    const httpsEntry = value.split(';').map((s) => s.trim()).find((s) => /^https=/i.test(s));
+    return `http://${httpsEntry ? httpsEntry.split('=')[1] : value}`;
   } catch {
     return null;
   }
 }
 
-function openStreamElectron(netModule: any, url: string, rangeStart: number): Promise<FetchResponse> {
+function proxyAgent(proxy: string | null): unknown {
+  if (!proxy) return undefined;
+  try {
+    // Lazily required so unit tests never load the agent.
+    const { HttpsProxyAgent } = require('https-proxy-agent');
+    return new HttpsProxyAgent(proxy);
+  } catch {
+    return undefined;
+  }
+}
+
+async function requestUrl(
+  url: string,
+  headers: Record<string, string>,
+  proxy: string | null,
+  redirects = 0,
+): Promise<http.IncomingMessage> {
+  if (redirects > 6) throw new Error(`too many redirects: ${url}`);
+  const isHttps = url.startsWith('https:');
+
   return new Promise((resolve, reject) => {
-    const headers: Record<string, string> = { 'User-Agent': 'WorkFlow-LocalModel/1.0' };
-    if (rangeStart > 0) headers.Range = `bytes=${rangeStart}-`;
-    const request = netModule.request({ url, method: 'GET', redirect: 'follow', headers });
-    let settled = false;
-    let timer: NodeJS.Timeout | null = null;
-    const finish = (fn: () => void) => {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      fn();
-    };
-    timer = setTimeout(() => {
-      try {
-        request.abort();
-      } catch {
-        // ignore
+    const lib = isHttps ? https : http;
+    const options: Record<string, unknown> = { headers };
+    const agent = isHttps ? proxyAgent(proxy) : undefined;
+    if (agent) options.agent = agent;
+    const req = lib.get(url, options, (res) => {
+      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        res.resume();
+        requestUrl(new URL(res.headers.location, url).toString(), headers, proxy, redirects + 1).then(resolve, reject);
+        return;
       }
-      finish(() => reject(new Error(`electron net timeout: ${url}`)));
-    }, 30_000);
-    request.on('response', (response: any) => {
-      // Attach a no-op error handler immediately: Electron emits response errors
-      // asynchronously, and an unhandled 'error' event terminates the process.
-      response.on('error', () => undefined);
-      finish(() =>
-        resolve({ statusCode: response.statusCode ?? 0, headers: response.headers ?? {}, body: response }),
-      );
+      resolve(res);
     });
-    request.on('error', (err: Error) => finish(() => reject(err)));
-    request.end();
+    req.on('error', reject);
+    req.setTimeout(60_000, () => req.destroy(new Error(`download timeout: ${url}`)));
   });
 }
 
 async function openStream(url: string, rangeStart = 0): Promise<FetchResponse> {
-  const netModule = electronNet();
-  if (netModule) {
-    try {
-      return await openStreamElectron(netModule, url, rangeStart);
-    } catch {
-      // Fall through to the plain HTTP client.
-    }
-  }
-  const res = await openStreamNode(url, rangeStart);
+  const headers: Record<string, string> = { 'User-Agent': 'WorkFlow-LocalModel/1.0' };
+  if (rangeStart > 0) headers.Range = `bytes=${rangeStart}-`;
+  const proxy = resolveProxyUrl();
+  const res = await requestUrl(url, headers, proxy);
   return { statusCode: res.statusCode ?? 0, headers: res.headers, body: res };
 }
 
