@@ -268,13 +268,16 @@ export class LocalModelManager extends EventEmitter {
     spec: LocalModelSpec,
     modelPath: string,
     mmprojPath: string | null,
+    startStep = 0,
   ): Promise<LaunchPlan> {
-    const port = await findFreePort();
     let lastError: Error | null = null;
 
-    for (let step = 0; step <= 3; step++) {
+    for (let step = Math.max(0, Math.min(3, startStep)); step <= 3; step++) {
+      // A fresh port per attempt: the previous llama-server needs a moment to
+      // release its socket after being killed.
+      const port = await findFreePort();
       const plan = planLaunch(hw, spec, { port, modelPath, mmprojPath, step });
-      log(this.opts, `[local-model] starting ${spec.id} step ${step} ctx ${plan.ctx}`);
+      log(this.opts, `[local-model] starting ${spec.id} step ${step} ctx ${plan.ctx} port ${port}`);
       const child = spawn(binary, plan.args, {
         cwd: path.dirname(modelPath),
         windowsHide: true,
@@ -330,6 +333,9 @@ export class LocalModelManager extends EventEmitter {
         modelLabel: spec.label,
       });
 
+      // Never run two llama-server instances side by side.
+      this.stopChild();
+
       const binary = await this.ensureRuntime(hw, backend);
       const { modelPath, mmprojPath } = await this.ensureModel(spec);
 
@@ -382,10 +388,11 @@ export class LocalModelManager extends EventEmitter {
     const modelPath = path.join(this.dir('models'), model.ggufFile);
     const mmprojPath = model.mmprojFile ? path.join(this.dir('models'), model.mmprojFile) : null;
     const binary = await this.ensureRuntime(hw, selectBackend(hw));
-    const plan = await this.startServer(binary, hw, model, modelPath, mmprojPath);
+    // Start at the next step down so "retune" actually reduces load.
+    const plan = await this.startServer(binary, hw, model, modelPath, mmprojPath, Math.min(3, step + 1));
     this.setStatus({
       state: 'ready',
-      message: `${model.label} retuned (ctx ${plan.ctx}, step ${Math.max(step, plan.step)})`,
+      message: `${model.label} retuned (ctx ${plan.ctx}, step ${plan.step})`,
       port: plan.port,
       baseUrl: localBaseUrl(plan.port),
     });

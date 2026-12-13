@@ -796,6 +796,16 @@ export function registerChannelConfigHandlers(deps: {
       ensureChannelManifestMetadata(safeOpenclawId, deps.home);
 
       if (saveStrategy === 'json-direct') {
+        // Never persist a channel whose plugin failed to install: OpenClaw
+        // rejects the whole config ("unknown channel id") and the Gateway
+        // refuses to start, which breaks every chat turn.
+        const pluginManifest = path.join(deps.home, '.openclaw', 'extensions', safeOpenclawId, 'package.json');
+        if (pluginInstallError && !fs.existsSync(pluginManifest)) {
+          return {
+            success: false,
+            error: `Channel plugin "${pluginPkg}" is not installed: ${pluginInstallError.slice(0, 300)}`,
+          };
+        }
         const configPath = path.join(deps.home, '.openclaw', 'openclaw.json');
         let existing: any = {};
         try { existing = JSON.parse(fs.readFileSync(configPath, 'utf8')); } catch {}

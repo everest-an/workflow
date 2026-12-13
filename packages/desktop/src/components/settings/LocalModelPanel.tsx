@@ -49,6 +49,7 @@ export default function LocalModelPanel() {
   const state = status?.state ?? 'idle';
   const hardware = status?.hardware;
   const ready = state === 'ready';
+  const available = Boolean(api?.localModelEnsure);
 
   return (
     <section className="ui-surface border border-white/[0.06] rounded-2xl p-5 space-y-4">
@@ -105,7 +106,7 @@ export default function LocalModelPanel() {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || !available}
           onClick={() => run(() => api!.localModelEnsure!())}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-medium bg-white text-zinc-900 hover:bg-zinc-200 disabled:opacity-50 transition-colors"
         >
@@ -113,7 +114,7 @@ export default function LocalModelPanel() {
         </button>
         <button
           type="button"
-          disabled={busy || !ready}
+          disabled={busy || !available || !ready}
           onClick={() => run(() => api!.localModelRetune!())}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-medium border border-white/15 text-zinc-200 hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
         >
@@ -121,7 +122,7 @@ export default function LocalModelPanel() {
         </button>
         <button
           type="button"
-          disabled={busy || !ready}
+          disabled={busy || !available || !ready}
           onClick={() => run(() => api!.localModelStop!())}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-medium border border-white/10 text-zinc-400 hover:bg-white/[0.04] disabled:opacity-40 transition-colors"
         >
@@ -130,7 +131,7 @@ export default function LocalModelPanel() {
         {state === 'error' && (
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || !available}
             onClick={() => run(() => api!.localModelEnsure!())}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[13px] font-medium border border-white/15 text-zinc-200 hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
           >

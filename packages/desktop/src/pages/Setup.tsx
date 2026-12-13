@@ -265,6 +265,25 @@ export default function SetupWizard({ onComplete }: SetupProps) {
         setStep('memory');
         return;
       }
+      // No cloud provider configured: default to the bundled local model and
+      // skip the selection step entirely. The manager downloads in the
+      // background and writes the provider once it is ready. Builds without
+      // the bundled runtime (and test harnesses) keep the selection step.
+      const canBundleLocal = typeof (api as any).localModelEnsure === 'function';
+      if (!canBundleLocal) {
+        setSkippedModelStep(false);
+        setStep('model');
+        return;
+      }
+      setExistingConfig({ hasProviders: false, primaryModel: 'workflow-local' });
+      setSkippedModelStep(true);
+      try {
+        void (api as any).localModelEnsure();
+      } catch {
+        // Best-effort: the Models page exposes a manual start/repair button.
+      }
+      setStep('memory');
+      return;
     }
     setSkippedModelStep(false);
     setStep('model');
