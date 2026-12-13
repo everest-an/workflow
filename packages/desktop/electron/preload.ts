@@ -312,6 +312,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   modelsReadProviders: () => ipcRenderer.invoke('models:read-providers'),
   modelsDiscover: (input: { providerKey: string; baseUrl: string; apiKey?: string }) => ipcRenderer.invoke('models:discover', input),
 
+  // Bundled local model
+  localModelGetStatus: () => ipcRenderer.invoke('local-model:get-status'),
+  localModelEnsure: (input?: { modelId?: string }) => ipcRenderer.invoke('local-model:ensure', input),
+  localModelStop: () => ipcRenderer.invoke('local-model:stop'),
+  localModelRetune: () => ipcRenderer.invoke('local-model:retune'),
+  onLocalModelStatus: (callback: (status: any) => void) => {
+    const listener = (_e: any, status: any) => callback(status);
+    ipcRenderer.on('local-model:status', listener);
+    return () => ipcRenderer.removeListener('local-model:status', listener);
+  },
+
   // Security audit
   securityCheck: () => ipcRenderer.invoke('security:check'),
 

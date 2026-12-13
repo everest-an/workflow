@@ -1,0 +1,115 @@
+import type { HardwareProfile, LocalModelSpec } from './types';
+
+export interface LaunchPlan {
+  model: LocalModelSpec;
+  port: number;
+  /** Served context window. */
+  ctx: number;
+  threads: number;
+  /** -1 / 99 means "all layers on GPU"; 0 means CPU only. */
+  gpuLayers: number;
+  mmproj: boolean;
+  /** llama-server CLI arguments (without the binary). */
+  args: string[];
+  /** Tuning step this plan was generated at (0 = first launch). */
+  step: number;
+}
+
+export interface PlanInput {
+  port: number;
+  modelPath: string;
+  mmprojPath?: string | null;
+  /** Retry step: 0 first launch, 1..n after a "tune" verdict. */
+  step?: number;
+}
+
+const MIN_CTX = 4096;
+
+function baseContextFor(hw: HardwareProfile): number {
+  if (hw.ramGb >= 96) return 131_072;
+  if (hw.ramGb >= 64) return 65_536;
+  if (hw.ramGb >= 32) return 32_768;
+  if (hw.ramGb >= 16) return 16_384;
+  return 8_192;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+/**
+ * Build the llama-server launch plan for a machine + model.
+ *
+ * The plan is deliberately conservative on memory: context is capped by system
+ * RAM (long contexts are KV-cache hungry), and each "tune" step halves context
+ * and trims threads before any GPU layer is moved back to the CPU.
+ */
+export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: PlanInput): LaunchPlan {
+  const step = Math.max(0, Math.min(3, input.step ?? 0));
+  const wanted = Math.min(model.contextTokens, baseContextFor(hw));
+  const ctx = Math.max(MIN_CTX, Math.floor(wanted / 2 ** step));
+
+  const cpuThreads = clamp(hw.cpuCores - 1, 4, 16);
+  const threads = Math.max(2, cpuThreads - step * 2);
+
+  const gpuAvailable = hw.vramGb > 0 || hw.unifiedMemory;
+  const allLayers = 99;
+  const gpuLayers = !gpuAvailable ? 0 : step >= 3 ? Math.floor(allLayers / 4) : allLayers;
+
+  const mmproj = Boolean(model.multimodal && input.mmprojPath);
+
+  const args = [
+    '--host',
+    '127.0.0.1',
+    '--port',
+    String(input.port),
+    '-m',
+    input.modelPath,
+    '-c',
+    String(ctx),
+    '-t',
+    String(threads),
+    '-ngl',
+    String(gpuLayers),
+    // Keep the HTTP layer predictable for OpenAI-compatible clients.
+    '--jinja',
+    '--no-webui',
+    '-a',
+    model.label,
+  ];
+  if (mmproj) {
+    args.push('--mmproj', String(input.mmprojPath));
+  }
+
+  return { model, port: input.port, ctx, threads, gpuLayers, mmproj, args, step };
+}
+
+export type PerfVerdict = 'ok' | 'tune' | 'downgrade';
+
+export interface PerfSample {
+  /** Time to first streamed token, milliseconds. */
+  firstTokenMs: number;
+  /** Decode throughput, tokens per second. */
+  tokensPerSec: number;
+  /** Number of measurements collected so far (warmup is ignored). */
+  samples: number;
+}
+
+/**
+ * Decide whether the running model is healthy.
+ *
+ * - warmup samples (<3) never trigger action
+ * - "tune" = downgrade context/threads first (cheap, keeps model quality)
+ * - "downgrade" = the model is structurally too big for this machine
+ */
+export function evaluatePerformance(sample: PerfSample): PerfVerdict {
+  if (sample.samples < 3) return 'ok';
+  if (sample.tokensPerSec < 3.5 || sample.firstTokenMs > 12_000) return 'downgrade';
+  if (sample.tokensPerSec < 7 || sample.firstTokenMs > 5_000) return 'tune';
+  return 'ok';
+}
+
+/** True when there is no cheaper tuning step left and a smaller model is required. */
+export function isTuningExhausted(plan: LaunchPlan): boolean {
+  return plan.step >= 3;
+}

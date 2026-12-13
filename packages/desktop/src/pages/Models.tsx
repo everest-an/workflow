@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, Database, Loader2, Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import PasswordInput from '../components/PasswordInput';
 import ProviderIcon from '../components/ProviderIcon';
+import LocalModelPanel from '../components/settings/LocalModelPanel';
 import { SettingsModalShell, SettingsSection } from '../components/settings/SettingsPrimitives';
 import { useI18n } from '../lib/i18n';
 import {
@@ -556,6 +557,8 @@ export default function Models() {
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] relative z-10">
           <div className="space-y-6">
+            <LocalModelPanel />
+
             <SettingsSection title={t('models.providers', 'Providers')}>
               <div className="p-1 space-y-4">
                 <div className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">{t('models.pickProviderHint', 'Click any provider card to open its setup dialog. The main page should stay clean; detailed settings live in the popup.')}</div>

@@ -55,6 +55,7 @@ import { registerCronHandlers } from './ipc/register-cron-handlers';
 // sessions_spawn tool. See docs/features/team-tasks/08-CHAT-FIRST-REDESIGN.md
 import { registerFileDialogHandlers } from './ipc/register-file-dialog-handlers';
 import { registerGatewayHandlers } from './ipc/register-gateway-handlers';
+import { registerLocalModelHandlers, stopLocalModel } from './ipc/register-local-model-handlers';
 import { registerMemoryHandlers } from './ipc/register-memory-handlers';
 import { registerOpenClawConfigHandlers } from './ipc/register-openclaw-config-handlers';
 import { registerRuntimeHealthHandlers } from './ipc/register-runtime-health-handlers';
@@ -2345,6 +2346,7 @@ registerGatewayHandlers({
   isGatewayRunningOutput: (output) => isGatewayRunningOutput(output ?? null),
 });
 registerMemoryHandlers();
+registerLocalModelHandlers();
 registerFileDialogHandlers();
 registerShellHandlers();
 registerFixOpenClawHandlers({
@@ -2828,6 +2830,7 @@ app.on('before-quit', (e: Event) => {
     return;
   }
   isQuitting = true;
+  stopLocalModel();
   stopGatewayHealthMonitor();
   daemonWatchdog.stopDaemonWatchdog();
   // Force-kill any shell children (e.g. hung `openclaw skills list --json`) that

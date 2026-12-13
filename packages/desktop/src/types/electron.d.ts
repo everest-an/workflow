@@ -1,3 +1,23 @@
+export interface LocalModelStatusPayload {
+  state: 'idle' | 'checking' | 'downloading' | 'starting' | 'ready' | 'error';
+  message: string;
+  progress: number;
+  modelId?: string;
+  modelLabel?: string;
+  port?: number;
+  baseUrl?: string;
+  error?: string;
+  hardware?: {
+    platform: string;
+    arch: string;
+    ramGb: number;
+    vramGb: number;
+    gpuName: string | null;
+    unifiedMemory: boolean;
+    cpuCores: number;
+  };
+}
+
 export interface CronAddRequest {
   name?: string;
   description?: string;
@@ -170,6 +190,11 @@ export interface ElectronAPI {
   bootstrap?: () => Promise<{ success: boolean; output?: string | null }>;
   modelsReadProviders?: () => Promise<{ success: boolean; providers: Array<{ key: string; baseUrl: string; apiType?: string; hasApiKey: boolean; models: Array<{ id: string; name: string }> }>; primaryModel: string }>;
   modelsDiscover?: (input: { providerKey: string; baseUrl: string; apiKey?: string }) => Promise<{ success: boolean; models: Array<{ id: string; name: string }>; error?: string }>;
+  localModelGetStatus?: () => Promise<LocalModelStatusPayload>;
+  localModelEnsure?: (input?: { modelId?: string }) => Promise<LocalModelStatusPayload>;
+  localModelStop?: () => Promise<LocalModelStatusPayload>;
+  localModelRetune?: () => Promise<LocalModelStatusPayload>;
+  onLocalModelStatus?: (callback: (status: LocalModelStatusPayload) => void) => (() => void);
   memoryLearningStatus?: (opts?: { agentId?: string; workspacePath?: string }) => Promise<{
     success: boolean;
     rootDir?: string;

@@ -1,0 +1,415 @@
+import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import https from 'node:https';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { LOCAL_MODEL_CATALOG, selectLocalModel, planSelfRepair } from './catalog';
+import { detectHardware } from './hardware';
+import { planLaunch, evaluatePerformance, type LaunchPlan, type PerfSample } from './tuner';
+import { resolveRuntime, selectBackend, serverBinaryName, modelUrl, assetUrl } from './runtime-assets';
+import { buildOpenClawPatch, localBaseUrl } from './provider';
+import type { HardwareProfile, LocalModelSpec } from './types';
+
+export type LocalModelState = 'idle' | 'checking' | 'downloading' | 'starting' | 'ready' | 'error';
+
+export interface LocalModelStatus {
+  state: LocalModelState;
+  message: string;
+  progress: number;
+  modelId?: string;
+  modelLabel?: string;
+  port?: number;
+  baseUrl?: string;
+  hardware?: HardwareProfile;
+  error?: string;
+}
+
+export interface ManagerOptions {
+  /** Directory for runtime, weights and logs. Usually app.getPath('userData')/local-model. */
+  dataDir: string;
+  /** Persist the provider patch (openclaw.json) when the server is ready. */
+  onProviderReady?: (patch: ReturnType<typeof buildOpenClawPatch>, port: number) => Promise<void> | void;
+  logger?: (line: string) => void;
+}
+
+const HEALTH_TIMEOUT_MS = 120_000;
+const HEALTH_POLL_MS = 750;
+
+function log(o: ManagerOptions, line: string) {
+  o.logger?.(line);
+}
+
+async function findFreePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const address = srv.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      srv.close(() => (port ? resolve(port) : reject(new Error('no free port'))));
+    });
+  });
+}
+
+/** Follow redirects (GitHub releases and Hugging Face both redirect to a CDN). */
+function openStream(url: string, rangeStart = 0, redirects = 0): Promise<http.IncomingMessage> {
+  return new Promise((resolve, reject) => {
+    if (redirects > 6) {
+      reject(new Error(`too many redirects: ${url}`));
+      return;
+    }
+    const lib = url.startsWith('https:') ? https : http;
+    const headers: Record<string, string> = { 'User-Agent': 'WorkFlow-LocalModel/1.0' };
+    if (rangeStart > 0) headers.Range = `bytes=${rangeStart}-`;
+    const req = lib.get(url, { headers }, (res) => {
+      const status = res.statusCode ?? 0;
+      if (status >= 300 && status < 400 && res.headers.location) {
+        res.resume();
+        openStream(new URL(res.headers.location, url).toString(), rangeStart, redirects + 1).then(resolve, reject);
+        return;
+      }
+      resolve(res);
+    });
+    req.on('error', reject);
+    req.setTimeout(60_000, () => req.destroy(new Error('download timeout')));
+  });
+}
+
+/** Resumable download: keeps a .part file and continues from its size. */
+export async function downloadFile(
+  url: string,
+  dest: string,
+  onProgress?: (received: number, total: number) => void,
+): Promise<void> {
+  const part = `${dest}.part`;
+  let start = existsSync(part) ? statSync(part).size : 0;
+
+  let res = await openStream(url, start);
+  if (start > 0 && res.statusCode === 416) {
+    // Nothing left to fetch.
+    res.resume();
+    renameSync(part, dest);
+    return;
+  }
+  if (start > 0 && res.statusCode === 200) {
+    // Server ignored the Range header → restart from zero.
+    res.resume();
+    rmSync(part, { force: true });
+    start = 0;
+    res = await openStream(url, 0);
+  }
+  if (!res.statusCode || res.statusCode >= 400) {
+    res.resume();
+    throw new Error(`HTTP ${res.statusCode} for ${url}`);
+  }
+
+  const contentLength = Number(res.headers['content-length'] || 0);
+  const total = contentLength + start;
+  const out = createWriteStream(part, { flags: start > 0 ? 'a' : 'w' });
+  let received = start;
+
+  await new Promise<void>((resolve, reject) => {
+    res.on('data', (chunk: Buffer) => {
+      received += chunk.length;
+      onProgress?.(received, total);
+    });
+    res.on('error', reject);
+    out.on('error', reject);
+    out.on('finish', resolve);
+    res.pipe(out);
+  });
+
+  if (contentLength > 0 && received < total) {
+    throw new Error(`incomplete download: ${received}/${total}`);
+  }
+  renameSync(part, dest);
+}
+
+async function extractArchive(archivePath: string, destDir: string, kind: 'zip' | 'tar.gz'): Promise<void> {
+  mkdirSync(destDir, { recursive: true });
+  const platform = process.platform;
+  const run = (cmd: string, args: string[]) =>
+    new Promise<void>((resolve, reject) => {
+      const child = spawn(cmd, args, { windowsHide: true });
+      let stderr = '';
+      child.stderr.on('data', (b) => (stderr += String(b)));
+      child.on('error', reject);
+      child.on('close', (code) => (code === 0 ? resolve() : reject(new Error(stderr || `${cmd} exited ${code}`))));
+    });
+
+  if (kind === 'zip') {
+    if (platform === 'win32') {
+      await run('powershell.exe', [
+        '-NoProfile',
+        '-Command',
+        `Expand-Archive -LiteralPath "${archivePath}" -DestinationPath "${destDir}" -Force`,
+      ]);
+    } else {
+      await run('unzip', ['-o', archivePath, '-d', destDir]);
+    }
+    return;
+  }
+  await run('tar', ['-xzf', archivePath, '-C', destDir]);
+}
+
+function httpGetStatus(url: string, timeoutMs = 3000): Promise<number> {
+  return new Promise((resolve) => {
+    const req = http.get(url, { timeout: timeoutMs }, (res) => {
+      res.resume();
+      resolve(res.statusCode ?? 0);
+    });
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(0);
+    });
+    req.on('error', () => resolve(0));
+  });
+}
+
+function findServerBinary(root: string, platform: HardwareProfile['platform']): string | null {
+  const name = serverBinaryName(platform);
+  const candidates = [
+    path.join(root, name),
+    path.join(root, 'build', 'bin', name),
+    path.join(root, 'bin', name),
+  ];
+  return candidates.find((p) => existsSync(p)) ?? null;
+}
+
+export class LocalModelManager extends EventEmitter {
+  private readonly opts: ManagerOptions;
+  private status: LocalModelStatus = { state: 'idle', message: 'Not started', progress: 0 };
+  private child: ChildProcess | null = null;
+  private plan: LaunchPlan | null = null;
+  private currentModel: LocalModelSpec | null = null;
+  private perfWindow: PerfSample[] = [];
+
+  constructor(opts: ManagerOptions) {
+    super();
+    this.opts = opts;
+  }
+
+  getStatus(): LocalModelStatus {
+    return { ...this.status };
+  }
+
+  private setStatus(next: Partial<LocalModelStatus>) {
+    this.status = { ...this.status, ...next };
+    this.emit('status', this.getStatus());
+  }
+
+  private dir(...parts: string[]): string {
+    return path.join(this.opts.dataDir, ...parts);
+  }
+
+  private async ensureRuntime(hw: HardwareProfile, backend: ReturnType<typeof selectBackend>): Promise<string> {
+    const bundle = resolveRuntime(hw, backend);
+    const targetDir = this.dir('runtime', bundle.main.replace(/\.(zip|tar\.gz)$/, ''));
+    const existing = findServerBinary(targetDir, hw.platform);
+    if (existing) return existing;
+
+    mkdirSync(targetDir, { recursive: true });
+    const downloads = this.dir('downloads');
+    mkdirSync(downloads, { recursive: true });
+
+    const archive = path.join(downloads, bundle.main);
+    if (!existsSync(archive)) {
+      log(this.opts, `[local-model] downloading runtime ${bundle.main}`);
+      await downloadFile(assetUrl(bundle.main), archive, (received, total) => {
+        this.setStatus({ state: 'downloading', message: 'Downloading llama.cpp runtime', progress: total ? received / total : 0 });
+      });
+    }
+    await extractArchive(archive, targetDir, bundle.archive);
+
+    for (const extra of bundle.extras) {
+      const extraArchive = path.join(downloads, extra);
+      if (!existsSync(extraArchive)) {
+        await downloadFile(assetUrl(extra), extraArchive);
+      }
+      await extractArchive(extraArchive, targetDir, 'zip');
+    }
+
+    const found = findServerBinary(targetDir, hw.platform);
+    if (!found) throw new Error(`llama-server not found after extracting ${bundle.main}`);
+    if (hw.platform !== 'win32') {
+      await fs.chmod(found, 0o755).catch(() => undefined);
+    }
+    return found;
+  }
+
+  private async ensureModel(spec: LocalModelSpec): Promise<{ modelPath: string; mmprojPath: string | null }> {
+    const modelDir = this.dir('models');
+    mkdirSync(modelDir, { recursive: true });
+    const modelPath = path.join(modelDir, spec.ggufFile);
+    if (!existsSync(modelPath)) {
+      log(this.opts, `[local-model] downloading weights ${spec.hfRepo}/${spec.ggufFile}`);
+      await downloadFile(modelUrl(spec), modelPath, (received, total) => {
+        this.setStatus({ state: 'downloading', message: `Downloading ${spec.label}`, progress: total ? received / total : 0 });
+      });
+    }
+    let mmprojPath: string | null = null;
+    if (spec.multimodal && spec.mmprojFile) {
+      mmprojPath = path.join(modelDir, spec.mmprojFile);
+      if (!existsSync(mmprojPath)) {
+        await downloadFile(modelUrl(spec, spec.mmprojFile), mmprojPath);
+      }
+    }
+    return { modelPath, mmprojPath };
+  }
+
+  private async startServer(
+    binary: string,
+    hw: HardwareProfile,
+    spec: LocalModelSpec,
+    modelPath: string,
+    mmprojPath: string | null,
+  ): Promise<LaunchPlan> {
+    const port = await findFreePort();
+    let lastError: Error | null = null;
+
+    for (let step = 0; step <= 3; step++) {
+      const plan = planLaunch(hw, spec, { port, modelPath, mmprojPath, step });
+      log(this.opts, `[local-model] starting ${spec.id} step ${step} ctx ${plan.ctx}`);
+      const child = spawn(binary, plan.args, {
+        cwd: path.dirname(modelPath),
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, LLAMA_LOG_LEVEL: 'warn' },
+      });
+      this.child = child;
+      child.stderr?.on('data', (b) => log(this.opts, `[llama-server] ${String(b).trimEnd()}`));
+      child.stdout?.on('data', (b) => log(this.opts, `[llama-server] ${String(b).trimEnd()}`));
+
+      const healthy = await this.waitForHealth(port, child);
+      if (healthy) {
+        this.plan = plan;
+        this.currentModel = spec;
+        return plan;
+      }
+      lastError = new Error(`llama-server did not become healthy at step ${step}`);
+      this.stopChild();
+    }
+    throw lastError ?? new Error('failed to start local model');
+  }
+
+  private async waitForHealth(port: number, child: ChildProcess): Promise<boolean> {
+    const deadline = Date.now() + HEALTH_TIMEOUT_MS;
+    let exited = false;
+    child.once('exit', () => (exited = true));
+    while (Date.now() < deadline) {
+      if (exited) return false;
+      const code = await httpGetStatus(`http://127.0.0.1:${port}/health`);
+      if (code === 200) return true;
+      await new Promise((r) => setTimeout(r, HEALTH_POLL_MS));
+    }
+    return false;
+  }
+
+  /** Ensure the local model is downloaded, running and wired into openclaw.json. */
+  async ensure(overrideModelId?: string): Promise<LocalModelStatus> {
+    try {
+      this.setStatus({ state: 'checking', message: 'Detecting hardware', progress: 0, error: undefined });
+      const hw = detectHardware();
+      const backend = selectBackend(hw);
+      const selection = selectLocalModel(hw);
+      const spec =
+        (overrideModelId
+          ? LOCAL_MODEL_CATALOG.find((m) => m.id === overrideModelId)
+          : selection.model) ?? selection.model;
+
+      this.setStatus({
+        state: 'downloading',
+        message: selection.reason,
+        hardware: hw,
+        modelId: spec.id,
+        modelLabel: spec.label,
+      });
+
+      const binary = await this.ensureRuntime(hw, backend);
+      const { modelPath, mmprojPath } = await this.ensureModel(spec);
+
+      this.setStatus({ state: 'starting', message: `Starting ${spec.label}`, progress: 1 });
+      const plan = await this.startServer(binary, hw, spec, modelPath, mmprojPath);
+
+      const patch = buildOpenClawPatch(plan.port, spec, plan.ctx);
+      await this.opts.onProviderReady?.(patch, plan.port);
+
+      this.setStatus({
+        state: 'ready',
+        message: `${spec.label} ready (${plan.ctx} ctx, ${backend})`,
+        progress: 1,
+        port: plan.port,
+        baseUrl: localBaseUrl(plan.port),
+      });
+      return this.getStatus();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.setStatus({ state: 'error', message, error: message, progress: 0 });
+      return this.getStatus();
+    }
+  }
+
+  /**
+   * Feed live latency/throughput samples. Returns what the caller should do:
+   * retune parameters, switch to a smaller model, or keep running.
+   */
+  recordPerformance(sample: PerfSample): 'ok' | 'tune' | 'downgrade' | 'exhausted' {
+    this.perfWindow.push(sample);
+    if (this.perfWindow.length > 8) this.perfWindow.shift();
+    const avg: PerfSample = {
+      samples: sample.samples,
+      firstTokenMs: this.perfWindow.reduce((s, x) => s + x.firstTokenMs, 0) / this.perfWindow.length,
+      tokensPerSec: this.perfWindow.reduce((s, x) => s + x.tokensPerSec, 0) / this.perfWindow.length,
+    };
+    const verdict = evaluatePerformance(avg);
+    if (verdict !== 'downgrade') return verdict;
+    if (this.plan && this.plan.step < 3) return 'tune';
+    if (this.currentModel && planSelfRepair(this.currentModel, detectHardware())) return 'downgrade';
+    return 'exhausted';
+  }
+
+  /** Restart with a smaller tuning step (same model). */
+  async retune(): Promise<LocalModelStatus> {
+    if (!this.plan) return this.getStatus();
+    const { model, step } = this.plan;
+    this.stopChild();
+    const hw = detectHardware();
+    const modelPath = path.join(this.dir('models'), model.ggufFile);
+    const mmprojPath = model.mmprojFile ? path.join(this.dir('models'), model.mmprojFile) : null;
+    const binary = await this.ensureRuntime(hw, selectBackend(hw));
+    const plan = await this.startServer(binary, hw, model, modelPath, mmprojPath);
+    this.setStatus({
+      state: 'ready',
+      message: `${model.label} retuned (ctx ${plan.ctx}, step ${Math.max(step, plan.step)})`,
+      port: plan.port,
+      baseUrl: localBaseUrl(plan.port),
+    });
+    return this.getStatus();
+  }
+
+  private stopChild(): void {
+    if (this.child && !this.child.killed) this.child.kill();
+    this.child = null;
+  }
+
+  stop(): void {
+    this.stopChild();
+    if (this.status.state === 'ready') {
+      this.setStatus({ state: 'idle', message: 'Stopped' });
+    }
+  }
+}
+
+/** Default data directory helper for main-process wiring. */
+export function defaultLocalModelDir(userDataDir: string): string {
+  return path.join(userDataDir, 'local-model');
+}
+
+export function localModelTmpDir(): string {
+  return path.join(os.tmpdir(), 'workflow-local-model');
+}
