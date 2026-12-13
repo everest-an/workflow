@@ -124,7 +124,7 @@ const gatewayHealthMonitor = createGatewayHealthMonitor({
   selfHealCooldownMs: GATEWAY_REPAIR_KICKOFF_COOLDOWN_MS,
 });
 
-function hasOtherOCTAgentProcess(): boolean {
+function hasOtherWorkFlowProcess(): boolean {
   if (process.platform !== 'win32') return true;
   try {
     const output = execFileSync(
@@ -132,7 +132,7 @@ function hasOtherOCTAgentProcess(): boolean {
       [
         '-NoProfile',
         '-Command',
-        `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'OCT-Agent.exe' -and $_.ProcessId -ne ${process.pid} } | Select-Object -First 1 -ExpandProperty ProcessId`,
+        `$names = @('WorkFlow.exe','OCT-Agent.exe','OCT.exe'); Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name -and $_.ProcessId -ne ${process.pid} } | Select-Object -First 1 -ExpandProperty ProcessId`,
       ],
       { encoding: 'utf8', windowsHide: true, timeout: 5000 },
     );
@@ -145,10 +145,10 @@ function hasOtherOCTAgentProcess(): boolean {
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!gotSingleInstanceLock) {
-  if (hasOtherOCTAgentProcess()) {
+  if (hasOtherWorkFlowProcess()) {
     app.quit();
   } else {
-    console.warn('[desktop] Single-instance lock was held but no other OCT-Agent.exe process was found; continuing startup.');
+    console.warn('[desktop] Single-instance lock was held but no other WorkFlow.exe (or legacy OCT-Agent.exe/OCT.exe) process was found; continuing startup.');
   }
 }
 
@@ -252,7 +252,7 @@ function createWindow() {
     void dialog.showMessageBox(mainWindow, {
       type: 'warning',
       title: 'Upgrade In Progress',
-      message: 'OCT is upgrading components right now.',
+      message: 'WorkFlow is upgrading components right now.',
       detail: 'Please keep this window open until the upgrade finishes. Leaving now can interrupt the upgrade and corrupt runtime files.',
       buttons: ['OK'],
       defaultId: 0,
@@ -432,7 +432,7 @@ function repairOpenClawConfigFile() {
 
     // OpenClaw 2026.9+ moved legacy `agents.defaults.models` (a map of model
     // overrides) to `agents.defaults.modelPolicy.allow`; its doctor auto-migrates
-    // it on startup. We apply the same migration proactively so OCT config repair
+    // it on startup. We apply the same migration proactively so WorkFlow config repair
     // never re-introduces the legacy shape that would trigger repeated migration.
     migrateLegacyAgentDefaultModels(current);
 
@@ -1135,7 +1135,7 @@ async function startGatewayInUserSession(send?: (ch: string, data: any) => void)
 
   return {
     ok: false,
-    error: 'OCT could not start the local Gateway automatically. Please check Settings → Gateway and try again.',
+    error: 'WorkFlow could not start the local Gateway automatically. Please check Settings → Gateway and try again.',
   };
 }
 
@@ -1391,8 +1391,8 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
         return {
           ok: false,
           error: isGatewayPermissionError(message)
-            ? 'OCT could not install the Windows Gateway service because administrator permission was denied, and the temporary Gateway fallback also failed. Please reopen the app as administrator once, then try again.'
-            : 'OCT could not install the Windows Gateway service automatically, and the temporary Gateway fallback also failed. Please reopen the app once and try again, or use Settings → Gateway for manual repair.',
+            ? 'WorkFlow could not install the Windows Gateway service because administrator permission was denied, and the temporary Gateway fallback also failed. Please reopen the app as administrator once, then try again.'
+            : 'WorkFlow could not install the Windows Gateway service automatically, and the temporary Gateway fallback also failed. Please reopen the app once and try again, or use Settings → Gateway for manual repair.',
         };
       }
       return {
@@ -1429,13 +1429,13 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
           return {
             ok: false,
             error: isGatewayPermissionError(repairMessage)
-              ? 'OCT could not repair the Windows Gateway service because administrator permission was denied, and the temporary Gateway fallback also failed. Please reopen the app as administrator once, then try again.'
-              : 'OCT could not repair the Windows Gateway service automatically, and the temporary Gateway fallback also failed. Please reopen the app once and try again, or use Settings → Gateway for manual repair.',
+              ? 'WorkFlow could not repair the Windows Gateway service because administrator permission was denied, and the temporary Gateway fallback also failed. Please reopen the app as administrator once, then try again.'
+              : 'WorkFlow could not repair the Windows Gateway service automatically, and the temporary Gateway fallback also failed. Please reopen the app once and try again, or use Settings → Gateway for manual repair.',
           };
         }
         return {
           ok: false,
-          error: 'OCT could not repair the local Gateway service automatically. Please check Settings → Gateway and try again.',
+          error: 'WorkFlow could not repair the local Gateway service automatically. Please check Settings → Gateway and try again.',
         };
       }
     } else if (/not recognized|not found|ENOENT/i.test(message)) {
@@ -1759,7 +1759,7 @@ function discoverOpenClawChannels(): void {
     const stderrRedirect = process.platform === 'win32' ? '2>NUL' : '2>/dev/null';
     let distDir = '';
 
-    // Strategy 0: managed runtime dist (OCT bundled install)
+    // Strategy 0: managed runtime dist (WorkFlow bundled install)
     const managedCandidates = [
       path.join(HOME, '.awareness-claw', 'openclaw-runtime', 'node_modules', 'openclaw', 'dist'),
       path.join(HOME, '.awareness-claw', 'openclaw-runtime', 'lib', 'node_modules', 'openclaw', 'dist'),
@@ -2038,11 +2038,11 @@ function createTray() {
   }
 
   tray = new Tray(trayIcon);
-  tray.setToolTip('OCT');
+  tray.setToolTip('WorkFlow');
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show OCT',
+      label: 'Show WorkFlow',
       click: () => {
         if (mainWindow) {
           mainWindow.show();
@@ -2080,7 +2080,7 @@ function createTray() {
             void dialog.showMessageBox(mainWindow, {
               type: 'warning',
               title: 'Upgrade In Progress',
-              message: 'OCT is upgrading components right now.',
+              message: 'WorkFlow is upgrading components right now.',
               detail: 'Please wait for the upgrade to complete before quitting.',
               buttons: ['OK'],
               defaultId: 0,
@@ -2815,7 +2815,7 @@ app.on('before-quit', (e: Event) => {
       void dialog.showMessageBox(mainWindow, {
         type: 'warning',
         title: 'Upgrade In Progress',
-        message: 'OCT is upgrading components right now.',
+        message: 'WorkFlow is upgrading components right now.',
         detail: 'Please wait for upgrade completion before closing the app.',
         buttons: ['OK'],
         defaultId: 0,

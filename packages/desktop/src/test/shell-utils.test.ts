@@ -95,8 +95,8 @@ describe('createShellUtils', () => {
     const utils = createShellUtils({
       home: 'C:/Users/tester',
       app: {
-        getPath: () => 'C:/Program Files/OCT/OCT.exe',
-        getAppPath: () => 'E:/OCT/packages/desktop',
+        getPath: () => 'C:/Program Files/WorkFlow/WorkFlow.exe',
+        getAppPath: () => 'E:/WorkFlow/packages/desktop',
       },
     });
 
@@ -127,8 +127,8 @@ describe('createShellUtils', () => {
     const utils = createShellUtils({
       home: 'C:/Users/tester',
       app: {
-        getPath: () => 'C:/Program Files/OCT/OCT.exe',
-        getAppPath: () => 'E:/OCT/packages/desktop',
+        getPath: () => 'C:/Program Files/WorkFlow/WorkFlow.exe',
+        getAppPath: () => 'E:/WorkFlow/packages/desktop',
       },
     });
 

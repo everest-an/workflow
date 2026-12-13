@@ -4,8 +4,8 @@
 
 ### Added / 新增
 
-- **OpenClaw 2026.9.x compatibility.** OpenClaw moved `agents.list` (array) to `agents.entries` (keyed object) and tightened its Node engine to `>=22.22.3 / >=24.15.0 / >=25.9.0`. OCT now reads and writes both config shapes so upgrades never re-introduce the legacy list that triggers repeated migration. Setup also installs Node 24 LTS and the doctor reports a clear reason when the installed Node is too old to run the latest OpenClaw.
-- **OpenClaw 2026.9.x 兼容。** OpenClaw 将 `agents.list`（数组）改为 `agents.entries`（键值对象），并将 Node 引擎要求收紧到 `>=22.22.3 / >=24.15.0 / >=25.9.0`。OCT 现在能读写两种配置结构，升级时不再重复生成旧格式、避免反复迁移。安装向导改用 Node 24 LTS，Doctor 在 Node 版本过旧时给出明确的原因提示。
+- **OpenClaw 2026.9.x compatibility.** OpenClaw moved `agents.list` (array) to `agents.entries` (keyed object) and tightened its Node engine to `>=22.22.3 / >=24.15.0 / >=25.9.0`. WorkFlow now reads and writes both config shapes so upgrades never re-introduce the legacy list that triggers repeated migration. Setup also installs Node 24 LTS and the doctor reports a clear reason when the installed Node is too old to run the latest OpenClaw.
+- **OpenClaw 2026.9.x 兼容。** OpenClaw 将 `agents.list`（数组）改为 `agents.entries`（键值对象），并将 Node 引擎要求收紧到 `>=22.22.3 / >=24.15.0 / >=25.9.0`。WorkFlow 现在能读写两种配置结构，升级时不再重复生成旧格式、避免反复迁移。安装向导改用 Node 24 LTS，Doctor 在 Node 版本过旧时给出明确的原因提示。
 
 - **Arabic (العربية) UI — now EN / 中文 / العربية.** Added a full Arabic locale with right-to-left direction support, plus the language picker in Settings and the install wizard.
 - **阿拉伯语（العربية）界面 — 现在支持 EN / 中文 / العربية。** 新增完整阿拉伯语界面，支持从右向左（RTL）布局，并在设置页和安装向导中加入语言选择。
@@ -22,20 +22,20 @@
 
 ## [0.4.9] - 2026-05-01
 
-### Changed — Brand rename to OCT-Agent / 品牌更名为 OCT-Agent
+### Changed — Brand rename to WorkFlow / 品牌更名为 WorkFlow
 
-- App display name changed from `OCT` to `OCT-Agent` (visible in app menu, About dialog, .app filename, taskbar shortcut). Bundle identifier unchanged (`market.awareness.claw`) so existing installs upgrade in place.
-- DMG artifact renamed from `AwarenessClaw-<v>-arm64.dmg` to `OCT-Agent-<v>-arm64.dmg` via electron-builder `artifactName`.
-- Distribution moved to `edwin-hao-ai/OCT-Agent` GitHub Releases (was `everest-an/AwarenessClaw-Download`).
+- App display name changed from `WorkFlow` to `WorkFlow` (visible in app menu, About dialog, .app filename, taskbar shortcut). Bundle identifier unchanged (`market.awareness.claw`) so existing installs upgrade in place.
+- DMG artifact renamed from `AwarenessClaw-<v>-arm64.dmg` to `WorkFlow-<v>-arm64.dmg` via electron-builder `artifactName`.
+- Distribution moved to `everest-an/workflow` GitHub Releases (was `everest-an/AwarenessClaw-Download`).
 
-- 桌面端显示名从 `OCT` 改为 `OCT-Agent`（应用菜单、关于对话框、.app 文件名、任务栏快捷方式可见）。Bundle identifier 保持 `market.awareness.claw` 不变，老用户原地升级。
-- DMG 产物文件名通过 electron-builder `artifactName` 改成 `OCT-Agent-<v>-arm64.dmg`。
-- 分发渠道从 `everest-an/AwarenessClaw-Download` 迁移到 `edwin-hao-ai/OCT-Agent` GitHub Releases。
+- 桌面端显示名从 `WorkFlow` 改为 `WorkFlow`（应用菜单、关于对话框、.app 文件名、任务栏快捷方式可见）。Bundle identifier 保持 `market.awareness.claw` 不变，老用户原地升级。
+- DMG 产物文件名通过 electron-builder `artifactName` 改成 `WorkFlow-<v>-arm64.dmg`。
+- 分发渠道从 `everest-an/AwarenessClaw-Download` 迁移到 `everest-an/workflow` GitHub Releases。
 
 ### Notes
 
-- macOS DMG built fresh in this release. Windows installer is the previous build re-uploaded as `OCT-Agent.Setup.exe` until colleague rebuilds on a Windows machine.
-- macOS DMG 本次重新打包构建。Windows 安装包暂时是之前的构建文件重命名为 `OCT-Agent.Setup.exe`，等同事在 Windows 机器重新打包后替换。
+- macOS DMG built fresh in this release. Windows installer is the previous build re-uploaded as `WorkFlow.Setup.exe` until colleague rebuilds on a Windows machine.
+- macOS DMG 本次重新打包构建。Windows 安装包暂时是之前的构建文件重命名为 `WorkFlow.Setup.exe`，等同事在 Windows 机器重新打包后替换。
 
 ## [0.4.8] - 2026-05-01
 
@@ -57,7 +57,7 @@
 
 ### Fixed — 桌面端洞察提取闭环（重大修复）
 
-- **问题**：本地 daemon 在 `awareness_record(action='remember')` 响应中返回 `_extraction_instruction`，期望 host LLM 据此提取知识卡片并通过 `awareness_record(action='submit_insights', insights={...})` 回传。OCT-Agent 桌面端长期**完全丢弃这个字段** —— 用户聊天 → 事件入库 → 但 0 张知识卡片入库，向量召回质量永远停在 turn_brief 级别
+- **问题**：本地 daemon 在 `awareness_record(action='remember')` 响应中返回 `_extraction_instruction`，期望 host LLM 据此提取知识卡片并通过 `awareness_record(action='submit_insights', insights={...})` 回传。WorkFlow 桌面端长期**完全丢弃这个字段** —— 用户聊天 → 事件入库 → 但 0 张知识卡片入库，向量召回质量永远停在 turn_brief 级别
 - **修复路径**：在 `electron/ipc/awareness-memory-utils.ts` 加入"待办提取中继"。收到 daemon 响应后把指令落盘到 `~/.awareness-claw/pending-extraction.json`，下一轮 chat 启动时由 `tryBuildDesktopMemoryBootstrapSection` 读取并注入到 LLM 的 bootstrap context 里，提示 LLM 在回应用户之前先调 `submit_insights`
 - **设计**：one-shot（读后删）+ 30 分钟 TTL（防陈旧），与今天云端 backend 的 `submit_insights` 修复联动 —— LLM 回传 JSON 走的就是云端新加的 dispatch 路径
 - **测试**：6 个新单测覆盖写入/读取/TTL/格式异常/section 渲染（`src/test/awareness-pending-extraction.test.ts`）

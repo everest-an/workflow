@@ -1,4 +1,4 @@
-name: OCT-Agent CI
+name: WorkFlow CI
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - package-lock.json
       - packages/cli/**
       - packages/desktop/**
-      - .github/workflows/oct-agent-ci.yml
+      - .github/workflows/workflow-ci.yml
   pull_request:
     branches:
       - main
@@ -18,11 +18,11 @@ on:
       - package-lock.json
       - packages/cli/**
       - packages/desktop/**
-      - .github/workflows/oct-agent-ci.yml
+      - .github/workflows/workflow-ci.yml
   workflow_dispatch:
 
 concurrency:
-  group: oct-agent-ci-${{ github.workflow }}-${{ github.ref }}
+  group: workflow-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -18,7 +18,9 @@
   ; NSIS default behavior only removes app install files under $INSTDIR.
 
   ; Stop the desktop app first so tray-hidden instances do not keep gateway/daemon alive.
-  ; Try both process names: new brand (OCT.exe) and legacy brand (AwarenessClaw.exe).
+  ; Try every process name: new brand (WorkFlow.exe), intermediate brand (OCT-Agent.exe / OCT.exe), and legacy brand (AwarenessClaw.exe).
+  ExecWait `"$SYSDIR\taskkill.exe" /F /T /IM WorkFlow.exe`
+  ExecWait `"$SYSDIR\taskkill.exe" /F /T /IM OCT-Agent.exe`
   ExecWait `"$SYSDIR\taskkill.exe" /F /T /IM OCT.exe`
   ExecWait `"$SYSDIR\taskkill.exe" /F /T /IM AwarenessClaw.exe`
 

@@ -1,5 +1,5 @@
 /**
- * OCT Agent hero section.
+ * WorkFlow hero section.
  * Used on empty state / first-load screens.
  */
 import { useState } from 'react';
@@ -9,26 +9,26 @@ import logoUrl from '../assets/svg.png';
 let heroImageUrl: string | null = null;
 try {
   // @ts-ignore dynamic import may fail if the optional asset is not present.
-  heroImageUrl = new URL('../assets/oct-hero.png', import.meta.url).href;
+  heroImageUrl = new URL('../assets/workflow-hero.png', import.meta.url).href;
 } catch {
   heroImageUrl = null;
 }
 
-interface OctHeroProps {
+interface WorkFlowHeroProps {
   showMarquee?: boolean;
   subtitle?: string;
   size?: 'sm' | 'md' | 'lg';
 }
 
 const STATS = [
-  'OCT Agent',
+  'WorkFlow',
   '95.6% Recall@5',
   '0 LLM calls on recall',
   '8 parallel agents',
   'Persistent Memory',
   'Windows / macOS / Linux',
   '247K+ OpenClaw Stars',
-  'OCT Agent',
+  'WorkFlow',
   '95.6% Recall@5',
   '0 LLM calls on recall',
   '8 parallel agents',
@@ -37,7 +37,7 @@ const STATS = [
   '247K+ OpenClaw Stars',
 ];
 
-export default function OctHero({ showMarquee = true, subtitle, size = 'md' }: OctHeroProps) {
+export default function WorkFlowHero({ showMarquee = true, subtitle, size = 'md' }: WorkFlowHeroProps) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
 
@@ -55,33 +55,33 @@ export default function OctHero({ showMarquee = true, subtitle, size = 'md' }: O
           className="absolute inset-[-30%] rounded-full pointer-events-none"
           style={{
             background: 'radial-gradient(circle, rgb(184 126 255 / 0.25) 0%, rgb(123 95 255 / 0.15) 40%, transparent 70%)',
-            animation: 'oct-glow-pulse 4s ease-in-out infinite',
+            animation: 'workflow-glow-pulse 4s ease-in-out infinite',
           }}
         />
 
-        <div className={`${sz.container} oct-jellyfish-frame relative z-10 flex items-center justify-center`}>
+        <div className={`${sz.container} workflow-jellyfish-frame relative z-10 flex items-center justify-center`}>
           {heroImageUrl && !imgError ? (
             <>
               <img
                 src={heroImageUrl}
-                alt="OCT Agent"
+                alt="WorkFlow"
                 className={`w-full h-full object-cover transition-opacity duration-700 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
                 onLoad={() => setImgLoaded(true)}
                 onError={() => setImgError(true)}
               />
               {!imgLoaded && (
-                <img src={logoUrl} alt="OCT" className={`absolute inset-0 ${sz.logo} rounded-full object-cover`} />
+                <img src={logoUrl} alt="WorkFlow" className={`absolute inset-0 ${sz.logo} rounded-full object-cover`} />
               )}
             </>
           ) : (
-            <img src={logoUrl} alt="OCT Agent" className={`${sz.logo} rounded-full object-cover`} />
+            <img src={logoUrl} alt="WorkFlow" className={`${sz.logo} rounded-full object-cover`} />
           )}
         </div>
       </div>
 
       <div className="text-center">
-        <h2 className={`${sz.heading} font-bold tracking-tight oct-brand-text leading-none`}>
-          OCT Agent
+        <h2 className={`${sz.heading} font-bold tracking-tight workflow-brand-text leading-none`}>
+          WorkFlow
         </h2>
         {subtitle && (
           <p className={`${sz.sub} text-slate-500 mt-1.5`}>{subtitle}</p>
@@ -89,12 +89,12 @@ export default function OctHero({ showMarquee = true, subtitle, size = 'md' }: O
       </div>
 
       {showMarquee && (
-        <div className="oct-marquee-wrap w-full max-w-xs">
-          <div className="oct-marquee-track gap-4">
+        <div className="workflow-marquee-wrap w-full max-w-xs">
+          <div className="workflow-marquee-track gap-4">
             {STATS.map((stat, i) => (
               <span
                 key={i}
-                className="oct-stat-pill whitespace-nowrap flex-shrink-0"
+                className="workflow-stat-pill whitespace-nowrap flex-shrink-0"
               >
                 {stat}
               </span>

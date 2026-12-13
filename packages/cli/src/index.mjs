@@ -1,5 +1,5 @@
 /**
- * OCT-Agent CLI — Main entry point
+ * WorkFlow CLI — Main entry point
  *
  * Zero-dependency installer that:
  * 1. Detects / installs OpenClaw
@@ -72,7 +72,7 @@ export async function main(argv) {
 
 function printHelp() {
   console.log(`
-OCT-Agent — One-click AI agent with persistent memory
+WorkFlow — One-click AI agent with persistent memory
 
 Usage:
   npx @awareness.market/claw              Interactive setup wizard

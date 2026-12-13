@@ -168,7 +168,7 @@ describe('Dashboard with update banner', () => {
     });
 
     // Dashboard content is still in the DOM behind the modal (logo img, not visible text)
-    expect(screen.getByAltText('OCT Agent')).toBeInTheDocument();
+    expect(screen.getByAltText('WorkFlow')).toBeInTheDocument();
   });
 
   it('checkUpdates mock is called exactly once on mount', async () => {

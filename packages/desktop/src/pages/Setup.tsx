@@ -347,7 +347,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
     : null;
 
   return (
-    <div className="h-screen flex flex-col oct-hero-bg">
+    <div className="h-screen flex flex-col workflow-hero-bg">
       {/* macOS title bar */}
       <div className="titlebar-drag h-8 flex-shrink-0" />
 
@@ -386,25 +386,25 @@ export default function SetupWizard({ onComplete }: SetupProps) {
 
       {/* Content */}
       <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-2xl animate-fade-in oct-welcome-card backdrop-blur-3xl rounded-3xl p-10 flex flex-col relative overflow-hidden">
+        <div className="w-full max-w-2xl animate-fade-in workflow-welcome-card backdrop-blur-3xl rounded-3xl p-10 flex flex-col relative overflow-hidden">
 
           {/* ===== WELCOME ===== */}
           {step === 'welcome' && (
             <div className="text-center space-y-7">
-              {/* OCT logo with bioluminescent glow */}
+              {/* WorkFlow logo with bioluminescent glow */}
               <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
                 {/* Glow orb background */}
-                <div className="absolute inset-0 oct-glow-orb opacity-40" style={{ borderRadius: '50%', width: '96px', height: '96px' }} />
+                <div className="absolute inset-0 workflow-glow-orb opacity-40" style={{ borderRadius: '50%', width: '96px', height: '96px' }} />
                 <img
                   src={logoUrl}
-                  alt="OCT Agent"
+                  alt="WorkFlow"
                   className="relative z-10 h-24 w-24 rounded-[24px] object-cover shadow-[0_0_28px_rgb(123_95_255_/_0.32)]"
                 />
               </div>
 
               <div>
-                <div className="oct-stat-pill mx-auto mb-3">OCT Agent</div>
-                <h1 className="text-4xl font-bold mb-3 tracking-tight oct-brand-text">
+                <div className="workflow-stat-pill mx-auto mb-3">WorkFlow</div>
+                <h1 className="text-4xl font-bold mb-3 tracking-tight workflow-brand-text">
                   {t('setup.welcome.title')}
                 </h1>
                 <p className="text-base text-slate-400 max-w-md mx-auto leading-relaxed">
@@ -413,8 +413,8 @@ export default function SetupWizard({ onComplete }: SetupProps) {
               </div>
 
               {/* Hermes-style stats marquee */}
-              <div className="oct-marquee-wrap py-2">
-                <div className="oct-marquee-track gap-6">
+              <div className="workflow-marquee-wrap py-2">
+                <div className="workflow-marquee-track gap-6">
                   {[
                     '95.6% Recall@5 / LongMemEval',
                     'Persistent Memory',
@@ -429,7 +429,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                     'Windows / macOS / Linux',
                     '247K+ OpenClaw Stars',
                   ].map((item, i) => (
-                    <span key={i} className="oct-stat-pill whitespace-nowrap flex-shrink-0">{item}</span>
+                    <span key={i} className="workflow-stat-pill whitespace-nowrap flex-shrink-0">{item}</span>
                   ))}
                 </div>
               </div>

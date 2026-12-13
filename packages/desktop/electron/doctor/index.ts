@@ -1,5 +1,5 @@
 /**
- * App Doctor — automatic diagnostics and repair for OCT.
+ * App Doctor — automatic diagnostics and repair for WorkFlow.
  *
  * Checks: node, openclaw, version conflicts, gateway, plugin, daemon, bindings, permissions.
  * Each check returns a user-friendly result; fixable items can be auto-repaired.

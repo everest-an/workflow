@@ -8,7 +8,7 @@ import { extractAttachmentText } from '../../electron/attachment-text-extractor'
 
 describe('attachment-text-extractor', () => {
   it('extracts table text from xlsx', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oct-xlsx-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-xlsx-'));
     const filePath = path.join(tempDir, 'sample.xlsx');
 
     const wb = XLSX.utils.book_new();
@@ -27,7 +27,7 @@ describe('attachment-text-extractor', () => {
   });
 
   it('extracts slide text from pptx', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oct-pptx-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-pptx-'));
     const filePath = path.join(tempDir, 'sample.pptx');
 
     const zip = new JSZip();
@@ -45,7 +45,7 @@ describe('attachment-text-extractor', () => {
   });
 
   it('returns null for unsupported extension', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oct-txt-'));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-txt-'));
     const filePath = path.join(tempDir, 'sample.txt');
     fs.writeFileSync(filePath, 'plain text', 'utf8');
 

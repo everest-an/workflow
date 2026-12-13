@@ -222,7 +222,7 @@ export class GatewayClient extends EventEmitter {
               version: '1.0.0',
               platform: process.platform,
               mode: GatewayClient.CLIENT_MODE,
-              displayName: 'OCT Desktop',
+              displayName: 'WorkFlow Desktop',
             },
             role: GatewayClient.ROLE,
             scopes: this.requestedScopes,

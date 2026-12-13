@@ -70,9 +70,9 @@ describe('Automation - heartbeat persistence', () => {
 
     await waitFor(() => {
       expect(cronAddFn).toHaveBeenCalledWith(expect.objectContaining({
-        name: 'OCT Heartbeat',
+        name: 'WorkFlow Heartbeat',
         cron: '*/30 * * * *',
-        systemEvent: 'OCT heartbeat check',
+        systemEvent: 'WorkFlow heartbeat check',
         sessionTarget: 'main',
         wakeMode: 'now',
       }));

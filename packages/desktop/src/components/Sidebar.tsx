@@ -26,11 +26,11 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
   return (
     <aside className="sidebar-glass w-20 flex-shrink-0 flex flex-col items-center pt-8 pb-6 gap-0.5">
       <div className="logo-mark mb-3 flex h-10 w-10 items-center justify-center">
-        <img src={logoUrl} alt="OCT Agent" className="h-full w-full rounded-[0.8rem] object-cover" />
+        <img src={logoUrl} alt="WorkFlow" className="h-full w-full rounded-[0.8rem] object-cover" />
       </div>
 
       <div className="mb-5 flex flex-col items-center gap-0.5">
-        <span className="text-[13px] font-semibold tracking-[0.12em] uppercase oct-brand-text leading-none">OCT</span>
+        <span className="text-[13px] font-semibold tracking-[0.12em] uppercase workflow-brand-text leading-none">WorkFlow</span>
       </div>
 
       {navItems.map(({ id, icon: Icon, i18nKey, englishLabel }) => {

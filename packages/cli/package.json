@@ -1,18 +1,18 @@
 {
   "name": "@awareness.market/claw",
   "version": "0.1.0",
-  "description": "OCT-Agent CLI — One-click setup for OpenClaw with Awareness memory",
+  "description": "WorkFlow CLI — One-click setup for OpenClaw with Awareness memory",
   "type": "module",
   "bin": {
-    "oct-agent": "./bin/oct-agent.mjs",
-    "awareness-claw": "./bin/oct-agent.mjs"
+    "workflow": "./bin/workflow.mjs",
+    "awareness-claw": "./bin/workflow.mjs"
   },
   "files": [
     "bin/",
     "src/"
   ],
   "scripts": {
-    "start": "node bin/oct-agent.mjs",
+    "start": "node bin/workflow.mjs",
     "build": "echo 'No build step needed (pure ESM)'"
   },
   "keywords": [

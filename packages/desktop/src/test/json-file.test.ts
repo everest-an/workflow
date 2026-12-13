@@ -8,7 +8,7 @@ import { parseJsonWithBom, readJsonFileWithBom, repairKnownInvalidOpenClawJsonTe
 const tempDirs: string[] = [];
 
 function makeTempDir() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oct-json-file-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-json-file-'));
   tempDirs.push(dir);
   return dir;
 }

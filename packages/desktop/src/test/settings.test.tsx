@@ -95,7 +95,7 @@ describe('Settings Page', () => {
 
   it('renders system section', async () => {
     await act(async () => { render(<Settings />); });
-    expect(screen.getByText('OCT')).toBeInTheDocument();
+    expect(screen.getByText('WorkFlow')).toBeInTheDocument();
   });
 
   // --- Token Optimization tests ---

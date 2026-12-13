@@ -631,10 +631,10 @@ export function patchGatewayCmdStackSize(homedir: string): void {
 // (the config schema exposes `agents.entries` but not `agents.list`), and `openclaw doctor`
 // auto-migrates legacy `list` → `entries` on startup.
 //
-// OCT writes config in several places. If we keep writing `agents.list`, every app start
+// WorkFlow writes config in several places. If we keep writing `agents.list`, every app start
 // re-creates the legacy shape and OpenClaw re-migrates it forever. These accessors read
 // whichever shape is present and write back to the shape OpenClaw expects (preferring
-// `entries`), so OCT and OpenClaw stay in sync regardless of the installed version.
+// `entries`), so WorkFlow and OpenClaw stay in sync regardless of the installed version.
 
 export interface DesktopAgentEntry {
   id: string;

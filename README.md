@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="assets/OCT%2010S.gif" alt="OCT 10S demo" width="980" />
+  <img src="assets/workflow-10s.gif" alt="WorkFlow demo" width="980" />
 </p>
 
 <p align="center">
-      <img src="assets/github banner.png" alt="OCT AGENT" style="max-width: 100%; height: auto;" />
+      <img src="assets/github banner.png" alt="WorkFlow" style="max-width: 100%; height: auto;" />
 </p>
 
 <p align="center">
-  <a href="#oct-agent-">English</a>
+  <a href="#workflow-">English</a>
   &nbsp;|&nbsp;
   <a href="README.zh-CN.md">中文</a>
 </p>
 
-# OCT Agent 🐙
+# WorkFlow 🐙
 
 <p align="center">
   <a href="https://awareness.market"><img src="https://img.shields.io/badge/Documentation-Awareness-3B82F6?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentation" /></a>
@@ -21,11 +21,11 @@
   <a href="https://awareness.market"><img src="https://img.shields.io/badge/Built%20by-Awareness-A855F7?style=for-the-badge&logo=sparkles&logoColor=white" alt="Built by Awareness" /></a>
 </p>
 
-> The AI agent that never forgets — and works with all its arms at once. Built by [Awareness](https://awareness.market).
+> The AI agent that never forgets — and keeps every workflow in motion. Built by [Awareness](https://awareness.market).
 
-OCT is an **AI agent platform** with **long-term memory**, **CLI + desktop + messaging workflows**, **MCP tools and skills**, **automation**, and **OpenClaw-compatible migration**.
+WorkFlow is an **AI agent platform** with **long-term memory**, **CLI + desktop + messaging workflows**, **MCP tools and skills**, **automation**, and **OpenClaw-compatible migration**.
 
-**OCT** is named after the octopus — a creature with extraordinary memory and eight arms that act in parallel. That's exactly what OCT does: it remembers everything across your conversations, and coordinates multiple agents working simultaneously on complex tasks.
+**WorkFlow** is built around one idea: work should flow. Memory carries context forward, multiple agents run in parallel, and every task hands off cleanly instead of starting over. The octopus is still our mascot — eight arms, zero dropped threads.
 
 Powered by **Awareness Memory**, which achieves **95.6% Recall@5 on [LongMemEval](https://arxiv.org/abs/2410.10813)** (ICLR 2025) — the industry benchmark for long-term conversational memory. Built on [OpenClaw](https://openclaw.ai) (247K+ stars), the open-source AI agent framework.
 
@@ -42,22 +42,22 @@ Powered by **Awareness Memory**, which achieves **95.6% Recall@5 on [LongMemEval
 
 ---
 
-## Why OCT?
+## Why WorkFlow?
 
-The octopus is nature's memory champion. Each arm has its own intelligence — they can act independently or in concert. OCT is built around the same idea:
+Real work arrives as a flow, not a queue. WorkFlow keeps it moving:
 
-| Octopus | OCT Agent |
+| Flow principle | WorkFlow |
 |---------|-----------|
-| Remembers across long periods | Persistent memory across all conversations |
-| 8 arms working in parallel | Multiple agents collaborating simultaneously |
-| Adapts to any environment | Runs on Windows, macOS, Linux — talk via Telegram, WhatsApp, Slack |
+| Context carries forward | Persistent memory across all conversations |
+| Work runs in parallel | Multiple agents collaborating simultaneously |
+| No environment blocks the flow | Runs on Windows, macOS, Linux — talk via Telegram, WhatsApp, Slack |
 | No central bottleneck | Each agent has its own memory + context |
 
 ---
 
-## What Makes OCT Different
+## What Makes WorkFlow Different
 
-| | OCT Agent | Other agents |
+| | WorkFlow | Other agents |
 |---|---|---|
 | **Memory** | 95.6% R@5 on LongMemEval (ICLR 2025) | No persistent memory, or basic summarization |
 | **Multi-agent** | Parallel agents with shared memory pool | Single agent only |
@@ -70,7 +70,7 @@ The octopus is nature's memory champion. Each arm has its own intelligence — t
 ## Features
 
 - **🧠 Persistent Memory** — Knowledge cards, perception signals (contradiction, pattern, resonance), and cross-session recall. Your AI remembers who you are, what you decided, and what you care about.
-- **🐙 Multi-Agent Collaboration** — Spawn isolated agents for parallel workstreams. Each arm works independently; all arms share the same long-term memory.
+- **🐙 Multi-Agent Collaboration** — Spawn isolated agents for parallel workstreams. Each agent works independently; all agents share the same long-term memory.
 - **⚡ One-Click Install** — Download, double-click, done. No terminal, no Node.js, no Git required.
 - **📱 Talk from Anywhere** — Connect Telegram, WhatsApp, WeChat, Slack, Signal, or Discord. Your agent works while you're away.
 - **🔍 Memory Benchmark Leader** — 95.6% Recall@5 on LongMemEval. Zero LLM calls. Hybrid BM25+Vector search.
@@ -81,7 +81,7 @@ The octopus is nature's memory champion. Each arm has its own intelligence — t
 
 ## Memory Benchmark: LongMemEval (ICLR 2025)
 
-OCT's memory is powered by **Awareness Memory**, evaluated on the industry-standard [LongMemEval](https://arxiv.org/abs/2410.10813) benchmark.
+WorkFlow's memory is powered by **Awareness Memory**, evaluated on the industry-standard [LongMemEval](https://arxiv.org/abs/2410.10813) benchmark.
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
@@ -135,13 +135,13 @@ Zero LLM calls. Hybrid BM25+Vector retrieval. [Full benchmark details →](https
 
 ### Option 1: Desktop App (Recommended)
 
-Download from [awareness.market](https://awareness.market/) or [Releases](https://github.com/edwin-hao-ai/OCT-Agent/releases):
+Download from [awareness.market](https://awareness.market/) or [Releases](https://github.com/everest-an/workflow/releases):
 
 | Platform | Download |
 |---|---|
-| **macOS** | `OCT.dmg` |
-| **Windows** | `OCT-Agent.Setup.exe` |
-| **Linux** | `OCT.AppImage` |
+| **macOS** | `WorkFlow.dmg` |
+| **Windows** | `WorkFlow.Setup.exe` |
+| **Linux** | `WorkFlow.AppImage` |
 
 Double-click to install. No terminal required.
 
@@ -155,18 +155,18 @@ npx @awareness.market/claw
 
 ## Getting Started (3 Minutes)
 
-1. Install OCT Desktop or run the CLI installer.
+1. Install WorkFlow Desktop or run the CLI installer.
 2. Send your first message in chat.
 3. Ask a follow-up question that depends on prior context.
 4. Verify that memory recall is used automatically.
 
-This is the fastest way to validate OCT as an **AI agent with persistent memory** rather than a stateless assistant.
+This is the fastest way to validate WorkFlow as an **AI agent with persistent memory** rather than a stateless assistant.
 
 ---
 
 ## CLI vs Messaging Channels
 
-OCT supports both **CLI workflows** and **messaging workflows**.
+WorkFlow supports both **CLI workflows** and **messaging workflows**.
 
 - **CLI mode**: Best for developers, scripts, and terminal-first automation.
 - **Messaging mode**: Best for teams and non-technical users via Telegram, WhatsApp, WeChat, Slack, Signal, and Discord.
@@ -177,7 +177,7 @@ Use CLI when you need deterministic command/control. Use messaging when you need
 
 ## MCP Tools and Skills
 
-OCT works with **MCP tools** and reusable **skills** so agents can call external capabilities safely and repeatedly.
+WorkFlow works with **MCP tools** and reusable **skills** so agents can call external capabilities safely and repeatedly.
 
 - Use MCP tools for structured integrations and tool-calling workflows.
 - Use skills for repeatable playbooks and team-level automation.
@@ -187,46 +187,46 @@ OCT works with **MCP tools** and reusable **skills** so agents can call external
 
 ## Migrating from OpenClaw
 
-Already using OpenClaw? OCT is designed for **OpenClaw-compatible migration**.
+Already using OpenClaw? WorkFlow is designed for **OpenClaw-compatible migration**.
 
-- OCT wraps OpenClaw instead of forking/replacing it.
+- WorkFlow wraps OpenClaw instead of forking/replacing it.
 - Keep existing agent workflows and channels.
 - Add long-term memory and desktop UX incrementally.
 
-Migration path: install OCT, validate first chat, then move your daily workflow gradually.
+Migration path: install WorkFlow, validate first chat, then move your daily workflow gradually.
 
 ---
 
 ## Documentation and Community
 
 - Docs: [awareness.market](https://awareness.market)
-- Releases: [GitHub Releases](https://github.com/edwin-hao-ai/OCT-Agent/releases)
+- Releases: [GitHub Releases](https://github.com/everest-an/workflow/releases)
 - Discord: [Join Community](https://discord.com/invite/nMDrT538Qa)
 
-If OCT is useful to your team, please star the repo to help more builders discover it.
+If WorkFlow is useful to your team, please star the repo to help more builders discover it.
 
 ---
 
 ## How Memory Works
 
-Every conversation feeds OCT's memory loop:
+Every conversation feeds WorkFlow's memory loop:
 
 ```
-You talk to OCT
+You talk to WorkFlow
       ↓
-OCT captures knowledge cards
+WorkFlow captures knowledge cards
   (decisions, preferences, facts, contradictions)
       ↓
 Awareness Memory indexes them
   (BM25 + Vector hybrid, 0 LLM calls)
       ↓
-Next conversation: OCT recalls relevant context
+Next conversation: WorkFlow recalls relevant context
   before you even ask
       ↓
 Your AI gets smarter with every session
 ```
 
-Memory types OCT tracks:
+Memory types WorkFlow tracks:
 - **Knowledge cards** — facts, decisions, preferences you've stated
 - **Perception signals** — contradictions, recurring patterns, strong resonance moments
 - **Temporal reasoning** — what you knew when, how your views changed over time
@@ -237,7 +237,7 @@ Memory types OCT tracks:
 ## Architecture
 
 ```
-OCT Agent (this project)
+WorkFlow (this project)
   └── wraps OpenClaw (open-source AI agent, 247K+ stars)
        └── pre-configured with Awareness Memory plugin
             └── hybrid search (BM25 + Vector, Hybrid RRF)

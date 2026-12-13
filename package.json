@@ -1,7 +1,7 @@
 {
-  "name": "oct-agent",
+  "name": "workflow",
   "private": true,
-  "description": "OCT-Agent — One-click AI agent with persistent memory. Built on OpenClaw.",
+  "description": "WorkFlow — One-click AI agent with persistent memory. Built on OpenClaw.",
   "workspaces": [
     "packages/cli",
     "packages/desktop"

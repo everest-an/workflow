@@ -4,7 +4,7 @@ import path from 'path';
 import { readJsonFileWithBom, safeWriteJsonFile } from './json-file';
 
 /**
- * Channel-level default inbound-agent routing for OCT.
+ * Channel-level default inbound-agent routing for WorkFlow.
  *
  * OpenClaw stores routing rules in `openclaw.json bindings[]` with first-match-wins
  * semantics:

@@ -178,7 +178,7 @@ export function registerChannelSetupHandlers(deps: {
     }
     if (/PluginLoadFailureError|plugin load failed|Cannot find module/i.test(message)) {
       return `${channelLabel} setup was blocked because another enabled plugin failed to load. ` +
-        'OCT will retry with isolated channel loading automatically. ' +
+        'WorkFlow will retry with isolated channel loading automatically. ' +
         'If it still fails, disable unrelated channels/plugins in Settings and retry.';
     }
     if (message) return message.slice(0, 300);

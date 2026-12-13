@@ -1,7 +1,7 @@
 # OpenClaw Chat Thinking 与 Tool Trace 调研
 
 > 日期: 2026-04-04
-> 目标: 解释为什么 OpenClaw 官方聊天界面能完整展示 thinking 推理过程和 tool 调用内容，并定位当前 OCT-Agent 聊天输出异常的根因。
+> 目标: 解释为什么 OpenClaw 官方聊天界面能完整展示 thinking 推理过程和 tool 调用内容，并定位当前 WorkFlow 聊天输出异常的根因。
 
 ## 结论
 
@@ -18,7 +18,7 @@ OpenClaw 官方聊天界面之所以能像截图那样完整展示 thinking、to
 - tool cards
 - event/debug log
 
-当前 OCT-Agent 的问题不是“样式不对”，而是数据模型已经在 Electron bridge 层被压扁了，导致前端只能拿到简化后的 `status + detail`，不可能复刻 OpenClaw 官方的完整 run trace。
+当前 WorkFlow 的问题不是“样式不对”，而是数据模型已经在 Electron bridge 层被压扁了，导致前端只能拿到简化后的 `status + detail`，不可能复刻 OpenClaw 官方的完整 run trace。
 
 ## 官方资料结论
 
@@ -87,11 +87,11 @@ OpenClaw 官方 `ui/src/ui/controllers/chat.ts` 里，`loadChatHistory()` 的逻
 
 也就是说，官方是“先完整保留结构化数据，再决定是否显示”，不是“为了简单先丢掉数据”。
 
-## 当前 OCT-Agent 的真实问题
+## 当前 WorkFlow 的真实问题
 
 ### 1. `chat.history` 在 Electron 层被压平成纯文本
 
-文件：`OCT-Agent/packages/desktop/electron/ipc/register-chat-handlers.ts`
+文件：`WorkFlow/packages/desktop/electron/ipc/register-chat-handlers.ts`
 
 当前 `chat:load-history` 逻辑是：
 
@@ -105,13 +105,13 @@ OpenClaw 官方 `ui/src/ui/controllers/chat.ts` 里，`loadChatHistory()` 的逻
 - `tool_result`
 - 任何未来新增的结构化 block
 
-结果是，即使 Gateway 历史里本来有完整结构，OCT-Agent 前端拿到的也只剩一段纯文本。
+结果是，即使 Gateway 历史里本来有完整结构，WorkFlow 前端拿到的也只剩一段纯文本。
 
 这是一号根因。
 
 ### 2. 实时阶段也只保留了“简化版状态”，没有保留原始 tool event
 
-文件：`OCT-Agent/packages/desktop/electron/ipc/register-chat-handlers.ts`
+文件：`WorkFlow/packages/desktop/electron/ipc/register-chat-handlers.ts`
 
 当前 WebSocket 事件处理逻辑：
 
@@ -127,7 +127,7 @@ OpenClaw 官方 `ui/src/ui/controllers/chat.ts` 里，`loadChatHistory()` 的逻
 - 超过截断阈值的输出丢失
 - tool call 和 tool result 的内容类型被抹平
 
-OpenClaw 官方做的是“保留 tool message”，OCT-Agent 现在做的是“保留 tool summary”。
+OpenClaw 官方做的是“保留 tool message”，WorkFlow 现在做的是“保留 tool summary”。
 
 这是二号根因。
 
@@ -135,8 +135,8 @@ OpenClaw 官方做的是“保留 tool message”，OCT-Agent 现在做的是“
 
 文件：
 
-- `OCT-Agent/packages/desktop/electron/ipc/register-chat-handlers.ts`
-- `OCT-Agent/packages/desktop/src/pages/Dashboard.tsx`
+- `WorkFlow/packages/desktop/electron/ipc/register-chat-handlers.ts`
+- `WorkFlow/packages/desktop/src/pages/Dashboard.tsx`
 
 当前逻辑：
 
@@ -152,8 +152,8 @@ OpenClaw 官方做的是“保留 tool message”，OCT-Agent 现在做的是“
 
 文件：
 
-- `OCT-Agent/packages/desktop/src/components/dashboard/ChatTracePanel.tsx`
-- `OCT-Agent/packages/desktop/src/pages/Dashboard.tsx`
+- `WorkFlow/packages/desktop/src/components/dashboard/ChatTracePanel.tsx`
+- `WorkFlow/packages/desktop/src/pages/Dashboard.tsx`
 
 当前的 `ChatTraceEvent` 只有：
 
@@ -226,9 +226,9 @@ OpenClaw 官方做的是“保留 tool message”，OCT-Agent 现在做的是“
 
 所以它不是“一个神奇 prompt”或者“某个模型特殊能力”，而是完整的数据管线设计。
 
-## OCT-Agent 与 OpenClaw 的关键差异
+## WorkFlow 与 OpenClaw 的关键差异
 
-| 维度 | OpenClaw 官方 | OCT-Agent 当前 |
+| 维度 | OpenClaw 官方 | WorkFlow 当前 |
 |---|---|---|
 | 历史消息 | 保留结构化 `content[]` | 只保留拼接后的纯文本 |
 | tool 实时流 | 独立 tool stream message | 压成 `status + detail` |
@@ -322,7 +322,7 @@ type ChatRunEvent = {
 
 ## 我对当前问题的判断
 
-基于代码和官方资料，当前 OCT-Agent 聊天输出问题的根因排序如下：
+基于代码和官方资料，当前 WorkFlow 聊天输出问题的根因排序如下：
 
 1. **历史与实时数据都在 bridge 层被压平**，这是主因。
 2. **前端状态模型没有 tool-stream 概念**，这是结构性缺口。
@@ -345,4 +345,4 @@ type ChatRunEvent = {
 - 第二阶段主要改 bridge 和状态层。
 - 第三阶段才是组件层对齐官方交互。
 
-如果你要，我下一步可以直接按这个文档开始改 OCT-Agent 的聊天链路，先做 Phase 1 和 Phase 2。
+如果你要，我下一步可以直接按这个文档开始改 WorkFlow 的聊天链路，先做 Phase 1 和 Phase 2。

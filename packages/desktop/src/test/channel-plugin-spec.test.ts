@@ -7,7 +7,7 @@ import { ensureChannelManifestMetadata } from '../../electron/ipc/channel-plugin
 const tempDirs: string[] = [];
 
 function makeTempHome() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'oct-channel-manifest-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'workflow-channel-manifest-'));
   tempDirs.push(dir);
   return dir;
 }

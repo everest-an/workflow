@@ -1,14 +1,14 @@
 <p align="center">
-      <img src="assets/github banner.png" alt="OCT AGENT" style="max-width: 100%; height: auto;" />
+      <img src="assets/github banner.png" alt="WorkFlow" style="max-width: 100%; height: auto;" />
 </p>
 
 <p align="center">
   <a href="README.md">English</a>
   &nbsp;|&nbsp;
-  <a href="#oct-agent-">中文</a>
+  <a href="#workflow-">中文</a>
 </p>
 
-<h1 align="center">OCT Agent 🐙</h1>
+<h1 align="center">WorkFlow 🐙</h1>
 
 <p align="center">
   <a href="https://awareness.market"><img src="https://img.shields.io/badge/Documentation-Awareness-3B82F6?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentation" /></a>
@@ -17,28 +17,28 @@
   <a href="https://awareness.market"><img src="https://img.shields.io/badge/Built%20by-Awareness-A855F7?style=for-the-badge&logo=sparkles&logoColor=white" alt="Built by Awareness" /></a>
 </p>
 
-> 一个不会忘记上下文、并且能像多条触手一样并行工作的 AI Agent。由 [Awareness](https://awareness.market) 构建。
+> 一个不会忘记上下文、并且能让每件事都顺畅流转的 AI Agent。由 [Awareness](https://awareness.market) 构建。
 
-**OCT** 来自 octopus。章鱼拥有出色的记忆能力，也能让多条触手并行行动。OCT Agent 对应的能力也是这样：跨对话记住信息，并协调多个 agent 同时处理复杂任务。
+**WorkFlow** 围绕一个朴素的判断：工作应该像流水一样连续，而不是一次次重新开始。记忆把上下文带到下一轮，多个 agent 并行推进，任务之间干净交接。章鱼仍然是我们的吉祥物——八条触手，一根线都不掉。
 
-OCT 由 **Awareness Memory** 驱动，在长期对话记忆 benchmark [LongMemEval](https://arxiv.org/abs/2410.10813) 上达到 **95.6% Recall@5**。底层基于开源 AI Agent 框架 [OpenClaw](https://openclaw.ai)。
+WorkFlow 由 **Awareness Memory** 驱动，在长期对话记忆 benchmark [LongMemEval](https://arxiv.org/abs/2410.10813) 上达到 **95.6% Recall@5**。底层基于开源 AI Agent 框架 [OpenClaw](https://openclaw.ai)。
 
 ---
 
-## 为什么是 OCT？
+## 为什么是 WorkFlow？
 
-| 章鱼 | OCT Agent |
+| 流转原则 | WorkFlow |
 |---|---|
-| 能长期记忆 | 跨会话持久记忆 |
-| 8 条触手并行工作 | 多个 agent 同时协作 |
-| 能适应不同环境 | 支持 Windows、macOS、Linux，以及 Telegram、WhatsApp、Slack 等渠道 |
+| 上下文持续向前 | 跨会话持久记忆 |
+| 工作可以并行 | 多个 agent 同时协作 |
+| 不因环境中断 | 支持 Windows、macOS、Linux，以及 Telegram、WhatsApp、Slack 等渠道 |
 | 没有单点瓶颈 | 每个 agent 都有自己的记忆和上下文 |
 
 ---
 
-## OCT 有什么不同
+## WorkFlow 有什么不同
 
-| | OCT Agent | 其他 agent |
+| | WorkFlow | 其他 agent |
 |---|---|---|
 | **记忆** | LongMemEval Recall@5 95.6% | 没有持久记忆，或只做简单总结 |
 | **多 agent** | 多 agent 并行协作，共享长期记忆池 | 通常只有单 agent |
@@ -62,7 +62,7 @@ OCT 由 **Awareness Memory** 驱动，在长期对话记忆 benchmark [LongMemEv
 
 ## 记忆 Benchmark：LongMemEval (ICLR 2025)
 
-OCT 的记忆由 **Awareness Memory** 驱动，并在长期对话记忆标准 benchmark [LongMemEval](https://arxiv.org/abs/2410.10813) 上评测。
+WorkFlow 的记忆由 **Awareness Memory** 驱动，并在长期对话记忆标准 benchmark [LongMemEval](https://arxiv.org/abs/2410.10813) 上评测。
 
 ```text
 Awareness Memory — LongMemEval Benchmark Results
@@ -94,13 +94,13 @@ Hardware:   M1 8GB, 14 min
 
 ### 方式 1：桌面端应用（推荐）
 
-从 [awareness.market](https://awareness.market/) 或 [GitHub Releases](https://github.com/edwin-hao-ai/OCT-Agent/releases) 下载：
+从 [awareness.market](https://awareness.market/) 或 [GitHub Releases](https://github.com/everest-an/workflow/releases) 下载：
 
 | 平台 | 下载 |
 |---|---|
-| **macOS** | `OCT-Agent.dmg` |
-| **Windows** | `OCT-Agent.Setup.exe` |
-| **Linux** | `OCT-Agent.AppImage` |
+| **macOS** | `WorkFlow.dmg` |
+| **Windows** | `WorkFlow.Setup.exe` |
+| **Linux** | `WorkFlow.AppImage` |
 
 双击安装即可，无需终端。
 
@@ -115,20 +115,20 @@ npx @awareness.market/claw
 ## 记忆如何工作
 
 ```text
-你和 OCT 对话
+你和 WorkFlow 对话
       ↓
-OCT 捕获知识卡片
+WorkFlow 捕获知识卡片
   决策、偏好、事实、矛盾
       ↓
 Awareness Memory 建立索引
   BM25 + Vector 混合检索，0 LLM 调用
       ↓
-下一次对话前，OCT 先召回相关上下文
+下一次对话前，WorkFlow 先召回相关上下文
       ↓
 你的 AI 随着每次会话变得更懂你
 ```
 
-OCT 会追踪的记忆类型：
+WorkFlow 会追踪的记忆类型：
 
 - **知识卡片**：事实、决策、偏好
 - **感知信号**：矛盾、重复模式、强共鸣时刻
@@ -140,7 +140,7 @@ OCT 会追踪的记忆类型：
 ## 架构
 
 ```text
-OCT Agent
+WorkFlow
   └── 封装 OpenClaw
        └── 预配置 Awareness Memory plugin
             └── BM25 + Vector 混合检索

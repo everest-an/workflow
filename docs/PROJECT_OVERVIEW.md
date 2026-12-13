@@ -1,10 +1,10 @@
-# OCT-Agent 项目总览
+# WorkFlow 项目总览
 
 最后更新：2026-04-02
 
 ## 1. 项目定位
 
-OCT-Agent 是一个面向普通用户和开发者的桌面 AI Agent 产品。
+WorkFlow 是一个面向普通用户和开发者的桌面 AI Agent 产品。
 
 它并不是从零实现一个新的大模型运行时，而是把下面几层能力整合成一个可直接使用的应用：
 
@@ -15,7 +15,7 @@ OCT-Agent 是一个面向普通用户和开发者的桌面 AI Agent 产品。
 
 一句话理解：
 
-> OCT-Agent = 一个带长期记忆、可连接外部渠道、可视化配置的 OpenClaw 桌面发行版。
+> WorkFlow = 一个带长期记忆、可连接外部渠道、可视化配置的 OpenClaw 桌面发行版。
 
 ---
 
@@ -24,7 +24,7 @@ OCT-Agent 是一个面向普通用户和开发者的桌面 AI Agent 产品。
 这是一个 monorepo，目前主要包含两个工作区：
 
 ```text
-OCT-Agent/
+WorkFlow/
 ├─ docs/                         项目文档
 ├─ packages/
 │  ├─ cli/                       CLI 安装器 / 初始化工具

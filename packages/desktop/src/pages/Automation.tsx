@@ -51,11 +51,11 @@ interface CronAddRequest {
 type FrequencyType = 'daily' | 'hourly' | 'weekly' | 'custom';
 
 const ACTIVE_SESSION_STORAGE_KEY = 'awareness-claw-active-session';
-const HEARTBEAT_JOB_NAME = 'OCT Heartbeat';
-const HEARTBEAT_EVENT_TEXT = 'OCT heartbeat check';
-const HEARTBEAT_JOB_DESCRIPTION = 'Managed by OCT heartbeat toggle';
-const HEARTBEAT_DOC_MANAGED_START = '<!-- OCT_HEARTBEAT_MANAGED_START -->';
-const HEARTBEAT_DOC_MANAGED_END = '<!-- OCT_HEARTBEAT_MANAGED_END -->';
+const HEARTBEAT_JOB_NAME = 'WorkFlow Heartbeat';
+const HEARTBEAT_EVENT_TEXT = 'WorkFlow heartbeat check';
+const HEARTBEAT_JOB_DESCRIPTION = 'Managed by WorkFlow heartbeat toggle';
+const HEARTBEAT_DOC_MANAGED_START = '<!-- WORKFLOW_HEARTBEAT_MANAGED_START -->';
+const HEARTBEAT_DOC_MANAGED_END = '<!-- WORKFLOW_HEARTBEAT_MANAGED_END -->';
 
 const WEEKDAYS = [
   { value: 1, key: 'auto.day.mon', fallback: 'Mon' },

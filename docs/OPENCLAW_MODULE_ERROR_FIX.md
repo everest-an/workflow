@@ -182,7 +182,7 @@ do {
 ## 相关文档
 
 - [Windows 进程启动问题排查指南](./WINDOWS_PROCESS_TROUBLESHOOTING.md)
-- [OCT-Agent 安装与升级说明](./DESKTOP_INSTALL_AND_UPGRADE_GUIDE.md)
+- [WorkFlow 安装与升级说明](./DESKTOP_INSTALL_AND_UPGRADE_GUIDE.md)
 - [问题修复指南](../FIX_ISSUE.md)
 
 ## 获取帮助

@@ -1,10 +1,10 @@
-# OCT-Agent 项目规则
+# WorkFlow 项目规则
 
 ## 🛡️ 最高优先级：5 层测试金字塔（MANDATORY）
 
-**源**：主仓 `Awareness/CLAUDE.md` §最高优先级 + `AGENTS.md` 同款段。本仓库继承全局门禁，OCT-Agent 桌面端的代码也必须遵守。
+**源**：主仓 `Awareness/CLAUDE.md` §最高优先级 + `AGENTS.md` 同款段。本仓库继承全局门禁，WorkFlow 桌面端的代码也必须遵守。
 
-**OCT-Agent 落地要求**：
+**WorkFlow 落地要求**：
 - **L1 · Contract Guards**：`packages/desktop/src/` 里的 `fetch(...)` 调用，必须指向主仓 `backend/awareness/api/routes/` 已存在的端点或 local daemon 已有的路由；新端点前先问"后端有吗？"。
 - **L2 · Integration**：Vitest + `@testing-library/react` 组合——允许 mock 进程外部（backend HTTP、electron IPC 边界），禁止 mock 同文件内的 hook 和 util。
 - **L3 · Failure-Mode / Chaos**：每个外部调用（cloud backend HTTP / local daemon / file system / electron ipc）必须有 happy / 5xx / timeout 三组。工具：`packages/desktop/src/test/` 加 `*-chaos.test.tsx`。
@@ -26,7 +26,7 @@
 
 ## 📦 npm 包发布规则（`@awareness.market/claw` CLI 安装器）
 
-OCT-Agent 目前向 npm 发布一个包：`@awareness.market/claw`（源码在 `packages/cli/`），用作 `npx @awareness.market/claw` 一键安装器。发布必须遵守以下规则：
+WorkFlow 目前向 npm 发布一个包：`@awareness.market/claw`（源码在 `packages/cli/`），用作 `npx @awareness.market/claw` 一键安装器。发布必须遵守以下规则：
 
 1. **强制走官方 registry**：本机 npm 默认 registry 可能被改成 `https://registry.npmmirror.com`（镜像不接受 publish，报 `ENEEDAUTH need auth`）。**每次 publish 必须显式带** `--registry=https://registry.npmjs.org/`，不要依赖默认 registry。完整命令：
    ```bash
@@ -42,14 +42,14 @@ OCT-Agent 目前向 npm 发布一个包：`@awareness.market/claw`（源码在 `
 7. **发布后必须验证**：`npm view @awareness.market/claw version` 应返回新版本号；`npx @awareness.market/claw@latest --help` 应能正常拉取并打印帮助（验证 bin 入口和 files 白名单正确）。
 8. **禁止用 `npm publish --tag latest` 发测试版**：测试版用 `--tag next` 或 `--tag beta`，避免 `npx @awareness.market/claw` 意外拉到未验证版本。
 
-**Claw CLI ↔ Desktop 版本关系**：CLI `@awareness.market/claw` 和 Desktop `OCT-Agent.dmg` 是**两套独立发布渠道**，版本号互不绑定。CLI 面向命令行用户，走 `npx`；Desktop 面向 GUI 用户，走 dmg/exe 下载 + 后端 `latest-version` 端点。两边都要维护 CHANGELOG，都要在主仓 `docs/prd/deployment-log.md` 留痕。
+**Claw CLI ↔ Desktop 版本关系**：CLI `@awareness.market/claw` 和 Desktop `WorkFlow.dmg` 是**两套独立发布渠道**，版本号互不绑定。CLI 面向命令行用户，走 `npx`；Desktop 面向 GUI 用户，走 dmg/exe 下载 + 后端 `latest-version` 端点。两边都要维护 CHANGELOG，都要在主仓 `docs/prd/deployment-log.md` 留痕。
 
 ## 🚀 发布流程（bump 版本 → 打包 → 推送升级提示）
 
-OCT-Agent 目前走**手动下载升级**模式（没接 electron-updater），升级提示由后端 `/api/v1/app/latest-version` 下发，桌面客户端轮询后显示 `UpdateBanner` 并通过 `shell.openExternal` 打开 `downloadUrl`。**每次发布新版本必须按以下顺序执行，缺一不可**：
+WorkFlow 目前走**手动下载升级**模式（没接 electron-updater），升级提示由后端 `/api/v1/app/latest-version` 下发，桌面客户端轮询后显示 `UpdateBanner` 并通过 `shell.openExternal` 打开 `downloadUrl`。**每次发布新版本必须按以下顺序执行，缺一不可**：
 
 1. **bump `packages/desktop/package.json` 的 `version`**（semver，客户端用 `app.getVersion()` 与后端下发版本比较）。
-2. **更新 `packages/desktop/CHANGELOG.md`**（若无则创建）：`## [x.y.z] - YYYY-MM-DD` + Added/Changed/Fixed，作为后端 `OCT_AGENT_RELEASE_NOTES` 的内容来源。
+2. **更新 `packages/desktop/CHANGELOG.md`**（若无则创建）：`## [x.y.z] - YYYY-MM-DD` + Added/Changed/Fixed，作为后端 `WORKFLOW_RELEASE_NOTES` 的内容来源。
    - **Release changelog 必须中英双语**：每次 GitHub Release body、`packages/desktop/CHANGELOG.md` 用户可见摘要、官网/后端 `releaseNotes` 都必须同时包含中文和 English。不要只写一种语言。
    - **Release changelog must be bilingual**: every GitHub Release body, user-visible `packages/desktop/CHANGELOG.md` summary, and website/backend `releaseNotes` must include both Chinese and English.
 3. **打签名 + 公证 DMG**：
@@ -58,30 +58,30 @@ OCT-Agent 目前走**手动下载升级**模式（没接 electron-updater），�
    PYTHON_PATH=/usr/bin/python3 \
      CSC_IDENTITY_AUTO_DISCOVERY=true \
      CSC_NAME="Beijing VGO Co;Ltd (5XNDF727Y6)" \
-     APPLE_KEYCHAIN_PROFILE="OCTAgentNotary" \
+     APPLE_KEYCHAIN_PROFILE="WorkFlowNotary" \
      npm run package:mac
    ```
-   详见本文件下方"📦 macOS DMG 打包规则（签名 + 公证全流程）"章节。产物：`release/OCT-Agent-<version>-arm64.dmg`。**未签名或未公证的 DMG 禁止分发**。
+   详见本文件下方"📦 macOS DMG 打包规则（签名 + 公证全流程）"章节。产物：`release/WorkFlow-<version>-arm64.dmg`。**未签名或未公证的 DMG 禁止分发**。
 4. **上传 DMG 到 GitHub Release**（这是分发源头，官网 `https://awareness.market/` 下载按钮最终跳到这里）：
    ```bash
-   cp release/OCT-Agent-<version>-arm64.dmg /tmp/OCT-Agent.dmg
-   gh release upload v0.3.0 /tmp/OCT-Agent.dmg \
-     --repo edwin-hao-ai/OCT-Agent --clobber
-   rm /tmp/OCT-Agent.dmg
+   cp release/WorkFlow-<version>-arm64.dmg /tmp/WorkFlow.dmg
+   gh release upload v0.3.0 /tmp/WorkFlow.dmg \
+     --repo everest-an/workflow --clobber
+   rm /tmp/WorkFlow.dmg
    # 验证
-   curl -sIL https://github.com/edwin-hao-ai/OCT-Agent/releases/download/v0.3.0/OCT-Agent.dmg \
+   curl -sIL https://github.com/everest-an/workflow/releases/download/v0.3.0/WorkFlow.dmg \
      | grep -iE 'content-length|last-modified'
    ```
    **关键约束**：
-   - Release tag 永远是 `v0.3.0`（不随版本号变化），asset 文件名永远是 `OCT-Agent.dmg`（固定）。只替换里面的 asset，**绝不换 tag**。
-   - `edwin-hao-ai/OCT-Agent` 是**只读分发仓库**，不放源码、不记录 release body changelog。用户看到的 "What's New" 由后端 `/api/v1/app/latest-version` 接口从服务器 `/opt/awareness/data/app-versions.json` 下发。
-   - `gh release upload --clobber` 需要 PAT 对该仓库有 **release write 权限**（fine-grained PAT 需在 https://github.com/settings/personal-access-tokens 勾选 `edwin-hao-ai/OCT-Agent` + `Contents: Read and write`）。
+   - Release tag 永远是 `v0.3.0`（不随版本号变化），asset 文件名永远是 `WorkFlow.dmg`（固定）。只替换里面的 asset，**绝不换 tag**。
+   - `everest-an/workflow` 是**只读分发仓库**，不放源码、不记录 release body changelog。用户看到的 "What's New" 由后端 `/api/v1/app/latest-version` 接口从服务器 `/opt/awareness/data/app-versions.json` 下发。
+   - `gh release upload --clobber` 需要 PAT 对该仓库有 **release write 权限**（fine-grained PAT 需在 https://github.com/settings/personal-access-tokens 勾选 `everest-an/workflow` + `Contents: Read and write`）。
    - Windows `.exe` 和 Linux `.AppImage` 未来也走同一个 release + 同样 `--clobber` 覆盖。
 5. **后端推送新版本号（热更新，无需重启容器）**：SSH 到服务器编辑 `/opt/awareness/data/app-versions.json`：
    ```bash
    ssh server 'cat > /opt/awareness/data/app-versions.json << '\''EOF'\''
    {
-     "oct-agent": {
+     "workflow": {
        "latestVersion": "x.y.z",
        "downloadUrl": "https://awareness.market/",
        "releaseNotes": "<changelog 摘要>",
@@ -91,14 +91,14 @@ OCT-Agent 目前走**手动下载升级**模式（没接 electron-updater），�
    EOF'
    ```
    后端 `app_version.py` 每次请求读文件，改完立即生效。**不要再用 `.env.prod` + 重启容器的旧方式**。`mandatory` 只有破坏性 breaking change 才设 `true`。
-6. **验证**：`curl https://awareness.market/api/v1/app/latest-version?app=oct-agent` 确认 JSON 中 `latestVersion` 是新版本；在旧版客户端启动，确认 `UpdateBanner` 弹出，点击 "Upgrade Now" 打开官网。
+6. **验证**：`curl https://awareness.market/api/v1/app/latest-version?app=workflow` 确认 JSON 中 `latestVersion` 是新版本；在旧版客户端启动，确认 `UpdateBanner` 弹出，点击 "Upgrade Now" 打开官网。
 7. **提交代码**：commit message 必须包含版本号、改动摘要、DMG 路径。同时更新 `Awareness/docs/prd/deployment-log.md`。
 8. **三端发布**：macOS DMG 完成后必须评估 Windows exe 和 Linux AppImage/deb 是否同步；未发布的平台在 CHANGELOG 中显式标注 "macOS only"。
 9. **绝不直接改后端硬编码默认值**：`backend/awareness/api/routes/app_version.py` 里的 `0.1.0` 只是保底，真实版本通过 `/opt/awareness/data/app-versions.json` 文件管理（优先级：文件 > 环境变量 > 默认值）。
 
 **强制规则**：每次 bump desktop `version` 必须同步至少以下三个动作——打包 DMG、编辑服务器上的 `app-versions.json`、本地启动一次验证升级提示——三者都完成才算发布成功。缺任何一步都视为未发布，禁止合并到 main。
 
-**跨平台兼容**：客户端 `app-update-check.ts` 是纯 JS，不依赖 macOS/Linux/Windows 专有 API。后端端点对 `app` query 参数做 fallback（未知 app 返回 `oct-agent` 默认值），保证旧客户端不会因后端扩展而崩。
+**跨平台兼容**：客户端 `app-update-check.ts` 是纯 JS，不依赖 macOS/Linux/Windows 专有 API。后端端点对 `app` query 参数做 fallback（未知 app 返回 `workflow` 默认值），保证旧客户端不会因后端扩展而崩。
 
 **防回归**：`src/test/app-update-check.test.ts`（vitest）覆盖 semver 比较、`shouldShowDesktopUpdate`、`fetchLatestDesktopVersion` mock 路径；后端 `backend/tests/test_app_version_endpoint.py`（pytest）覆盖环境变量 override、mandatory 布尔解析、未知 app fallback。修改发布/升级相关代码前后必须跑这两个测试。
 
@@ -117,10 +117,10 @@ security find-identity -v -p codesigning
 ```
 若丢失，从 Xcode → Settings → Accounts 重新下载，或从 Apple Developer Portal 重新签发。
 
-**2. Notarization 凭证（存 keychain，用 profile name `OCTAgentNotary`）**：
+**2. Notarization 凭证（存 keychain，用 profile name `WorkFlowNotary`）**：
 ```bash
 # 先去 appleid.apple.com → App-Specific Passwords 生成一个（格式 xxxx-xxxx-xxxx-xxxx）
-xcrun notarytool store-credentials "OCTAgentNotary" \
+xcrun notarytool store-credentials "WorkFlowNotary" \
   --apple-id "120298858@qq.com" \
   --team-id "5XNDF727Y6" \
   --password "<app-specific-password>"
@@ -143,7 +143,7 @@ hardened runtime + JIT + network client/server + user-selected file r/w。没有
 PYTHON_PATH=/usr/bin/python3 \
 CSC_IDENTITY_AUTO_DISCOVERY=true \
 CSC_NAME="Beijing VGO Co;Ltd (5XNDF727Y6)" \
-APPLE_KEYCHAIN_PROFILE="OCTAgentNotary" \
+APPLE_KEYCHAIN_PROFILE="WorkFlowNotary" \
 npm run package:mac
 ```
 
@@ -161,17 +161,17 @@ npx electron-builder --mac
 - `PYTHON_PATH=/usr/bin/python3` — **必须**用系统自带 Python，不要让 `dmg-builder` 走 Homebrew Python 3.13（`biplist`/`pyobjc` 在 Brew 3.13 下导入失败，`spawn` 抛 `ENOENT` 误导错误）。
 - `CSC_IDENTITY_AUTO_DISCOVERY=true` — 让 electron-builder 从 keychain 选证书。
 - `CSC_NAME="Beijing VGO Co;Ltd (5XNDF727Y6)"` — **只能是 "团队名 (TeamID)" 格式**，**不要**加 `"Developer ID Application: "` 前缀，否则 electron-builder 报错 `Please remove prefix "Developer ID Application:"`。
-- `APPLE_KEYCHAIN_PROFILE="OCTAgentNotary"` — 触发自动公证，走 `xcrun notarytool`。
+- `APPLE_KEYCHAIN_PROFILE="WorkFlowNotary"` — 触发自动公证，走 `xcrun notarytool`。
 - 仅打 DMG 可用 `npx electron-builder --mac dmg`（跳过 zip 步骤，更快，但发布版建议保留 zip 用作 auto-updater）。
 - `hardenedRuntime: true` + `entitlementsInherit` 在 `package.json` 的 `build.mac` 里，改 `package.json` 时不得删。
 
 ### 输出 & 验证
 
-**产物**：`packages/desktop/release/OCT-Agent-<version>-arm64.dmg`（约 100 MB）+ `.zip`。
+**产物**：`packages/desktop/release/WorkFlow-<version>-arm64.dmg`（约 100 MB）+ `.zip`。
 
 **签名验证**（必跑）：
 ```bash
-codesign -dv --verbose=2 release/mac-arm64/OCT-Agent.app
+codesign -dv --verbose=2 release/mac-arm64/WorkFlow.app
 # 期望看到：
 #   Authority=Developer ID Application: Beijing VGO Co;Ltd (5XNDF727Y6)
 #   Authority=Developer ID Certification Authority
@@ -183,19 +183,19 @@ codesign -dv --verbose=2 release/mac-arm64/OCT-Agent.app
 
 **公证验证**（有 notary profile 时）：
 ```bash
-spctl -a -vvv -t install release/mac-arm64/OCT-Agent.app
+spctl -a -vvv -t install release/mac-arm64/WorkFlow.app
 # 期望：accepted, source=Notarized Developer ID
 # 若出现 rejected + "Unnotarized Developer ID" → 公证没做，不能分发
 ```
 
 **Staple ticket**（确认公证结果嵌入本地 app/DMG，离线也能验证）：
 ```bash
-xcrun stapler validate release/OCT-Agent-<version>-arm64.dmg
+xcrun stapler validate release/WorkFlow-<version>-arm64.dmg
 # 期望：The validate action worked!
 ```
 如果 electron-builder 公证成功但 DMG 上没 staple，手动补：
 ```bash
-xcrun stapler staple release/OCT-Agent-<version>-arm64.dmg
+xcrun stapler staple release/WorkFlow-<version>-arm64.dmg
 ```
 
 ### 签名 / 公证 / 裸奔三档用户体验对比
@@ -203,7 +203,7 @@ xcrun stapler staple release/OCT-Agent-<version>-arm64.dmg
 | 状态 | 双击 DMG 后用户看到 | 允许分发？ |
 |---|---|---|
 | 完全未签名 | 红色"文件已损坏，应移到废纸篓"。只能靠 `⚠️ 首次打开必读 .command` 里的 `xattr -rd com.apple.quarantine` 绕过 | ❌ 禁止 |
-| **签名但未公证**（0.3.6 状态） | 弹"macOS 无法验证 *OCT-Agent* 不含恶意软件"，按钮"移至废纸篓/取消"，需去"系统设置→隐私与安全性"点"仍要打开" | ⚠️ 仅限内部测试 |
+| **签名但未公证**（0.3.6 状态） | 弹"macOS 无法验证 *WorkFlow* 不含恶意软件"，按钮"移至废纸篓/取消"，需去"系统设置→隐私与安全性"点"仍要打开" | ⚠️ 仅限内部测试 |
 | 签名 + 公证 | 双击即开，零警告 | ✅ 可发布 |
 
 ### 踩坑记录
@@ -251,7 +251,7 @@ xcrun stapler staple release/OCT-Agent-<version>-arm64.dmg
 3. **命令不清晰时，严格禁止清空数据**：当用户命令、路径或目标范围存在歧义时，严禁执行任何清空、覆盖、格式化、递归删除等不可逆操作（例如 `rm -rf`、`del /s /q`、`Remove-Item -Recurse -Force`）。必须先澄清，再执行。
 
 ## 项目概述
-OCT-Agent = OpenClaw（开源 AI Agent 框架）+ Awareness Memory（跨会话记忆），一键安装，超级傻瓜化。
+WorkFlow = OpenClaw（开源 AI Agent 框架）+ Awareness Memory（跨会话记忆），一键安装，超级傻瓜化。
 
 ## 核心原则
 
@@ -295,7 +295,7 @@ OCT-Agent = OpenClaw（开源 AI Agent 框架）+ Awareness Memory（跨会话�
 
 ## 项目结构
 ```
-OCT-Agent/
+WorkFlow/
 ├── packages/cli/          # @awareness.market/claw — npx 安装器
 ├── packages/desktop/      # Electron 桌面端
 ├── docs/                  # 项目文档
@@ -310,7 +310,7 @@ OCT-Agent/
 - 新增主进程文件时，优先按 `docs/structures.md` 约定的目录和分层方式放置
 
 ## 与主仓库的关系
-- 本项目位于 `Awareness/OCT-Agent/`，使用独立 Git 仓库管理
+- 本项目位于 `Awareness/WorkFlow/`，使用独立 Git 仓库管理
 - 主仓库 `.gitignore` 已排除本目录
 - 通过 npm 依赖引用主仓库 SDK，不通过文件路径引用
 
@@ -723,7 +723,7 @@ OCT-Agent/
 
 **为什么要有**：v0.3.0 前后连续几次"测试全绿但用户打开就崩"的事故。根因：测试验证的是代码路径，不是用户路径。
 
-本文件与 `/Users/everestan/Awareness/CLAUDE.md` 的方法论保持同步，OCT-Agent 桌面端（Electron + React）也必须按同一标准。
+本文件与 `/Users/everestan/Awareness/CLAUDE.md` 的方法论保持同步，WorkFlow 桌面端（Electron + React）也必须按同一标准。
 
 ### Layer 1 · Static + Contract Guards
 - **IPC 契约**：每条 `ipcRenderer.invoke(...)` 必须有后端 handler。加 `scripts/verify-ipc.mjs`（扫 `window.api.*` 调用 vs `ipcMain.handle` 注册表）
@@ -742,7 +742,7 @@ OCT-Agent/
 - OpenClaw CLI spawn 失败：stderr 丢失、进程僵死、ENOENT 都要有对应测试
 
 ### Layer 4 · User Journey E2E — 零 Mock（Playwright + Electron）
-- 位置：`OCT-Agent/packages/desktop/test/e2e/user-journeys/`
+- 位置：`WorkFlow/packages/desktop/test/e2e/user-journeys/`
 - 工具：`@playwright/test` + Playwright Electron 模式
 - **ESLint 规则**：禁止在此目录下用任何 `page.route` 或 `mockIpc`
 - 每条 journey 对应一份 `docs/acceptance/<F>.md` Given/When/Then

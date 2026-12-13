@@ -1,7 +1,7 @@
 # OpenClaw MCP 调研与管理功能方案
 
 日期：2026-04-02  
-范围：OCT-Agent Desktop、`@awareness-sdk/openclaw-memory`、OpenClaw 官方文档、Awareness MCP 服务端
+范围：WorkFlow Desktop、`@awareness-sdk/openclaw-memory`、OpenClaw 官方文档、Awareness MCP 服务端
 
 ## 一句话结论
 
@@ -172,15 +172,15 @@ api.registerHook(...)
 
 这说明插件底层确实是在消费 MCP endpoint，只是这层细节被封装在插件里了。
 
-## 2.5 OCT-Agent Desktop 也已经在主进程里直接调用 daemon MCP
+## 2.5 WorkFlow Desktop 也已经在主进程里直接调用 daemon MCP
 
-`OCT-Agent/packages/desktop/electron/memory-client.ts` 里已经存在桌面端对本地 daemon 的直接调用：
+`WorkFlow/packages/desktop/electron/memory-client.ts` 里已经存在桌面端对本地 daemon 的直接调用：
 
 - 固定地址：`http://127.0.0.1:37800/mcp`
 - 方法：`tools/call`
 - 超时：15s
 
-`OCT-Agent/packages/desktop/electron/ipc/register-memory-handlers.ts` 又把这些调用通过 IPC 暴露给前端页面，例如：
+`WorkFlow/packages/desktop/electron/ipc/register-memory-handlers.ts` 又把这些调用通过 IPC 暴露给前端页面，例如：
 
 - `memory:search` -> `awareness_recall`
 - `memory:get-cards` -> `awareness_lookup(type=knowledge)`
@@ -194,7 +194,7 @@ api.registerHook(...)
 
 ## 2.6 Desktop 当前能管理的是 OpenClaw 插件，而不是 MCP server 列表
 
-`OCT-Agent/packages/desktop/electron/ipc/register-openclaw-config-handlers.ts` 目前支持：
+`WorkFlow/packages/desktop/electron/ipc/register-openclaw-config-handlers.ts` 目前支持：
 
 - `plugins:list`
 - `plugins:toggle`
@@ -206,7 +206,7 @@ api.registerHook(...)
 
 它操作的是 `~/.openclaw/openclaw.json`，而且插件状态就是 `config.plugins.entries.<name>`。
 
-前端 `OCT-Agent/packages/desktop/src/pages/Settings.tsx` 也已经在设置页里消费：
+前端 `WorkFlow/packages/desktop/src/pages/Settings.tsx` 也已经在设置页里消费：
 
 - `pluginsList()`
 - `pluginsToggle()`
@@ -307,8 +307,8 @@ OpenClaw **可以通过插件接入一个底层基于 MCP 的能力源**。
 
 文件：
 
-- `OCT-Agent/packages/desktop/electron/memory-client.ts`
-- `OCT-Agent/packages/desktop/electron/ipc/register-memory-handlers.ts`
+- `WorkFlow/packages/desktop/electron/memory-client.ts`
+- `WorkFlow/packages/desktop/electron/ipc/register-memory-handlers.ts`
 
 负责：
 
@@ -365,7 +365,7 @@ OpenClaw **可以通过插件接入一个底层基于 MCP 的能力源**。
 
 基于现有 Settings 页扩展，而不是新建独立架构：
 
-- 现有页：`OCT-Agent/packages/desktop/src/pages/Settings.tsx`
+- 现有页：`WorkFlow/packages/desktop/src/pages/Settings.tsx`
 - 现有区块：Plugins、Health、Gateway、Workspace、Security
 - 推荐新增：`Awareness MCP` section 或 `Memory / MCP` section
 
@@ -715,11 +715,11 @@ OpenClaw 当前不是“IDE 式通用 MCP 管理器”，而是“插件式宿�
 
 ### Desktop / UI / IPC
 
-- `OCT-Agent/packages/desktop/src/pages/Settings.tsx`
-- `OCT-Agent/packages/desktop/src/components/settings/SettingsOperationsPanels.tsx`
-- `OCT-Agent/packages/desktop/electron/memory-client.ts`
-- `OCT-Agent/packages/desktop/electron/ipc/register-memory-handlers.ts`
-- `OCT-Agent/packages/desktop/electron/ipc/register-openclaw-config-handlers.ts`
+- `WorkFlow/packages/desktop/src/pages/Settings.tsx`
+- `WorkFlow/packages/desktop/src/components/settings/SettingsOperationsPanels.tsx`
+- `WorkFlow/packages/desktop/electron/memory-client.ts`
+- `WorkFlow/packages/desktop/electron/ipc/register-memory-handlers.ts`
+- `WorkFlow/packages/desktop/electron/ipc/register-openclaw-config-handlers.ts`
 
 ### OpenClaw plugin integration
 

@@ -1,7 +1,7 @@
 {
-  "name": "oct-agent-desktop",
+  "name": "workflow-desktop",
   "version": "0.5.0",
-  "description": "OCT Desktop — Visual AI agent manager with persistent memory",
+  "description": "WorkFlow Desktop — Visual AI agent manager with persistent memory",
   "author": "everest-an",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -56,8 +56,8 @@
   },
   "build": {
     "appId": "market.awareness.claw",
-    "productName": "OCT-Agent",
-    "artifactName": "OCT-Agent-${version}-${arch}.${ext}",
+    "productName": "WorkFlow",
+    "artifactName": "WorkFlow-${version}-${arch}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -137,14 +137,14 @@
       "perMachine": false,
       "deleteAppDataOnUninstall": false,
       "createDesktopShortcut": "always",
-      "shortcutName": "OCT-Agent",
+      "shortcutName": "WorkFlow",
       "allowToChangeInstallationDirectory": false,
       "include": "scripts/installer.nsh"
     },
     "publish": {
       "provider": "github",
       "owner": "everest-an",
-      "repo": "OCT-Agent"
+      "repo": "workflow"
     }
   },
   "license": "Apache-2.0"

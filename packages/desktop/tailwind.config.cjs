@@ -6,7 +6,7 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          // OCT Agent — bioluminescent deep-ocean palette (jellyfish-inspired)
+          // WorkFlow — bioluminescent deep-ocean palette (jellyfish-inspired)
           50:  '#f3eeff',
           100: '#e8dcff',
           200: '#d0b9ff',

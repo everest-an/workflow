@@ -1,4 +1,4 @@
-# OCT Agent Windows 进程修复脚本
+# WorkFlow Windows 进程修复脚本
 # 自动修复 Gateway 和 Daemon 启动问题
 #
 # 常见故障原因：
@@ -271,7 +271,7 @@ if (-not $daemonRunning -or $Force) {
 Write-Host ""
 Write-Host "=== 修复完成 ===" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "请重新打开 OCT Agent 并测试聊天功能。" -ForegroundColor Yellow
+Write-Host "请重新打开 WorkFlow 并测试聊天功能。" -ForegroundColor Yellow
 Write-Host ""
 Write-Host "如果问题仍然存在：" -ForegroundColor Yellow
 Write-Host "  1. 以管理员身份重新运行此脚本" -ForegroundColor White

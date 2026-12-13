@@ -265,7 +265,7 @@
 :root:not(.dark) .bg-white\/\[0\.05\] { background-color: rgb(255 255 255 / 0.78); }
 :root:not(.dark) .bg-white\/\[0\.08\] { background-color: rgb(255 255 255 / 0.86); }
 
-/* Dark mode background normalization: keep pages on OCT neutral black instead of Tailwind's blue slate. */
+/* Dark mode background normalization: keep pages on WorkFlow neutral black instead of Tailwind's blue slate. */
 .dark .bg-slate-950,
 .dark .dark\:bg-slate-950 { background-color: #090912; }
 .dark .bg-slate-900,
@@ -934,7 +934,7 @@
 /* ── Sidebar glass layer ───────────────────────────────────────── */
 /* Layered ambient gradient that implies depth without a transparent window */
 .sidebar-glass {
-  /* OCT Agent — bioluminescent deep ocean sidebar */
+  /* WorkFlow — bioluminescent deep ocean sidebar */
   background:
     radial-gradient(ellipse 140% 60% at 50% 0%, rgb(123 95 255 / 0.18), transparent 60%),
     radial-gradient(ellipse 120% 50% at 50% 100%, rgb(79 158 255 / 0.10), transparent 65%),
@@ -1009,64 +1009,64 @@
 
 
 /* --------------------------------------------------------------------------
-   OCT Agent - Bioluminescent Design System
+   WorkFlow - Bioluminescent Design System
    Deep ocean / jellyfish-inspired visual language
    -------------------------------------------------------------------------- */
 
-/* OCT Brand variables */
+/* WorkFlow Brand variables */
 :root {
-  --oct-purple: #7B5FFF;
-  --oct-violet: #B87EFF;
-  --oct-blue: #4F9EFF;
-  --oct-void: #090912;
-  --oct-surface: #12121e;
-  --oct-glow-sm: 0 0 12px rgb(123 95 255 / 0.3);
-  --oct-glow-md: 0 0 24px rgb(123 95 255 / 0.35);
-  --oct-glow-lg: 0 0 48px rgb(123 95 255 / 0.25);
+  --workflow-purple: #7B5FFF;
+  --workflow-violet: #B87EFF;
+  --workflow-blue: #4F9EFF;
+  --workflow-void: #090912;
+  --workflow-surface: #12121e;
+  --workflow-glow-sm: 0 0 12px rgb(123 95 255 / 0.3);
+  --workflow-glow-md: 0 0 24px rgb(123 95 255 / 0.35);
+  --workflow-glow-lg: 0 0 48px rgb(123 95 255 / 0.25);
 }
 
-/* OCT Marquee */
-@keyframes oct-marquee {
+/* WorkFlow Marquee */
+@keyframes workflow-marquee {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 
-.oct-marquee-track {
+.workflow-marquee-track {
   display: flex;
   width: max-content;
-  animation: oct-marquee 28s linear infinite;
+  animation: workflow-marquee 28s linear infinite;
 }
 
-.oct-marquee-track:hover {
+.workflow-marquee-track:hover {
   animation-play-state: paused;
 }
 
-.oct-marquee-wrap {
+.workflow-marquee-wrap {
   overflow: hidden;
   mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
-/* OCT Glow pulse */
-@keyframes oct-glow-pulse {
+/* WorkFlow Glow pulse */
+@keyframes workflow-glow-pulse {
   0%, 100% { opacity: 0.6; filter: blur(18px); }
   50%       { opacity: 1;   filter: blur(22px); }
 }
 
-.oct-glow-orb {
+.workflow-glow-orb {
   border-radius: 50%;
-  background: radial-gradient(circle, var(--oct-violet) 0%, var(--oct-purple) 50%, transparent 100%);
-  animation: oct-glow-pulse 4s ease-in-out infinite;
+  background: radial-gradient(circle, var(--workflow-violet) 0%, var(--workflow-purple) 50%, transparent 100%);
+  animation: workflow-glow-pulse 4s ease-in-out infinite;
   pointer-events: none;
 }
 
-/* OCT Hero section */
-.oct-hero-bg {
+/* WorkFlow Hero section */
+.workflow-hero-bg {
   position: relative;
   overflow: hidden;
-  background: var(--oct-void);
+  background: var(--workflow-void);
 }
 
-.oct-hero-bg::before {
+.workflow-hero-bg::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1077,8 +1077,8 @@
   pointer-events: none;
 }
 
-/* OCT Jellyfish image frame */
-.oct-jellyfish-frame {
+/* WorkFlow Jellyfish image frame */
+.workflow-jellyfish-frame {
   position: relative;
   border-radius: 50%;
   overflow: hidden;
@@ -1088,7 +1088,7 @@
     inset 0 0 40px rgb(123 95 255 / 0.15);
 }
 
-.oct-jellyfish-frame::after {
+.workflow-jellyfish-frame::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1096,8 +1096,8 @@
   box-shadow: inset 0 0 0 1px rgb(184 126 255 / 0.35);
 }
 
-/* OCT Brand text glow */
-.oct-brand-text {
+/* WorkFlow Brand text glow */
+.workflow-brand-text {
   background: linear-gradient(135deg, #E8D5FF 0%, #B87EFF 40%, #7B5FFF 70%, #4F9EFF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1105,7 +1105,7 @@
   filter: drop-shadow(0 0 20px rgb(184 126 255 / 0.4));
 }
 
-:root:not(.dark) .oct-brand-text {
+:root:not(.dark) .workflow-brand-text {
   background: linear-gradient(135deg, #5B3FD6 0%, #7B5FFF 46%, #0C87F2 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1113,8 +1113,8 @@
   filter: none;
 }
 
-/* OCT Logo sidebar wrap */
-.oct-logo-wrap {
+/* WorkFlow Logo sidebar wrap */
+.workflow-logo-wrap {
   background:
     radial-gradient(circle at 50% 40%, rgb(184 126 255 / 0.2) 0%, transparent 70%),
     rgb(18 18 30 / 0.9);
@@ -1123,8 +1123,8 @@
     0 0 16px rgb(123 95 255 / 0.2);
 }
 
-/* OCT Setup welcome card */
-.oct-welcome-card {
+/* WorkFlow Setup welcome card */
+.workflow-welcome-card {
   background:
     radial-gradient(ellipse 100% 60% at 50% -20%, rgb(123 95 255 / 0.15) 0%, transparent 60%),
     rgb(12 12 20 / 0.95);
@@ -1134,8 +1134,8 @@
     0 0 0 1px rgb(184 126 255 / 0.08);
 }
 
-/* OCT Stat pill */
-.oct-stat-pill {
+/* WorkFlow Stat pill */
+.workflow-stat-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -1150,8 +1150,8 @@
   color: #B87EFF;
 }
 
-/* OCT light mode adjustments */
-:root:not(.dark) .oct-hero-bg::before {
+/* WorkFlow light mode adjustments */
+:root:not(.dark) .workflow-hero-bg::before {
   background:
     radial-gradient(ellipse 80% 60% at 50% -10%, rgb(123 95 255 / 0.08) 0%, transparent 65%),
     radial-gradient(ellipse 60% 40% at 80% 60%, rgb(79 158 255 / 0.05) 0%, transparent 55%);
