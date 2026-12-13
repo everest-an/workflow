@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="WorkFlow">
-  <rect width="1024" height="1024" rx="228" fill="#0A0A0B"/>
-
-  <!-- Left panel -->
-  <path d="M172 318 L470 398 L420 918 L196 978 Z"
-        fill="#F7F7F8" stroke="#F7F7F8" stroke-width="36" stroke-linejoin="round"/>
-  <path d="M300 472 L420 508 L382 850 L312 882 Z"
-        fill="#0A0A0B" stroke="#0A0A0B" stroke-width="26" stroke-linejoin="round"/>
-
-  <!-- Right panel (mirrored) -->
-  <path d="M852 318 L554 398 L604 918 L828 978 Z"
-        fill="#F7F7F8" stroke="#F7F7F8" stroke-width="36" stroke-linejoin="round"/>
-  <path d="M724 472 L604 508 L642 850 L712 882 Z"
-        fill="#0A0A0B" stroke="#0A0A0B" stroke-width="26" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" role="img" aria-label="WorkFlow">
+  <rect width="40" height="40" rx="10.5" fill="#0A0A0B"/>
+  <path
+    d="M8.5 13.5 C10.6 21.2 12.6 26.6 15.2 26.6 C17.6 26.6 18.9 21.4 20 17.6 C21.1 21.4 22.4 26.6 24.8 26.6 C27.4 26.6 29.4 21.2 31.5 13.5"
+    stroke="#F5F5F7"
+    stroke-width="3.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>
