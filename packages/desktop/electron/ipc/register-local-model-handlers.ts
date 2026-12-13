@@ -21,7 +21,32 @@ function writeLocalProvider(patch: Record<string, any>): void {
   const configPath = path.join(homedir, '.openclaw', 'openclaw.json');
   const existing = readJsonFileWithBom<Record<string, any>>(configPath) || {};
   const merged = mergeDesktopOpenClawConfig(existing, patch, homedir);
+
+  // Out-of-the-box default: only claim the primary model slot when the user has
+  // not configured one yet (or already points at the bundled local model).
+  const localId = patch?.models?.providers?.['workflow-local']?.models?.[0]?.id;
+  const currentPrimary: string | undefined = merged?.agents?.defaults?.model?.primary;
+  if (localId && (!currentPrimary || currentPrimary.startsWith('workflow-local/'))) {
+    merged.agents = merged.agents || {};
+    merged.agents.defaults = merged.agents.defaults || {};
+    merged.agents.defaults.model = merged.agents.defaults.model || {};
+    merged.agents.defaults.model.primary = `workflow-local/${localId}`;
+  }
+
   safeWriteJsonFile(configPath, merged);
+}
+
+/** Restart the local model on app launch when it was configured previously. */
+export function autoStartLocalModelIfConfigured(): void {
+  try {
+    const configPath = path.join(os.homedir(), '.openclaw', 'openclaw.json');
+    const config = readJsonFileWithBom<Record<string, any>>(configPath);
+    const provider = config?.models?.providers?.['workflow-local'];
+    if (!provider) return;
+    void getLocalModelManager().ensure().catch(() => undefined);
+  } catch {
+    // Best-effort: a missing/broken config must never block startup.
+  }
 }
 
 export function getLocalModelManager(): LocalModelManager {

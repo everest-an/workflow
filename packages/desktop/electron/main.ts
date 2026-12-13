@@ -55,7 +55,7 @@ import { registerCronHandlers } from './ipc/register-cron-handlers';
 // sessions_spawn tool. See docs/features/team-tasks/08-CHAT-FIRST-REDESIGN.md
 import { registerFileDialogHandlers } from './ipc/register-file-dialog-handlers';
 import { registerGatewayHandlers } from './ipc/register-gateway-handlers';
-import { registerLocalModelHandlers, stopLocalModel } from './ipc/register-local-model-handlers';
+import { registerLocalModelHandlers, stopLocalModel, autoStartLocalModelIfConfigured } from './ipc/register-local-model-handlers';
 import { registerMemoryHandlers } from './ipc/register-memory-handlers';
 import { registerOpenClawConfigHandlers } from './ipc/register-openclaw-config-handlers';
 import { registerRuntimeHealthHandlers } from './ipc/register-runtime-health-handlers';
@@ -2768,6 +2768,12 @@ app.whenReady().then(async () => {
   killAllStaleChannelOps().catch((err) => {
     console.warn('[startup] zombie cleanup failed (non-fatal):', err?.message || err);
   });
+
+  // Restart the bundled local model if the user enabled it previously. Delayed so
+  // it does not compete with Gateway startup for CPU/disk.
+  setTimeout(() => {
+    autoStartLocalModelIfConfigured();
+  }, 20_000);
 
   // Auto-reconnect channel workers for enabled channels (WeChat, WhatsApp, Signal)
   // that need persistent `channels login` processes. Runs 45s after startup so
