@@ -255,8 +255,12 @@ export class LocalModelManager extends EventEmitter {
   private async ensureRuntime(hw: HardwareProfile, backend: ReturnType<typeof selectBackend>): Promise<string> {
     const bundle = resolveRuntime(hw, backend);
     const targetDir = this.dir('runtime', bundle.main.replace(/\.(zip|tar\.gz)$/, ''));
+    const marker = path.join(targetDir, '.workflow-runtime-ok');
     const existing = findServerBinary(targetDir, hw.platform);
-    if (existing) return existing;
+    // A lone llama-server.exe is not enough: an interrupted install can leave it
+    // without the CUDA runtime DLLs, which makes llama.cpp silently fall back to
+    // the CPU. Only the completion marker makes the install reusable.
+    if (existing && existsSync(marker)) return existing;
 
     mkdirSync(targetDir, { recursive: true });
     const downloads = this.dir('downloads');
@@ -274,9 +278,18 @@ export class LocalModelManager extends EventEmitter {
     for (const extra of bundle.extras) {
       const extraArchive = path.join(downloads, extra);
       if (!existsSync(extraArchive)) {
+        log(this.opts, `[local-model] downloading runtime extra ${extra}`);
         await downloadFile(assetUrl(extra), extraArchive);
       }
       await extractArchive(extraArchive, targetDir, 'zip');
+    }
+
+    if (backend === 'cuda') {
+      const files = await fs.readdir(targetDir, { recursive: true }) as string[];
+      const hasCudart = files.some((f) => /(^|[\\/])cudart64[^\\/]*\.dll$/i.test(String(f)));
+      if (!hasCudart) {
+        throw new Error('CUDA runtime DLLs are missing from the llama.cpp bundle');
+      }
     }
 
     const found = findServerBinary(targetDir, hw.platform);
@@ -284,6 +297,7 @@ export class LocalModelManager extends EventEmitter {
     if (hw.platform !== 'win32') {
       await fs.chmod(found, 0o755).catch(() => undefined);
     }
+    await fs.writeFile(marker, 'ok', 'utf8').catch(() => undefined);
     return found;
   }
 
@@ -327,7 +341,7 @@ export class LocalModelManager extends EventEmitter {
         cwd: path.dirname(modelPath),
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
-        env: { ...process.env, LLAMA_LOG_LEVEL: 'warn' },
+        env: { ...process.env, LLAMA_LOG_LEVEL: 'info' },
       });
       this.child = child;
       child.stderr?.on('data', (b) => log(this.opts, `[llama-server] ${String(b).trimEnd()}`));
