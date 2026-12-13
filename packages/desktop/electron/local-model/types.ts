@@ -17,6 +17,8 @@ export interface HardwareProfile {
   /** Dedicated GPU VRAM in GB; 0 when unknown or integrated. */
   vramGb: number;
   gpuName: string | null;
+  /** NVIDIA compute capability (e.g. 8.9, 12.0); undefined when unknown. */
+  computeCap?: number;
   /** Apple Silicon / unified memory where CPU and GPU share one pool. */
   unifiedMemory: boolean;
   cpuCores: number;

@@ -50,10 +50,14 @@ export function resolveRuntime(hw: HardwareProfile, backend: ComputeBackend): Ru
   if (isWin) {
     const suffix = arm ? 'arm64' : 'x64';
     if (backend === 'cuda' && !arm) {
+      // Blackwell (sm_100/sm_120, RTX 50xx) needs the CUDA 13.5 build; the 12.4
+      // build only ships kernels up to sm_89 and falls back to slow PTX JIT.
+      const modern = (hw.computeCap ?? 0) >= 10;
+      const cuda = modern ? '13.5' : '12.4';
       return {
         backend,
-        main: `llama-${b}-bin-win-cuda-12.4-x64.zip`,
-        extras: ['cudart-llama-bin-win-cuda-12.4-x64.zip'],
+        main: `llama-${b}-bin-win-cuda-${cuda}-x64.zip`,
+        extras: [`cudart-llama-bin-win-cuda-${cuda}-x64.zip`],
         archive: 'zip',
       };
     }
@@ -76,10 +80,12 @@ export function resolveRuntime(hw: HardwareProfile, backend: ComputeBackend): Ru
   // linux
   const suffix = arm ? 'arm64' : 'x64';
   if (backend === 'cuda' && !arm) {
+    const modern = (hw.computeCap ?? 0) >= 10;
+    const cuda = modern ? '13.5' : '12.8';
     return {
       backend,
-      main: `llama-${b}-bin-ubuntu-cuda-12.8-x64.tar.gz`,
-      extras: [`cudart-llama-${b}-bin-ubuntu-cuda-12.8-x64.tar.gz`],
+      main: `llama-${b}-bin-ubuntu-cuda-${cuda}-x64.tar.gz`,
+      extras: [`cudart-llama-${b}-bin-ubuntu-cuda-${cuda}-x64.tar.gz`],
       archive: 'tar.gz',
     };
   }

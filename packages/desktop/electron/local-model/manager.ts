@@ -202,7 +202,9 @@ async function extractArchive(archivePath: string, destDir: string, kind: 'zip' 
 
 function httpGetStatus(url: string, timeoutMs = 3000): Promise<number> {
   return new Promise((resolve) => {
-    const req = http.get(url, { timeout: timeoutMs }, (res) => {
+    // Send the local bearer token: harmless on /health, required if a build
+    // protects it behind --api-key.
+    const req = http.get(url, { timeout: timeoutMs, headers: { Authorization: 'Bearer local' } }, (res) => {
       res.resume();
       resolve(res.statusCode ?? 0);
     });

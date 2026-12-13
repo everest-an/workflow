@@ -2,6 +2,43 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import type { HardwareProfile } from './types';
 
+export interface NvidiaGpuInfo {
+  mib: number;
+  name: string;
+  computeCap?: number;
+}
+
+/**
+ * Parse `nvidia-smi --query-gpu=memory.total,name[,compute_cap] --format=csv,noheader,nounits`.
+ * GPU names may contain commas, so the compute capability is only read when it
+ * is the trailing numeric field.
+ */
+export function parseNvidiaSmiGpu(line: string | null | undefined): NvidiaGpuInfo | null {
+  if (!line) return null;
+  const parts = line.split(',').map((s) => s.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const mib = parseInt(parts[0], 10);
+  if (!Number.isFinite(mib) || mib <= 0) return null;
+  let computeCap: number | undefined;
+  const last = parts[parts.length - 1];
+  if (parts.length >= 3 && /^\d+(\.\d+)?$/.test(last)) {
+    computeCap = parseFloat(last);
+    parts.pop();
+  }
+  return { mib, name: parts.slice(1).join(', ').trim() || 'NVIDIA GPU', computeCap };
+}
+
+function queryNvidia(exec: (file: string, args: string[]) => string | null): NvidiaGpuInfo | null {
+  const withCap = parseNvidiaSmiGpu(
+    exec('nvidia-smi', ['--query-gpu=memory.total,name,compute_cap', '--format=csv,noheader,nounits']),
+  );
+  if (withCap) return withCap;
+  // Older drivers do not know compute_cap.
+  return parseNvidiaSmiGpu(
+    exec('nvidia-smi', ['--query-gpu=memory.total,name', '--format=csv,noheader,nounits']),
+  );
+}
+
 const GB = 1024 ** 3;
 
 /** First numeric value from `nvidia-smi --query-gpu=memory.total ...` (MiB). */
@@ -101,22 +138,18 @@ export function detectHardware(deps: HardwareDeps = {}): HardwareProfile {
   }
 
   if (platform === 'win32') {
-    const smi = exec('nvidia-smi', ['--query-gpu=memory.total,name', '--format=csv,noheader,nounits']);
-    if (smi) {
-      const first = smi.split(/\r?\n/)[0] || '';
-      const mib = parseNvidiaSmiMiB(first);
-      if (mib > 0) {
-        const name = first.replace(/^\s*\d+\s*,\s*/, '').trim() || 'NVIDIA GPU';
-        return {
-          platform,
-          arch,
-          ramGb,
-          vramGb: Math.round((mib / 1024) * 10) / 10,
-          gpuName: name,
-          unifiedMemory: false,
-          cpuCores,
-        };
-      }
+    const gpu = queryNvidia(exec);
+    if (gpu) {
+      return {
+        platform,
+        arch,
+        ramGb,
+        vramGb: Math.round((gpu.mib / 1024) * 10) / 10,
+        gpuName: gpu.name,
+        computeCap: gpu.computeCap,
+        unifiedMemory: false,
+        cpuCores,
+      };
     }
     const csv = exec('wmic', ['path', 'win32_VideoController', 'get', 'name,AdapterRAM', '/format:csv']);
     const adapters = parseWmicAdapters(csv);
@@ -133,21 +166,18 @@ export function detectHardware(deps: HardwareDeps = {}): HardwareProfile {
   }
 
   // linux
-  const smi = exec('nvidia-smi', ['--query-gpu=memory.total,name', '--format=csv,noheader,nounits']);
-  if (smi) {
-    const first = smi.split(/\r?\n/)[0] || '';
-    const mib = parseNvidiaSmiMiB(first);
-    if (mib > 0) {
-      return {
-        platform,
-        arch,
-        ramGb,
-        vramGb: Math.round((mib / 1024) * 10) / 10,
-        gpuName: first.replace(/^\s*\d+\s*,\s*/, '').trim() || 'NVIDIA GPU',
-        unifiedMemory: false,
-        cpuCores,
-      };
-    }
+  const gpu = queryNvidia(exec);
+  if (gpu) {
+    return {
+      platform,
+      arch,
+      ramGb,
+      vramGb: Math.round((gpu.mib / 1024) * 10) / 10,
+      gpuName: gpu.name,
+      computeCap: gpu.computeCap,
+      unifiedMemory: false,
+      cpuCores,
+    };
   }
   return { platform, arch, ramGb, vramGb: 0, gpuName: null, unifiedMemory: false, cpuCores };
 }

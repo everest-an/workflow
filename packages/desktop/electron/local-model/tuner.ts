@@ -89,6 +89,13 @@ export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: Pl
     // Keep the HTTP layer predictable for OpenAI-compatible clients.
     '--jinja',
     '--no-webui',
+    // One slot: desktop use is single-conversation; this keeps the KV cache at
+    // the requested context size instead of 4x it.
+    '--parallel',
+    '1',
+    // Local bearer token so other local apps cannot drive the model endpoint.
+    '--api-key',
+    'local',
     '-a',
     model.label,
   ];

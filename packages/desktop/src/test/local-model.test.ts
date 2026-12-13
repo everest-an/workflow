@@ -3,6 +3,7 @@ import {
   detectHardware,
   isIntegratedGpu,
   parseNvidiaSmiMiB,
+  parseNvidiaSmiGpu,
   parseWmicAdapters,
 } from '../../electron/local-model/hardware';
 import {
@@ -40,8 +41,14 @@ describe('local model hardware parsing', () => {
   it('reads the first nvidia-smi memory total', () => {
     expect(parseNvidiaSmiMiB('24564, NVIDIA GeForce RTX 4090')).toBe(24564);
     expect(parseNvidiaSmiMiB('8192')).toBe(8192);
-    expect(parseNvidiaSmiMiB('')).toBe(0);
+    expect(parseNvidiaSmiMiB('') ).toBe(0);
     expect(parseNvidiaSmiMiB(null)).toBe(0);
+  });
+  it('reads compute capability and keeps comma-containing GPU names', () => {
+    const info = parseNvidiaSmiGpu('8151, NVIDIA GeForce RTX 5060 Laptop GPU, 12.0');
+    expect(info?.mib).toBe(8151);
+    expect(info?.name).toBe('NVIDIA GeForce RTX 5060 Laptop GPU');
+    expect(info?.computeCap).toBe(12);
   });
 
   it('parses wmic adapter CSV rows', () => {
@@ -245,6 +252,12 @@ describe('llama.cpp runtime assets', () => {
     expect(bundle.main).toBe(`llama-${LLAMA_CPP_BUILD}-bin-win-cuda-12.4-x64.zip`);
     expect(bundle.extras).toEqual(['cudart-llama-bin-win-cuda-12.4-x64.zip']);
     expect(bundle.archive).toBe('zip');
+  });
+
+  it('uses the CUDA 13.5 build for Blackwell GPUs (RTX 50xx, sm_120)', () => {
+    const bundle = resolveRuntime(hw({ platform: 'win32', arch: 'x64', computeCap: 12 }), 'cuda');
+    expect(bundle.main).toBe(`llama-${LLAMA_CPP_BUILD}-bin-win-cuda-13.5-x64.zip`);
+    expect(bundle.extras).toEqual(['cudart-llama-bin-win-cuda-13.5-x64.zip']);
   });
 
   it('maps macOS and Linux to tarballs', () => {
