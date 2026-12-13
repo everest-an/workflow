@@ -55,12 +55,12 @@ export function SessionSidebar({
   if (!visible) return null;
 
   return (
-    <div className="w-64 bg-slate-950/90 backdrop-blur-sm border-r border-slate-800/60 flex flex-col flex-shrink-0">
-      <div className="p-3 border-b border-slate-800/50">
+    <div className="w-64 bg-zinc-950/90 backdrop-blur-sm border-r border-zinc-800/60 flex flex-col flex-shrink-0">
+      <div className="p-3 border-b border-zinc-800/50">
         <button
           onClick={onNewSession}
           title={`${t('chat.newSession')} (⌘N)`}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800/80 border border-slate-700/50 hover:border-slate-600/60 text-slate-400 hover:text-slate-200 transition-all duration-150 group"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-zinc-800/50 hover:bg-zinc-800/80 border border-zinc-700/50 hover:border-zinc-600/60 text-zinc-400 hover:text-zinc-200 transition-all duration-150 group"
         >
           <div className="flex items-center gap-2">
             <div className="w-5 h-5 rounded-md bg-brand-600/20 group-hover:bg-brand-600/30 flex items-center justify-center transition-colors flex-shrink-0">
@@ -68,7 +68,7 @@ export function SessionSidebar({
             </div>
             <span className="text-sm">{t('chat.newSession')}</span>
           </div>
-          <kbd className="hidden sm:inline text-[10px] text-slate-600 group-hover:text-slate-500 font-sans px-1.5 py-0.5 rounded bg-slate-700/50 border border-slate-600/50 leading-none">
+          <kbd className="hidden sm:inline text-[10px] text-zinc-600 group-hover:text-zinc-500 font-sans px-1.5 py-0.5 rounded bg-zinc-700/50 border border-zinc-600/50 leading-none">
             ⌘N
           </kbd>
         </button>
@@ -77,8 +77,8 @@ export function SessionSidebar({
         {channelSessions.length > 0 && (
           <>
             <div className="px-3 pt-2.5 pb-1 flex items-center justify-between">
-              <span className="text-[10px] uppercase tracking-wider text-slate-600 font-medium">{t('nav.channels', 'Channels')}</span>
-              <button onClick={onRefreshChannels} className="text-slate-600 hover:text-slate-400 p-0.5" title={t('common.refresh', 'Refresh')}>
+              <span className="text-[10px] uppercase tracking-wider text-zinc-600 font-medium">{t('nav.channels', 'Channels')}</span>
+              <button onClick={onRefreshChannels} className="text-zinc-600 hover:text-zinc-400 p-0.5" title={t('common.refresh', 'Refresh')}>
                 <svg width="10" height="10" viewBox="0 0 16 16" fill="none"><path d="M13.65 2.35A8 8 0 1 0 16 8h-2a6 6 0 1 1-1.76-4.24L10 6h6V0l-2.35 2.35z" fill="currentColor"/></svg>
               </button>
             </div>
@@ -88,8 +88,8 @@ export function SessionSidebar({
               <div
                 key={channelSession.sessionKey}
                 onClick={() => onSelectChannel(channelSession.sessionKey)}
-                className={`w-full text-left px-3 py-2.5 text-sm border-b border-slate-800/30 transition-all duration-150 cursor-pointer flex items-center gap-2 ${
-                  activeChannelKey === channelSession.sessionKey ? 'bg-slate-800/70 text-slate-100' : 'text-slate-500 hover:bg-slate-900/60 hover:text-slate-300'
+                className={`w-full text-left px-3 py-2.5 text-sm border-b border-zinc-800/30 transition-all duration-150 cursor-pointer flex items-center gap-2 ${
+                  activeChannelKey === channelSession.sessionKey ? 'bg-zinc-800/70 text-zinc-100' : 'text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300'
                 }`}
               >
                 <ChannelIcon channelId={channelSession.channel} size={16} />
@@ -99,13 +99,13 @@ export function SessionSidebar({
                     {unread > 99 ? '99+' : unread}
                   </span>
                 ) : (
-                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${channelSession.status === 'running' ? 'bg-green-400 animate-pulse' : 'bg-slate-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${channelSession.status === 'running' ? 'bg-zinc-400 animate-pulse' : 'bg-zinc-400'}`} />
                 )}
               </div>
               );
             })}
             <div className="px-3 pt-2.5 pb-1">
-              <span className="text-[10px] uppercase tracking-wider text-slate-600 font-medium">{t('chat.sidebar.local', 'Local')}</span>
+              <span className="text-[10px] uppercase tracking-wider text-zinc-600 font-medium">{t('chat.sidebar.local', 'Local')}</span>
             </div>
           </>
         )}
@@ -115,10 +115,10 @@ export function SessionSidebar({
             key={session.id}
             onClick={() => onSelectSession(session.id)}
             onDoubleClick={() => onRenameStart(session.id, session.title)}
-          className={`w-full text-left px-3 py-2.5 text-sm border-b border-slate-800/30 transition-all duration-150 group flex items-center justify-between cursor-pointer ${
+          className={`w-full text-left px-3 py-2.5 text-sm border-b border-zinc-800/30 transition-all duration-150 group flex items-center justify-between cursor-pointer ${
               session.id === activeSessionId && !activeChannelKey
-                ? 'bg-slate-800/70 text-slate-100'
-                : 'text-slate-500 hover:bg-slate-900/60 hover:text-slate-300'
+                ? 'bg-zinc-800/70 text-zinc-100'
+                : 'text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300'
             }`}
           >
             {renamingId === session.id ? (
@@ -133,7 +133,7 @@ export function SessionSidebar({
                 onClick={(event) => event.stopPropagation()}
                 aria-label={t('chat.renameSession', 'Rename session')}
                 title={t('chat.renameSession', 'Rename session')}
-                className="flex-1 bg-slate-700 px-1.5 py-0.5 rounded text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="flex-1 bg-zinc-700 px-1.5 py-0.5 rounded text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                 autoFocus
               />
             ) : (
@@ -146,7 +146,7 @@ export function SessionSidebar({
               }}
               aria-label={t('chat.deleteSession', 'Delete this session?')}
               title={t('chat.deleteSession', 'Delete this session?')}
-              className="opacity-0 group-hover:opacity-100 text-slate-600 hover:text-red-400 p-0.5 ml-1"
+              className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-zinc-400 p-0.5 ml-1"
             >
               <X size={12} />
             </button>

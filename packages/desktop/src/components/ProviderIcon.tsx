@@ -19,18 +19,18 @@ type ProviderIconEntry = {
 };
 
 const PROVIDER_ICON_MAP: Record<string, ProviderIconEntry> = {
-  'qwen-portal': { icon: Cloud, className: 'text-sky-400' },
-  deepseek: { icon: Cpu, className: 'text-cyan-400' },
-  openai: { icon: Sparkles, className: 'text-emerald-400' },
-  anthropic: { icon: Brain, className: 'text-violet-400' },
-  zhipu: { icon: Building2, className: 'text-rose-400' },
-  moonshot: { icon: Moon, className: 'text-indigo-300' },
-  volcengine: { icon: Flame, className: 'text-orange-400' },
-  qianfan: { icon: Building2, className: 'text-blue-400' },
-  minimax: { icon: Sparkles, className: 'text-fuchsia-400' },
-  siliconflow: { icon: Rocket, className: 'text-lime-400' },
-  groq: { icon: Zap, className: 'text-amber-300' },
-  ollama: { icon: House, className: 'text-slate-300' },
+  'qwen-portal': { icon: Cloud, className: 'text-zinc-400' },
+  deepseek: { icon: Cpu, className: 'text-zinc-400' },
+  openai: { icon: Sparkles, className: 'text-zinc-400' },
+  anthropic: { icon: Brain, className: 'text-zinc-400' },
+  zhipu: { icon: Building2, className: 'text-zinc-400' },
+  moonshot: { icon: Moon, className: 'text-zinc-300' },
+  volcengine: { icon: Flame, className: 'text-zinc-400' },
+  qianfan: { icon: Building2, className: 'text-zinc-400' },
+  minimax: { icon: Sparkles, className: 'text-zinc-400' },
+  siliconflow: { icon: Rocket, className: 'text-zinc-400' },
+  groq: { icon: Zap, className: 'text-zinc-300' },
+  ollama: { icon: House, className: 'text-zinc-300' },
 };
 
 export default function ProviderIcon({
@@ -44,7 +44,7 @@ export default function ProviderIcon({
 }) {
   const entry = providerKey ? PROVIDER_ICON_MAP[providerKey] : undefined;
   const Icon = entry?.icon || Plug;
-  const colorClass = entry?.className || 'text-slate-400';
+  const colorClass = entry?.className || 'text-zinc-400';
 
   return <Icon size={size} className={`${colorClass} ${className}`.trim()} />;
 }

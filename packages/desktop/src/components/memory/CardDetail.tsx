@@ -10,9 +10,9 @@
 import type { KnowledgeCard } from './memory-helpers';
 
 const GROWTH: Record<string, { icon: string; label: string; className: string }> = {
-  seedling: { icon: '🌱', label: 'Seedling', className: 'text-emerald-400' },
-  budding: { icon: '🌿', label: 'Budding', className: 'text-emerald-500' },
-  evergreen: { icon: '🌳', label: 'Evergreen', className: 'text-emerald-700' },
+  seedling: { icon: '🌱', label: 'Seedling', className: 'text-zinc-400' },
+  budding: { icon: '🌿', label: 'Budding', className: 'text-zinc-500' },
+  evergreen: { icon: '🌳', label: 'Evergreen', className: 'text-zinc-700' },
 };
 
 interface CardDetailProps {
@@ -52,7 +52,7 @@ export function CardDetail({ card, onClose, backlinksCount = 0 }: CardDetailProp
               {card.title || 'Untitled Card'}
             </h2>
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium ${stage.className}`}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-500/30 bg-zinc-500/10 px-2 py-0.5 text-xs font-medium ${stage.className}`}
               title={stage.label}
             >
               <span aria-hidden>{stage.icon}</span>

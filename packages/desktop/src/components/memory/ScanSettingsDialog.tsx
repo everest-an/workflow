@@ -193,14 +193,14 @@ export function ScanSettingsDialog({
         className="flex min-h-full items-center justify-center p-4"
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       >
-      <div className="flex w-full max-w-xl max-h-[calc(100dvh-2rem)] flex-col overflow-hidden bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
-        <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-800">
+      <div className="flex w-full max-w-xl max-h-[calc(100dvh-2rem)] flex-col overflow-hidden bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl">
+        <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-zinc-800">
           <div className="min-w-0">
-            <h2 id="scan-settings-title" className="text-base font-semibold text-slate-100">
+            <h2 id="scan-settings-title" className="text-base font-semibold text-zinc-100">
               {t('scanSettings.title')}
             </h2>
             {workspacePath && (
-              <p className="mt-0.5 text-xs text-slate-500 truncate" title={workspacePath}>
+              <p className="mt-0.5 text-xs text-zinc-500 truncate" title={workspacePath}>
                 {workspacePath}
               </p>
             )}
@@ -208,20 +208,20 @@ export function ScanSettingsDialog({
           <button
             onClick={onClose}
             aria-label={t('common.close')}
-            className="p-1 text-slate-500 hover:text-slate-200 transition-colors"
+            className="p-1 text-zinc-500 hover:text-zinc-200 transition-colors"
           >
             <X size={18} />
           </button>
         </header>
 
         {loading ? (
-          <div className="flex flex-1 items-center justify-center py-16 text-slate-500">
+          <div className="flex flex-1 items-center justify-center py-16 text-zinc-500">
             <Loader2 size={18} className="animate-spin" />
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
             {loadError && (
-              <p className="text-xs text-amber-400" role="alert">
+              <p className="text-xs text-zinc-400" role="alert">
                 {t('scanSettings.loadError')}: {loadError}
               </p>
             )}
@@ -298,26 +298,26 @@ export function ScanSettingsDialog({
                 onChange={(e) => setExcludeText(e.target.value)}
                 rows={5}
                 placeholder={'vendor/\n*.generated.ts\nbuild/'}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950/60 px-3 py-2 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
+                className="w-full rounded-lg border border-zinc-700 bg-zinc-950/60 px-3 py-2 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
               />
-              <p className="mt-1.5 text-[11px] text-slate-500">
+              <p className="mt-1.5 text-[11px] text-zinc-500">
                 {t('scanSettings.excludeHint')}
               </p>
             </Section>
 
             {saveError && (
-              <p className="text-xs text-red-400" role="alert">
+              <p className="text-xs text-zinc-400" role="alert">
                 {t('scanSettings.saveError')}: {saveError}
               </p>
             )}
           </div>
         )}
 
-        <footer className="flex items-center justify-between gap-2 px-5 py-3 border-t border-slate-800 bg-slate-950/40">
+        <footer className="flex items-center justify-between gap-2 px-5 py-3 border-t border-zinc-800 bg-zinc-950/40">
           <button
             onClick={handleReset}
             disabled={loading || saving}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-slate-400 hover:text-slate-200 disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-40 transition-colors"
           >
             <RotateCcw size={12} /> {t('scanSettings.reset')}
           </button>
@@ -325,14 +325,14 @@ export function ScanSettingsDialog({
             <button
               onClick={onClose}
               disabled={saving}
-              className="px-3 py-1.5 text-xs text-slate-300 hover:text-slate-100 disabled:opacity-40 transition-colors"
+              className="px-3 py-1.5 text-xs text-zinc-300 hover:text-zinc-100 disabled:opacity-40 transition-colors"
             >
               {t('common.cancel')}
             </button>
             <button
               onClick={() => handleSave(false)}
               disabled={loading || saving || hasErrors}
-              className="px-3 py-1.5 text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg disabled:opacity-40 transition-colors"
+              className="px-3 py-1.5 text-xs text-zinc-200 bg-zinc-800 hover:bg-zinc-700 rounded-lg disabled:opacity-40 transition-colors"
             >
               {t('scanSettings.saveOnly')}
             </button>
@@ -364,7 +364,7 @@ interface SectionProps {
 function Section({ title, children }: SectionProps) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">{title}</legend>
+      <legend className="text-[11px] uppercase tracking-wider text-zinc-500 mb-1.5">{title}</legend>
       <div className="space-y-1.5">{children}</div>
     </fieldset>
   );
@@ -379,15 +379,15 @@ interface CheckboxProps {
 
 function Checkbox({ label, hint, checked, onChange }: CheckboxProps) {
   return (
-    <label className="flex items-center gap-2.5 cursor-pointer text-sm text-slate-300 hover:text-slate-100">
+    <label className="flex items-center gap-2.5 cursor-pointer text-sm text-zinc-300 hover:text-zinc-100">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-brand-500 focus:ring-1 focus:ring-brand-500"
+        className="h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-brand-500 focus:ring-1 focus:ring-brand-500"
       />
       <span className="flex-1">{label}</span>
-      {hint && <span className="text-[11px] text-slate-600 font-mono">{hint}</span>}
+      {hint && <span className="text-[11px] text-zinc-600 font-mono">{hint}</span>}
     </label>
   );
 }
@@ -402,7 +402,7 @@ interface NumberInputProps {
 function NumberInput({ label, value, onChange, error }: NumberInputProps) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <label className="text-sm text-slate-300 flex-1">{label}</label>
+      <label className="text-sm text-zinc-300 flex-1">{label}</label>
       <div className="flex flex-col items-end">
         <input
           type="number"
@@ -412,13 +412,13 @@ function NumberInput({ label, value, onChange, error }: NumberInputProps) {
             const n = Number(e.target.value);
             onChange(Number.isFinite(n) ? n : 0);
           }}
-          className={`w-28 rounded-lg border bg-slate-950/60 px-2.5 py-1 text-xs text-right text-slate-200 focus:outline-none focus:ring-1 ${
+          className={`w-28 rounded-lg border bg-zinc-950/60 px-2.5 py-1 text-xs text-right text-zinc-200 focus:outline-none focus:ring-1 ${
             error
-              ? 'border-red-500/60 focus:ring-red-500/50'
-              : 'border-slate-700 focus:ring-brand-500/50'
+              ? 'border-zinc-500/60 focus:ring-zinc-500/50'
+              : 'border-zinc-700 focus:ring-brand-500/50'
           }`}
         />
-        {error && <span className="mt-0.5 text-[10px] text-red-400" role="alert">{error}</span>}
+        {error && <span className="mt-0.5 text-[10px] text-zinc-400" role="alert">{error}</span>}
       </div>
     </div>
   );

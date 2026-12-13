@@ -160,13 +160,13 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-sky-600/15 text-sky-300 mb-3">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-600/15 text-zinc-300 mb-3">
           <Cloud size={24} />
         </div>
         <h2 className="text-2xl font-bold mb-2">
           {t('setup.cloudauth.title', 'Connect your Awareness cloud account')}
         </h2>
-        <p className="text-slate-400 text-sm">
+        <p className="text-zinc-400 text-sm">
           {t('setup.cloudauth.body', 'Sign in once on your browser — this desktop will be authorized via device code (just like GitHub CLI).')}
         </p>
       </div>
@@ -175,23 +175,23 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
       {(phase === 'starting') && (
         <div className="flex flex-col items-center gap-3 py-8">
           <Loader2 size={28} className="animate-spin text-brand-400" />
-          <p className="text-sm text-slate-400">Initializing…</p>
+          <p className="text-sm text-zinc-400">Initializing…</p>
         </div>
       )}
 
       {/* Pending — waiting for user to authorize */}
       {phase === 'pending' && (
         <div className="space-y-4">
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             {t('setup.cloudauth.no_account', 'No account? The page will prompt you to sign up.')}
           </p>
 
           {/* Device code */}
           <div className="text-center">
-            <p className="text-xs text-slate-500 mb-2">
+            <p className="text-xs text-zinc-500 mb-2">
               {t('setup.cloudauth.enter_code', 'Enter this code on the web page:')}
             </p>
-            <div className="inline-block px-8 py-3 bg-slate-800 border border-slate-600 rounded-xl">
+            <div className="inline-block px-8 py-3 bg-zinc-800 border border-zinc-600 rounded-xl">
               <span className="text-2xl font-mono font-bold text-brand-400 tracking-widest">{userCode}</span>
             </div>
           </div>
@@ -206,14 +206,14 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
           </button>
 
           {/* Countdown */}
-          <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center justify-center gap-2 text-xs text-zinc-500">
             <Loader2 size={12} className="animate-spin" />
             {t('setup.cloudauth.waiting', 'Waiting for authorization (expires in {time})').replace('{time}', formatTime(countdown))}
           </div>
 
           {/* Cancel */}
           <div className="text-center">
-            <button onClick={handleCancel} className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
+            <button onClick={handleCancel} className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
               {t('setup.cloudauth.cancel', 'Cancel — use Local only')}
             </button>
           </div>
@@ -223,15 +223,15 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
       {/* Timeout — show retry */}
       {phase === 'timeout' && (
         <div className="space-y-4 text-center">
-          <p className="text-sm text-amber-400">Authorization timed out.</p>
+          <p className="text-sm text-zinc-400">Authorization timed out.</p>
           <button
             onClick={startAuth}
-            className="flex items-center gap-1.5 mx-auto px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-sm"
+            className="flex items-center gap-1.5 mx-auto px-4 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 rounded-lg text-sm"
           >
             <RefreshCw size={14} />
             {t('setup.cloudauth.retry', 'Retry')}
           </button>
-          <button onClick={handleCancel} className="block mx-auto text-xs text-slate-500 hover:text-slate-300">
+          <button onClick={handleCancel} className="block mx-auto text-xs text-zinc-500 hover:text-zinc-300">
             {t('setup.cloudauth.cancel', 'Cancel — use Local only')}
           </button>
         </div>
@@ -240,15 +240,15 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
       {/* Error */}
       {phase === 'error' && (
         <div className="space-y-4 text-center">
-          <p className="text-sm text-red-400">{errorMsg || 'Authentication failed'}</p>
+          <p className="text-sm text-zinc-400">{errorMsg || 'Authentication failed'}</p>
           <button
             onClick={startAuth}
-            className="flex items-center gap-1.5 mx-auto px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-sm"
+            className="flex items-center gap-1.5 mx-auto px-4 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-200 rounded-lg text-sm"
           >
             <RefreshCw size={14} />
             {t('setup.cloudauth.retry', 'Retry')}
           </button>
-          <button onClick={handleCancel} className="block mx-auto text-xs text-slate-500 hover:text-slate-300">
+          <button onClick={handleCancel} className="block mx-auto text-xs text-zinc-500 hover:text-zinc-300">
             {t('setup.cloudauth.cancel', 'Cancel — use Local only')}
           </button>
         </div>
@@ -257,11 +257,11 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
       {/* Memory selection */}
       {phase === 'selecting' && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-emerald-400">
+          <div className="flex items-center gap-2 text-zinc-400">
             <CheckCircle size={16} />
             <span className="text-sm font-medium">Authorized successfully</span>
           </div>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             {t('setup.cloudauth.select_title', 'Pick a cloud memory to sync into this desktop:')}
           </p>
           <div className="space-y-2">
@@ -272,32 +272,32 @@ export default function CloudAuthStep({ onNext, onCancel }: CloudAuthStepProps) 
                 className={`w-full flex items-center gap-3 p-3 rounded-xl text-left transition-all border ${
                   selectedMemoryId === m.id
                     ? 'border-brand-500 bg-brand-600/10'
-                    : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                    : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                 }`}
               >
                 <Brain size={16} className="text-brand-400 flex-shrink-0" />
                 <div className="flex-1">
                   <p className="text-sm font-medium">{m.name || m.id}</p>
                   {m.card_count !== undefined && (
-                    <p className="text-xs text-slate-500">{m.card_count.toLocaleString()} cards</p>
+                    <p className="text-xs text-zinc-500">{m.card_count.toLocaleString()} cards</p>
                   )}
                 </div>
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-500">
             {t('setup.cloudauth.sync_hint', 'First full sync may take a few minutes for large memories.')}
           </p>
 
           <div className="flex justify-between">
-            <button onClick={handleCancel} className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-1">
+            <button onClick={handleCancel} className="px-4 py-2 text-zinc-400 hover:text-zinc-200 flex items-center gap-1">
               <ChevronLeft size={16} />
               {t('setup.cloudauth.cancel_cloud', 'Cancel cloud, use Local')}
             </button>
             <button
               onClick={handleConfirm}
               disabled={!selectedMemoryId}
-              className="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-xl font-medium transition-colors flex items-center gap-2"
+              className="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-xl font-medium transition-colors flex items-center gap-2"
             >
               {t('setup.cloudauth.confirm', 'Confirm & sync')}
               <ChevronRight size={16} />

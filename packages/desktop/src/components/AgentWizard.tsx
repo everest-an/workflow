@@ -152,21 +152,21 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
             <Bot size={28} className="text-brand-400" />
           </div>
           <h1 className="text-xl font-bold text-white mb-1">{t('agentWizard.title', 'Create New Agent')}</h1>
-          <p className="text-slate-400 text-sm">{t('agentWizard.subtitle', 'Set up an isolated agent with its own workspace')}</p>
+          <p className="text-zinc-400 text-sm">{t('agentWizard.subtitle', 'Set up an isolated agent with its own workspace')}</p>
         </div>
 
         {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-6">
           {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
             <div key={i} className={`w-2 h-2 rounded-full transition-colors ${
-              i === step ? 'bg-brand-500' : i < step ? 'bg-brand-500/50' : 'bg-slate-700'
+              i === step ? 'bg-brand-500' : i < step ? 'bg-brand-500/50' : 'bg-zinc-700'
             }`} />
           ))}
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mb-4 flex items-center gap-2 p-3 bg-red-600/10 border border-red-600/20 rounded-xl text-xs text-red-400">
+          <div className="mb-4 flex items-center gap-2 p-3 bg-zinc-600/10 border border-zinc-600/20 rounded-xl text-xs text-zinc-400">
             <span className="flex-1">{error}</span>
             <button
               onClick={() => setError(null)}
@@ -179,18 +179,18 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
         )}
 
         {/* Step content */}
-        <div className="bg-slate-900/80 backdrop-blur-3xl rounded-3xl border border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.5)] p-6 min-h-[300px] flex flex-col">
+        <div className="bg-zinc-900/80 backdrop-blur-3xl rounded-3xl border border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.5)] p-6 min-h-[300px] flex flex-col">
 
           {/* Step 0: Name */}
           {step === 0 && (
             <div className="flex-1 flex flex-col gap-4">
               <div className="text-center">
                 <h2 className="text-lg font-semibold text-white mb-1">{t('agentWizard.step1.title', 'Name your agent')}</h2>
-                <p className="text-xs text-slate-500">{t('agentWizard.step1.hint', 'Give it a unique name and emoji')}</p>
+                <p className="text-xs text-zinc-500">{t('agentWizard.step1.hint', 'Give it a unique name and emoji')}</p>
               </div>
 
               <div className="flex items-center gap-3 mx-auto w-full max-w-xs">
-                <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
                   <AgentAvatar name={agentName} emoji={agentEmoji} size={20} className="scale-125" />
                 </div>
                 <input
@@ -198,7 +198,7 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
                   value={agentName}
                   onChange={e => setAgentName(e.target.value)}
                   placeholder={t('agentWizard.step1.placeholder', 'e.g. Research, Coding, Writer...')}
-                  className="flex-1 px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-brand-500"
+                  className="flex-1 px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 text-sm focus:outline-none focus:border-brand-500"
                   autoFocus
                   onKeyDown={e => e.key === 'Enter' && canProceed && !saving && handleCreate()}
                 />
@@ -211,16 +211,16 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
               />
 
               {/* Bootstrap hint */}
-              <div className="flex items-start gap-2 p-3 bg-amber-600/5 border border-amber-600/15 rounded-xl">
-                <MessageSquare size={16} className="text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-[11px] text-slate-400 leading-relaxed">
+              <div className="flex items-start gap-2 p-3 bg-zinc-600/5 border border-zinc-600/15 rounded-xl">
+                <MessageSquare size={16} className="text-zinc-400 shrink-0 mt-0.5" />
+                <div className="text-[11px] text-zinc-400 leading-relaxed">
                   {t('agentWizard.bootstrapHint',
                     'After creating, you\'ll start a conversation with your new agent. It will ask you questions to understand your needs and setup — all through natural chat.'
                   )}
                 </div>
               </div>
 
-              <p className="text-[10px] text-slate-600 text-center">{t('agentWizard.step1.naming', 'Any language supported - Chinese, English, etc.')}</p>
+              <p className="text-[10px] text-zinc-600 text-center">{t('agentWizard.step1.naming', 'Any language supported - Chinese, English, etc.')}</p>
             </div>
           )}
 
@@ -229,7 +229,7 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
 
         {/* Status message during creation */}
         {saving && savingStatus && (
-          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
+          <div className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-400">
             <Loader2 size={12} className="animate-spin" />
             <span>{savingStatus}</span>
           </div>
@@ -241,7 +241,7 @@ export default function AgentWizard({ onComplete, onCancel }: AgentWizardProps) 
             {saving ? (
               <span />
             ) : (
-              <button onClick={onCancel} className="text-sm text-slate-500 hover:text-slate-300 transition-colors">
+              <button onClick={onCancel} className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors">
                 {t('common.cancel', 'Cancel')}
               </button>
             )}

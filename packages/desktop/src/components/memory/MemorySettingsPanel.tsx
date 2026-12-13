@@ -30,13 +30,13 @@ export function MemorySettingsPanel({
   onFixPlugin?: () => void; // 新增修复函数类型定义
 }) {
   const sourceItems = [
-    { id: 'desktop', label: t('settings.privacy.desktop', 'Desktop Chat'), icon: <MessageSquare size={14} className="text-slate-300" /> },
+    { id: 'desktop', label: t('settings.privacy.desktop', 'Desktop Chat'), icon: <MessageSquare size={14} className="text-zinc-300" /> },
     { id: 'openclaw-telegram', label: 'Telegram', icon: <ChannelIcon channelId="telegram" size={16} /> },
     { id: 'openclaw-whatsapp', label: 'WhatsApp', icon: <ChannelIcon channelId="whatsapp" size={16} /> },
     { id: 'openclaw-discord', label: 'Discord', icon: <ChannelIcon channelId="discord" size={16} /> },
     { id: 'openclaw-slack', label: 'Slack', icon: <ChannelIcon channelId="slack" size={16} /> },
     { id: 'openclaw-wechat', label: 'WeChat', icon: <ChannelIcon channelId="wechat" size={16} /> },
-    { id: 'mcp', label: t('settings.privacy.devTools', 'Dev Tools (Claude Code / IDE)'), icon: <Wrench size={14} className="text-slate-300" /> },
+    { id: 'mcp', label: t('settings.privacy.devTools', 'Dev Tools (Claude Code / IDE)'), icon: <Wrench size={14} className="text-zinc-300" /> },
   ];
   const blockedSources = config.memoryBlockedSources || [];
   const allowedSourceCount = sourceItems.filter(({ id }) => !blockedSources.includes(id)).length;
@@ -44,9 +44,9 @@ export function MemorySettingsPanel({
     ? t('settings.memory.cloud', 'Cloud')
     : t('settings.memory.local', 'Local');
   const cloudConnected = cloudMode === 'hybrid' || cloudMode === 'cloud';
-  const summaryClass = 'rounded-2xl border border-slate-700/70 bg-slate-950/70 p-4';
-  const sectionClass = 'rounded-[24px] border border-slate-700/60 bg-slate-900/55 p-5';
-  const rowClass = 'flex items-center justify-between gap-4 rounded-2xl border border-slate-700/70 bg-slate-950/70 px-4 py-3.5';
+  const summaryClass = 'rounded-2xl border border-zinc-700/70 bg-zinc-950/70 p-4';
+  const sectionClass = 'rounded-[24px] border border-zinc-700/60 bg-zinc-900/55 p-5';
+  const rowClass = 'flex items-center justify-between gap-4 rounded-2xl border border-zinc-700/70 bg-zinc-950/70 px-4 py-3.5';
 
   return (
     <div className="space-y-4">
@@ -54,30 +54,30 @@ export function MemorySettingsPanel({
         <section className={sectionClass}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-100">
+              <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
                 <SlidersHorizontal size={16} className="text-brand-300" />
                 {t('memory.settings.automationCard', 'Capture & Recall')}
               </div>
-              <p className="mt-2 text-sm leading-6 text-slate-400">
+              <p className="mt-2 text-sm leading-6 text-zinc-400">
                 {t('memory.settings.automationCard.desc', 'These controls change what gets remembered automatically and how much memory is pulled into each conversation.')}
               </p>
             </div>
-            <span className="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-medium text-slate-300">{memoryMode}</span>
+            <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-medium text-zinc-300">{memoryMode}</span>
           </div>
 
           <div className="mt-5 space-y-3">
             <div className={rowClass}>
               <div>
-                <div className="text-sm font-medium text-slate-100">{t('settings.memory.autoCapture')}</div>
-                <div className="mt-1 text-xs text-slate-500">{t('settings.memory.autoCapture.desc')}</div>
+                <div className="text-sm font-medium text-zinc-100">{t('settings.memory.autoCapture')}</div>
+                <div className="mt-1 text-xs text-zinc-500">{t('settings.memory.autoCapture.desc')}</div>
               </div>
               <SettingsToggle checked={config.autoCapture} onChange={(value) => onToggle('autoCapture', value)} />
             </div>
 
             <div className={rowClass}>
               <div>
-                <div className="text-sm font-medium text-slate-100">{t('settings.memory.autoRecall')}</div>
-                <div className="mt-1 text-xs text-slate-500">{t('settings.memory.autoRecall.desc')}</div>
+                <div className="text-sm font-medium text-zinc-100">{t('settings.memory.autoRecall')}</div>
+                <div className="mt-1 text-xs text-zinc-500">{t('settings.memory.autoRecall.desc')}</div>
               </div>
               <SettingsToggle checked={config.autoRecall} onChange={(value) => onToggle('autoRecall', value)} />
             </div>
@@ -85,8 +85,8 @@ export function MemorySettingsPanel({
             <div className={summaryClass}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-sm font-medium text-slate-100">{t('settings.memory.recallCount')}</div>
-                  <div className="mt-1 text-xs text-slate-500">{t('settings.memory.recallCount.desc')}</div>
+                  <div className="text-sm font-medium text-zinc-100">{t('settings.memory.recallCount')}</div>
+                  <div className="mt-1 text-xs text-zinc-500">{t('settings.memory.recallCount.desc')}</div>
                 </div>
                 <span className="rounded-full bg-brand-600/15 px-3 py-1 text-xs font-medium text-brand-200">{config.recallLimit}</span>
               </div>
@@ -107,28 +107,28 @@ export function MemorySettingsPanel({
         <section className={sectionClass}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-100">
-                {cloudConnected ? <Cloud size={16} className="text-sky-300" /> : <HardDrive size={16} className="text-slate-300" />}
+              <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
+                {cloudConnected ? <Cloud size={16} className="text-zinc-300" /> : <HardDrive size={16} className="text-zinc-300" />}
                 {t('memory.settings.storageCard', 'Storage & Sync')}
               </div>
-              <p className="mt-2 text-sm leading-6 text-slate-400">
+              <p className="mt-2 text-sm leading-6 text-zinc-400">
                 {t('memory.settings.storageCard.desc', 'Choose whether this desktop session stays local-first or reaches out to Awareness Cloud for shared memory.')}
               </p>
             </div>
-            <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cloudConnected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-300'}`}>
+            <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cloudConnected ? 'bg-zinc-500/15 text-zinc-300' : 'bg-zinc-800 text-zinc-300'}`}>
               {cloudConnected ? t('memory.settings.cloudConnected', 'Connected') : t('memory.settings.cloudDisconnected', 'Local only')}
             </span>
           </div>
 
           <div className={`mt-5 ${summaryClass}`}>
-            <div className="text-sm font-medium text-slate-100">{t('settings.memory.storage')}</div>
-            <div className="mt-1 text-xs text-slate-500">{t('settings.memory.storage.desc')}</div>
-            <div className="mt-4 inline-flex rounded-2xl border border-slate-700 bg-slate-900/80 p-1">
+            <div className="text-sm font-medium text-zinc-100">{t('settings.memory.storage')}</div>
+            <div className="mt-1 text-xs text-zinc-500">{t('settings.memory.storage.desc')}</div>
+            <div className="mt-4 inline-flex rounded-2xl border border-zinc-700 bg-zinc-900/80 p-1">
               {(['local', 'cloud'] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => onSelectMode(mode)}
-                  className={`rounded-xl px-4 py-2 text-xs font-medium transition-colors ${config.memoryMode === mode ? 'bg-brand-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}
+                  className={`rounded-xl px-4 py-2 text-xs font-medium transition-colors ${config.memoryMode === mode ? 'bg-brand-600 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
                 >
                   {t(`settings.memory.${mode}`)}
                 </button>
@@ -137,17 +137,17 @@ export function MemorySettingsPanel({
           </div>
 
           <div className={`mt-3 ${summaryClass}`}>
-            <div className="text-sm font-medium text-slate-100">{t('memory.settings.cloudStatus', 'Cloud Sync')}</div>
-            <div className="mt-1 text-xs text-slate-500">{t('memory.settings.cloudStatus.desc', 'Connect Awareness Cloud without leaving the Memory page.')}</div>
+            <div className="text-sm font-medium text-zinc-100">{t('memory.settings.cloudStatus', 'Cloud Sync')}</div>
+            <div className="mt-1 text-xs text-zinc-500">{t('memory.settings.cloudStatus.desc', 'Connect Awareness Cloud without leaving the Memory page.')}</div>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {cloudConnected ? (
                 <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-500/10 px-3 py-1.5 text-xs text-zinc-300">
                     <Cloud size={12} /> {t('settings.memory.cloud.connected')}
                   </span>
                   <button
                     onClick={onCloudDisconnect}
-                    className="rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs text-red-700 transition-colors hover:bg-red-100 dark:border-red-500/20 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-600/10"
+                    className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-500/20 dark:bg-transparent dark:text-zinc-300 dark:hover:bg-zinc-600/10"
                   >
                     {t('settings.memory.cloud.disconnect')}
                   </button>
@@ -168,15 +168,15 @@ export function MemorySettingsPanel({
       <section className={sectionClass}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-sm font-medium text-slate-100">
-              <Shield size={16} className="text-sky-300" />
+            <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
+              <Shield size={16} className="text-zinc-300" />
               {t('memory.settings.privacyCard', 'Privacy by source')}
             </div>
-            <p className="mt-2 text-sm leading-6 text-slate-400">
+            <p className="mt-2 text-sm leading-6 text-zinc-400">
               {t('memory.settings.privacyCard.desc', 'Decide which hosts are allowed to write into durable memory. This keeps product memory separate from noise.')}
             </p>
           </div>
-          <span className="rounded-full bg-slate-800 px-3 py-1 text-[11px] font-medium text-slate-300">
+          <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-medium text-zinc-300">
             {allowedSourceCount}/{sourceItems.length} {t('memory.settings.sourceAllowance', 'sources allowed')}
           </span>
         </div>
@@ -185,13 +185,13 @@ export function MemorySettingsPanel({
           {sourceItems.map(({ id, label, icon }) => {
             const isAllowed = !blockedSources.includes(id);
             return (
-              <div key={id} className="flex items-center justify-between rounded-2xl border border-slate-700/70 bg-slate-950/70 p-4">
+              <div key={id} className="flex items-center justify-between rounded-2xl border border-zinc-700/70 bg-zinc-950/70 p-4">
                 <div className="min-w-0 pr-3">
-                  <div className="flex items-center gap-2 text-sm font-medium text-slate-100">
+                  <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
                     <span className="inline-flex h-5 w-5 items-center justify-center">{icon}</span>
                     <span className="truncate">{label}</span>
                   </div>
-                  <div className="mt-1 text-xs text-slate-500">
+                  <div className="mt-1 text-xs text-zinc-500">
                     {isAllowed ? t('memory.settings.sourceAllowed', 'Allowed to write memory') : t('memory.settings.sourceBlocked', 'Blocked from writing memory')}
                   </div>
                 </div>
@@ -202,18 +202,18 @@ export function MemorySettingsPanel({
         </div>
       </section>
 
-      <section className="rounded-[24px] border border-red-300/70 bg-red-50 p-5 dark:border-red-500/20 dark:bg-red-950/20">
+      <section className="rounded-[24px] border border-zinc-300/70 bg-zinc-50 p-5 dark:border-zinc-500/20 dark:bg-zinc-950/20">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-sm font-medium text-red-700 dark:text-red-200">{t('memory.settings.dangerZone', 'Danger zone')}</div>
-            <p className="mt-2 text-sm leading-6 text-red-600 dark:text-red-100/70">
+            <div className="text-sm font-medium text-zinc-700 dark:text-zinc-200">{t('memory.settings.dangerZone', 'Danger zone')}</div>
+            <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-100/70">
               {t('memory.settings.dangerZone.desc', 'Delete local knowledge cards only when you want to reset this machine’s durable memory state.')}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button
               onClick={onClearAll}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-500/30 dark:bg-transparent dark:text-red-200 dark:hover:bg-red-600/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-500/30 dark:bg-transparent dark:text-zinc-200 dark:hover:bg-zinc-600/10"
             >
               <Trash2 size={12} />
               {t('settings.privacy.clearAll', 'Delete All Knowledge Cards')}
@@ -223,7 +223,7 @@ export function MemorySettingsPanel({
             {onFixPlugin && (
               <button
                 onClick={onFixPlugin}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200 dark:hover:bg-amber-600/20"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-500/30 dark:bg-zinc-950/30 dark:text-zinc-200 dark:hover:bg-zinc-600/20"
               >
                 <WrenchIcon size={12} />
                 {t('memory.settings.fixPlugin', 'Fix OpenClaw Plugin')}

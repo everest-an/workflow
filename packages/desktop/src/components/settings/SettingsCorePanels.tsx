@@ -1,4 +1,4 @@
-import { Coins, Monitor, Moon, Palette, Sun } from 'lucide-react';
+import { Coins, Palette } from 'lucide-react';
 import { SettingsRow, SettingsSection, SettingsToggle } from './SettingsPrimitives';
 
 type TFunction = (key: string, fallback?: string) => string;
@@ -21,7 +21,7 @@ export function SettingsTokenPanel({
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Coins size={15} className="text-amber-300" />
+        <Coins size={15} className="text-zinc-300" />
         {t('settings.token')}
       </span>
     )}>
@@ -61,20 +61,16 @@ export function SettingsTokenPanel({
 export function SettingsAppearancePanel({
   t,
   language,
-  theme,
   onLanguageChange,
-  onThemeChange,
 }: {
   t: TFunction;
   language: string;
-  theme: 'light' | 'dark' | 'system';
   onLanguageChange: (value: string) => void;
-  onThemeChange: (value: 'light' | 'dark' | 'system') => void;
 }) {
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Palette size={15} className="text-pink-300" />
+        <Palette size={15} className="text-zinc-300" />
         {t('settings.appearance')}
       </span>
     )}>
@@ -90,23 +86,6 @@ export function SettingsAppearancePanel({
           <option value="ko">한국어</option>
           <option value="ar">العربية</option>
         </select>
-      </SettingsRow>
-      <SettingsRow label={t('settings.theme')}>
-        <div className="settings-pill-group">
-          {([
-            { key: 'light' as const, icon: Sun, labelKey: 'settings.theme.light' },
-            { key: 'dark' as const, icon: Moon, labelKey: 'settings.theme.dark' },
-            { key: 'system' as const, icon: Monitor, labelKey: 'settings.theme.system' },
-          ]).map(({ key, icon: Icon, labelKey }) => (
-            <button
-              key={key}
-              onClick={() => onThemeChange(key)}
-              className={`settings-pill-button flex items-center gap-1 ${theme === key ? 'is-active' : ''}`}
-            >
-              <Icon size={12} /> {t(labelKey)}
-            </button>
-          ))}
-        </div>
       </SettingsRow>
     </SettingsSection>
   );

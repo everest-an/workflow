@@ -6,24 +6,24 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          // WorkFlow — bioluminescent deep-ocean palette (jellyfish-inspired)
-          50:  '#f3eeff',
-          100: '#e8dcff',
-          200: '#d0b9ff',
-          300: '#B87EFF', // jellyfish tentacle violet — glow
-          400: '#9D6FFF', // mid-violet
-          500: '#7B5FFF', // primary bioluminescent purple
-          600: '#5A3FD4', // deep ocean purple
-          700: '#3E28A8',
-          800: '#271878',
-          900: '#140D4A',
-          950: '#090912', // deep void black
+          // WorkFlow — monochrome scale (no hue, black-first UI)
+          50:  '#fafafa',
+          100: '#f4f4f5',
+          200: '#e4e4e7',
+          300: '#d4d4d8',
+          400: '#a1a1aa',
+          500: '#52525b', // primary action surface (white text)
+          600: '#3f3f46',
+          700: '#27272a',
+          800: '#18181b',
+          900: '#111113',
+          950: '#09090b',
         },
         ocean: {
-          300: '#93D5FF',
-          400: '#4F9EFF', // deep ocean blue
-          500: '#1E7BFF',
-          600: '#1056CC',
+          300: '#d4d4d8',
+          400: '#a1a1aa',
+          500: '#71717a',
+          600: '#52525b',
         },
       },
       transitionTimingFunction: {

@@ -424,12 +424,12 @@ function TopicView({
     <div className="flex-1 overflow-y-auto p-6 max-w-3xl mx-auto space-y-5">
       <BackButton onClick={() => onSelect({ type: 'overview' })} />
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-slate-100">{title}</h2>
+        <h2 className="text-2xl font-bold text-zinc-100">{title}</h2>
         {topic?.summary && (
-          <p className="text-sm text-slate-400 leading-relaxed">{topic.summary}</p>
+          <p className="text-sm text-zinc-400 leading-relaxed">{topic.summary}</p>
         )}
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <span className="rounded bg-slate-800 px-2 py-0.5">{memberCount} cards</span>
+        <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <span className="rounded bg-zinc-800 px-2 py-0.5">{memberCount} cards</span>
           {topic?.last_updated_at && (
             <span>{new Date(topic.last_updated_at).toLocaleDateString()}</span>
           )}
@@ -439,11 +439,11 @@ function TopicView({
       {(loading || members === null) && !error && (
         <div className="flex flex-col items-center justify-center py-12 gap-2">
           <Loader2 size={22} className="animate-spin text-brand-500" />
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-zinc-500">
             {t('memory.wiki.loadingTopicMembers', 'Loading {count} cards...').replace('{count}', String(expectedCount || ''))}
           </p>
           {attempt > 0 && (
-            <p className="text-[10px] text-slate-600 text-center max-w-[220px]">
+            <p className="text-[10px] text-zinc-600 text-center max-w-[220px]">
               {t('memory.wiki.indexWarming', 'Daemon is building the tag index, please wait...')}
             </p>
           )}
@@ -451,13 +451,13 @@ function TopicView({
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-500/5 p-4 text-sm text-red-300">
+        <div className="rounded-xl border border-zinc-500/40 bg-zinc-500/5 p-4 text-sm text-zinc-300">
           {error}
         </div>
       )}
 
       {!loading && members && members.length > 0 && (
-        <div className="divide-y divide-slate-700/30 rounded-xl border border-slate-700/50">
+        <div className="divide-y divide-zinc-700/30 rounded-xl border border-zinc-700/50">
           {members.map((card) => {
             const display = getCategoryDisplay(card.category ?? 'key_point');
             const CategoryIcon = display.icon;
@@ -466,7 +466,7 @@ function TopicView({
                 key={card.id}
                 type="button"
                 onClick={() => onSelect({ type: 'card', id: card.id })}
-                className="flex w-full items-start gap-3 p-3 text-left hover:bg-slate-800/50 transition-colors"
+                className="flex w-full items-start gap-3 p-3 text-left hover:bg-zinc-800/50 transition-colors"
               >
                 <span className="text-sm shrink-0 mt-0.5">
                   {card.growth_stage === 'evergreen' ? '🌳' : card.growth_stage === 'budding' ? '🌿' : '🌱'}
@@ -474,14 +474,14 @@ function TopicView({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <CategoryIcon size={12} className={display.color} />
-                    <p className="text-sm font-medium text-slate-200 leading-snug">{card.title}</p>
+                    <p className="text-sm font-medium text-zinc-200 leading-snug">{card.title}</p>
                   </div>
                   {card.summary && (
-                    <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">{card.summary}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500 line-clamp-2">{card.summary}</p>
                   )}
                 </div>
                 {card.created_at && (
-                  <span className="text-[10px] text-slate-600 shrink-0">
+                  <span className="text-[10px] text-zinc-600 shrink-0">
                     {new Date(card.created_at).toLocaleDateString()}
                   </span>
                 )}
@@ -494,7 +494,7 @@ function TopicView({
       {/* Empty state only when BOTH our fetch AND the sidebar count agree there
           are no cards. Otherwise treat as "still warming up" (spinner above). */}
       {!loading && members && members.length === 0 && expectedCount === 0 && !error && (
-        <p className="text-sm text-slate-500 italic">
+        <p className="text-sm text-zinc-500 italic">
           {t('memory.wiki.noTopicMembers', 'No cards in this topic yet')}
         </p>
       )}
@@ -592,7 +592,7 @@ function TimelineDayView({
   return (
     <div className="flex-1 overflow-y-auto p-6 max-w-3xl mx-auto space-y-4">
       <BackButton onClick={() => onSelect({ type: 'overview' })} />
-      <h2 className="text-lg font-semibold text-slate-100">
+      <h2 className="text-lg font-semibold text-zinc-100">
         🕐 {formatDateFull(date)}
       </h2>
 
@@ -602,10 +602,10 @@ function TimelineDayView({
 
       {dayEvents.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             {t('memory.wiki.dayEvents', 'Events')} · {dayEvents.length}
           </h3>
-          <div className="divide-y divide-slate-700/30 rounded-xl border border-slate-700/50 overflow-hidden">
+          <div className="divide-y divide-zinc-700/30 rounded-xl border border-zinc-700/50 overflow-hidden">
             {dayEvents.map((event) => {
               const src = getSourceDisplay(event.source || undefined);
               const SourceIcon = src.icon;
@@ -621,50 +621,50 @@ function TimelineDayView({
                     type="button"
                     onClick={() => void handleToggleEvent(event.id)}
                     className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${
-                      isExpanded ? 'bg-slate-800/50' : 'hover:bg-slate-800/40'
+                      isExpanded ? 'bg-zinc-800/50' : 'hover:bg-zinc-800/40'
                     }`}
                   >
-                    <SourceIcon size={14} className="text-slate-400 mt-0.5 shrink-0" />
+                    <SourceIcon size={14} className="text-zinc-400 mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-medium text-slate-300">{src.label}</span>
+                        <span className="text-xs font-medium text-zinc-300">{src.label}</span>
                         {event.type && (
-                          <span className="text-[10px] px-1.5 py-0.5 bg-slate-800 rounded text-slate-500">
+                          <span className="text-[10px] px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-500">
                             {event.type}
                           </span>
                         )}
                         {event.created_at && (
-                          <span className="text-[10px] text-slate-600 ml-auto">
+                          <span className="text-[10px] text-zinc-600 ml-auto">
                             {new Date(event.created_at).toLocaleTimeString()}
                           </span>
                         )}
                       </div>
                       {event.title && (
-                        <p className="mt-0.5 text-sm text-slate-200 line-clamp-2">{event.title}</p>
+                        <p className="mt-0.5 text-sm text-zinc-200 line-clamp-2">{event.title}</p>
                       )}
                     </div>
                     {isLoading ? (
-                      <Loader2 size={12} className="mt-1 animate-spin text-slate-500 shrink-0" />
+                      <Loader2 size={12} className="mt-1 animate-spin text-zinc-500 shrink-0" />
                     ) : (
-                      <span className="text-xs text-slate-600 shrink-0 mt-0.5">
+                      <span className="text-xs text-zinc-600 shrink-0 mt-0.5">
                         {isExpanded ? '▾' : '▸'}
                       </span>
                     )}
                   </button>
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-1 border-t border-slate-700/30 bg-slate-900/40">
+                    <div className="px-4 pb-4 pt-1 border-t border-zinc-700/30 bg-zinc-900/40">
                       {loadError && (
-                        <p className="text-xs text-red-400">{loadError}</p>
+                        <p className="text-xs text-zinc-400">{loadError}</p>
                       )}
                       {!loadError && isLoading && (
-                        <p className="text-xs text-slate-500 italic">
+                        <p className="text-xs text-zinc-500 italic">
                           {t('memory.wiki.loadingEvent', 'Loading event content...')}
                         </p>
                       )}
                       {!loadError && !isLoading && detail && (
-                        <div className="space-y-2 text-xs text-slate-300">
+                        <div className="space-y-2 text-xs text-zinc-300">
                           {detail.session_id && (
-                            <p className="text-[10px] text-slate-600 font-mono">
+                            <p className="text-[10px] text-zinc-600 font-mono">
                               session: {detail.session_id}
                             </p>
                           )}
@@ -675,14 +675,14 @@ function TimelineDayView({
                               </ReactMarkdown>
                             </div>
                           ) : (
-                            <p className="italic text-slate-500">
+                            <p className="italic text-zinc-500">
                               {t('memory.wiki.noEventContent', 'No content for this event')}
                             </p>
                           )}
                           {Array.isArray(detail.tags) && detail.tags.length > 0 && (
                             <div className="flex flex-wrap gap-1 pt-1">
                               {detail.tags.map((tag, i) => (
-                                <span key={i} className="text-[10px] px-1.5 py-0.5 bg-slate-800 rounded text-slate-500">
+                                <span key={i} className="text-[10px] px-1.5 py-0.5 bg-zinc-800 rounded text-zinc-500">
                                   {tag}
                                 </span>
                               ))}
@@ -701,11 +701,11 @@ function TimelineDayView({
 
       {dayCards.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             <FileText size={11} className="inline mr-1" />
             {t('memory.wiki.dayCards', 'Cards created')} · {dayCards.length}
           </h3>
-          <div className="divide-y divide-slate-700/30 rounded-xl border border-slate-700/50">
+          <div className="divide-y divide-zinc-700/30 rounded-xl border border-zinc-700/50">
             {dayCards.map((card) => {
               const display = getCategoryDisplay(card.category);
               const CategoryIcon = display.icon;
@@ -714,13 +714,13 @@ function TimelineDayView({
                   key={card.id}
                   type="button"
                   onClick={() => onSelect({ type: 'card', id: card.id })}
-                  className="flex w-full items-start gap-3 p-3 text-left hover:bg-slate-800/50 transition-colors"
+                  className="flex w-full items-start gap-3 p-3 text-left hover:bg-zinc-800/50 transition-colors"
                 >
                   <CategoryIcon size={14} className={display.color + ' mt-0.5'} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-200">{card.title}</p>
+                    <p className="text-sm font-medium text-zinc-200">{card.title}</p>
                     {card.summary && (
-                      <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">{card.summary}</p>
+                      <p className="mt-0.5 text-xs text-zinc-500 line-clamp-2">{card.summary}</p>
                     )}
                   </div>
                 </button>
@@ -736,9 +736,9 @@ function TimelineDayView({
 /* ── SkillsView ──────────────────────────────────────── */
 // F-059 — growth stage badge treatment mirrors CardDetail.tsx GROWTH constant.
 const SKILL_GROWTH: Record<string, { icon: string; label: string; className: string }> = {
-  seedling: { icon: '🌱', label: 'Seedling', className: 'text-emerald-400' },
-  budding: { icon: '🌿', label: 'Budding', className: 'text-emerald-500' },
-  evergreen: { icon: '🌳', label: 'Evergreen', className: 'text-emerald-700' },
+  seedling: { icon: '🌱', label: 'Seedling', className: 'text-zinc-400' },
+  budding: { icon: '🌿', label: 'Budding', className: 'text-zinc-500' },
+  evergreen: { icon: '🌳', label: 'Evergreen', className: 'text-zinc-700' },
 };
 
 function SkillsView({ skills }: { skills: SkillItem[] }) {
@@ -748,8 +748,8 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
     return (
       <div className="flex-1 flex items-center justify-center py-20">
         <div className="text-center space-y-2">
-          <p className="text-sm text-slate-500">{t('memory.wiki.noSkills', 'No skills extracted yet')}</p>
-          <p className="text-xs text-slate-600">{t('memory.wiki.noSkillsHint', 'Skills are automatically extracted from repeated patterns')}</p>
+          <p className="text-sm text-zinc-500">{t('memory.wiki.noSkills', 'No skills extracted yet')}</p>
+          <p className="text-xs text-zinc-600">{t('memory.wiki.noSkillsHint', 'Skills are automatically extracted from repeated patterns')}</p>
         </div>
       </div>
     );
@@ -757,9 +757,9 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
 
   return (
     <div className="flex-1 overflow-y-auto p-6 max-w-3xl mx-auto space-y-4">
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-100">
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-zinc-100">
         ⚡ {t('memory.wiki.skills', 'Skills')}
-        <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-400">{skills.length}</span>
+        <span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">{skills.length}</span>
       </h2>
 
       <div className="space-y-2">
@@ -771,14 +771,14 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
           return (
             <div
               key={skill.id}
-              className="p-4 rounded-xl border border-slate-700/50 bg-slate-800/40 space-y-2"
+              className="p-4 rounded-xl border border-zinc-700/50 bg-zinc-800/40 space-y-2"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-semibold text-slate-200">{skill.name}</h3>
+                    <h3 className="text-sm font-semibold text-zinc-200">{skill.name}</h3>
                     <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium ${stage.className}`}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-500/30 bg-zinc-500/10 px-2 py-0.5 text-[10px] font-medium ${stage.className}`}
                       title={stage.label}
                     >
                       <span aria-hidden>{stage.icon}</span>
@@ -786,34 +786,34 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
                     </span>
                   </div>
                   {skill.description && (
-                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">{skill.description}</p>
+                    <p className="mt-1 text-xs text-zinc-400 leading-relaxed">{skill.description}</p>
                   )}
                 </div>
                 {skill.pinned && (
-                  <span className="text-xs text-amber-400">📌</span>
+                  <span className="text-xs text-zinc-400">📌</span>
                 )}
               </div>
 
               {/* Decay bar */}
               <div className="flex items-center gap-3">
-                <div className="flex-1 h-1.5 rounded-full bg-slate-700 overflow-hidden">
+                <div className="flex-1 h-1.5 rounded-full bg-zinc-700 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       (skill.decay_score ?? 1) > 0.6
-                        ? 'bg-emerald-500'
+                        ? 'bg-zinc-500'
                         : (skill.decay_score ?? 1) > 0.3
-                          ? 'bg-amber-500'
-                          : 'bg-red-500'
+                          ? 'bg-zinc-500'
+                          : 'bg-zinc-500'
                     }`}
                     style={{ width: `${Math.round((skill.decay_score ?? 1) * 100)}%` }}
                   />
                 </div>
-                <span className="text-[10px] text-slate-500 shrink-0 w-8 text-right">
+                <span className="text-[10px] text-zinc-500 shrink-0 w-8 text-right">
                   {Math.round((skill.decay_score ?? 1) * 100)}%
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500">
                 {skill.use_count != null && (
                   <span>Used {skill.use_count}×</span>
                 )}
@@ -830,10 +830,10 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
 
               {hasPitfalls && (
                 <details className="group">
-                  <summary className="cursor-pointer text-[11px] font-medium text-amber-400 hover:text-amber-300">
+                  <summary className="cursor-pointer text-[11px] font-medium text-zinc-400 hover:text-zinc-300">
                     ⚠️ {t('memory.skill.pitfalls', 'Pitfalls')} ({skill.pitfalls?.length})
                   </summary>
-                  <ul className="mt-1.5 ml-4 list-disc space-y-0.5 text-[11px] text-slate-400">
+                  <ul className="mt-1.5 ml-4 list-disc space-y-0.5 text-[11px] text-zinc-400">
                     {skill.pitfalls?.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -843,10 +843,10 @@ function SkillsView({ skills }: { skills: SkillItem[] }) {
 
               {hasVerification && (
                 <details className="group">
-                  <summary className="cursor-pointer text-[11px] font-medium text-sky-400 hover:text-sky-300">
+                  <summary className="cursor-pointer text-[11px] font-medium text-zinc-400 hover:text-zinc-300">
                     ✓ {t('memory.skill.verification', 'Verification')} ({skill.verification?.length})
                   </summary>
-                  <ul className="mt-1.5 ml-4 list-disc space-y-0.5 text-[11px] text-slate-400">
+                  <ul className="mt-1.5 ml-4 list-disc space-y-0.5 text-[11px] text-zinc-400">
                     {skill.verification?.map((v, i) => (
                       <li key={i}>{v}</li>
                     ))}
@@ -872,14 +872,14 @@ function TaskDetailView({
       <div className="flex items-start gap-3">
         <span className="text-2xl">{PRIORITY_ICON[task.priority] ?? '⬜'}</span>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
             {task.priority.toUpperCase()} · Task
           </p>
-          <h2 className="text-xl font-bold text-slate-100 mt-0.5">{task.title}</h2>
+          <h2 className="text-xl font-bold text-zinc-100 mt-0.5">{task.title}</h2>
         </div>
       </div>
       {task.description && (
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/40 p-4">
+        <div className="rounded-xl border border-zinc-700/50 bg-zinc-800/40 p-4">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={memoryMarkdownComponents}>
             {task.description}
           </ReactMarkdown>
@@ -887,18 +887,18 @@ function TaskDetailView({
       )}
       <div className="flex gap-2">
         <span className={`text-xs px-2 py-0.5 rounded ${
-          task.priority === 'high' ? 'bg-red-500/20 text-red-300' : 'bg-slate-700 text-slate-400'
+          task.priority === 'high' ? 'bg-zinc-500/20 text-zinc-300' : 'bg-zinc-700 text-zinc-400'
         }`}>
           {task.priority}
         </span>
         <span className={`text-xs px-2 py-0.5 rounded ${
-          task.status === 'open' ? 'bg-blue-500/20 text-blue-300' : 'bg-emerald-500/20 text-emerald-300'
+          task.status === 'open' ? 'bg-zinc-500/20 text-zinc-300' : 'bg-zinc-500/20 text-zinc-300'
         }`}>
           {task.status}
         </span>
       </div>
       {task.created_at && (
-        <p className="text-[11px] text-slate-600">Created {new Date(task.created_at).toLocaleString()}</p>
+        <p className="text-[11px] text-zinc-600">Created {new Date(task.created_at).toLocaleString()}</p>
       )}
     </div>
   );
@@ -911,7 +911,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-200 transition-colors mb-4"
+      className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-200 transition-colors mb-4"
     >
       <ArrowLeft size={16} />
       {t('memory.wiki.back', 'Back')}
@@ -920,7 +920,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
 }
 
 function EmptyMessage({ text }: { text: string }) {
-  return <p className="text-sm text-slate-500">{text}</p>;
+  return <p className="text-sm text-zinc-500">{text}</p>;
 }
 
 function formatDateFull(dateStr: string): string {

@@ -30,14 +30,14 @@ const PERSONAL_CATS = ['personal_preference', 'important_detail', 'plan_intentio
 
 const PRIORITY_ICON: Record<string, string> = { high: '🔴', medium: '🟡', low: '🟢' };
 const CAT_DOT: Record<string, string> = {
-  decision: 'bg-amber-400',
-  problem_solution: 'bg-emerald-400',
-  workflow: 'bg-blue-400',
-  key_point: 'bg-cyan-400',
-  pitfall: 'bg-red-400',
-  insight: 'bg-purple-400',
-  personal_preference: 'bg-pink-400',
-  important_detail: 'bg-orange-400',
+  decision: 'bg-zinc-400',
+  problem_solution: 'bg-zinc-400',
+  workflow: 'bg-zinc-400',
+  key_point: 'bg-zinc-400',
+  pitfall: 'bg-zinc-400',
+  insight: 'bg-zinc-400',
+  personal_preference: 'bg-zinc-400',
+  important_detail: 'bg-zinc-400',
 };
 
 const GROWTH_ICON: Record<string, string> = {
@@ -167,17 +167,17 @@ export function WikiSidebar({
   };
 
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-slate-700/60 bg-slate-900/80">
+    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-zinc-700/60 bg-zinc-900/80">
       {/* Search filter */}
-      <div className="p-2 border-b border-slate-700/40">
+      <div className="p-2 border-b border-zinc-700/40">
         <div className="relative">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
             value={localFilter}
             onChange={(e) => setLocalFilter(e.target.value)}
             placeholder={t('memory.wiki.searchSidebar', 'Filter...')}
-            className="w-full rounded-lg border border-slate-700/60 bg-slate-950/50 pl-8 pr-3 py-1.5 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
+            className="w-full rounded-lg border border-zinc-700/60 bg-zinc-950/50 pl-8 pr-3 py-1.5 text-sm text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
           />
         </div>
       </div>
@@ -265,11 +265,11 @@ export function WikiSidebar({
         {hasWorkspaceData && (
           <>
             <div className="mx-2.5 my-2 flex items-center gap-2">
-              <div className="h-px flex-1 bg-slate-700/50" />
-              <span className="text-[10px] uppercase tracking-widest text-slate-600 select-none">
+              <div className="h-px flex-1 bg-zinc-700/50" />
+              <span className="text-[10px] uppercase tracking-widest text-zinc-600 select-none">
                 {t('memory.wiki.project', 'Project')}
               </span>
-              <div className="h-px flex-1 bg-slate-700/50" />
+              <div className="h-px flex-1 bg-zinc-700/50" />
             </div>
 
             {/* Code files grouped by directory */}
@@ -393,7 +393,7 @@ export function WikiSidebar({
       </nav>
 
       {/* Stats footer */}
-      <div className="border-t border-slate-700/40 px-3 py-2 text-[10px] text-slate-500">
+      <div className="border-t border-zinc-700/40 px-3 py-2 text-[10px] text-zinc-500">
         {cards.length} cards · {topics.length} topics · {skills.length} skills
         {hasWorkspaceData && ` · ${workspaceFiles.length} files`}
       </div>
@@ -422,13 +422,13 @@ function SidebarGroup({
 }) {
   return (
     <div>
-      <div className="flex w-full items-center gap-1.5 px-2.5 py-1.5 hover:bg-slate-800/60 transition-colors">
-        <span className="shrink-0 text-slate-500">{icon}</span>
+      <div className="flex w-full items-center gap-1.5 px-2.5 py-1.5 hover:bg-zinc-800/60 transition-colors">
+        <span className="shrink-0 text-zinc-500">{icon}</span>
         {onLabelClick ? (
           <button
             type="button"
             onClick={onLabelClick}
-            className="flex-1 text-sm text-slate-400 truncate text-left hover:text-slate-200 transition-colors"
+            className="flex-1 text-sm text-zinc-400 truncate text-left hover:text-zinc-200 transition-colors"
             title={`View all ${label}`}
           >
             {label}
@@ -437,20 +437,20 @@ function SidebarGroup({
           <button
             type="button"
             onClick={onToggle}
-            className="flex-1 text-sm text-slate-400 truncate text-left"
+            className="flex-1 text-sm text-zinc-400 truncate text-left"
           >
             {label}
           </button>
         )}
         {count > 0 && (
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-500">
+          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-500">
             {count}
           </span>
         )}
         <button
           type="button"
           onClick={onToggle}
-          className="shrink-0 p-0.5 text-slate-600 hover:text-slate-400 transition-colors"
+          className="shrink-0 p-0.5 text-zinc-600 hover:text-zinc-400 transition-colors"
         >
           {expanded ? (
             <ChevronDown size={12} />
@@ -488,17 +488,17 @@ function SidebarItem({
       } ${
         selected
           ? 'border-l-2 border-brand-500 bg-brand-500/10 font-medium text-brand-300'
-          : 'border-l-2 border-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+          : 'border-l-2 border-transparent text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200'
       }`}
     >
       {icon && (
         typeof icon === 'string'
           ? <span className="text-sm leading-none shrink-0">{icon}</span>
-          : <span className="shrink-0 text-slate-500">{icon}</span>
+          : <span className="shrink-0 text-zinc-500">{icon}</span>
       )}
       <span className={`flex-1 truncate text-sm ${!indent ? 'font-medium' : ''}`}>{label}</span>
       {badge && (
-        <span className="rounded bg-slate-800 px-1 py-0.5 text-[10px] text-slate-500 shrink-0">
+        <span className="rounded bg-zinc-800 px-1 py-0.5 text-[10px] text-zinc-500 shrink-0">
           {badge}
         </span>
       )}
@@ -508,7 +508,7 @@ function SidebarItem({
 
 function SidebarEmpty({ label }: { label: string }) {
   return (
-    <p className="pl-7 pr-2.5 py-1.5 text-slate-600 italic text-xs">{label}</p>
+    <p className="pl-7 pr-2.5 py-1.5 text-zinc-600 italic text-xs">{label}</p>
   );
 }
 
@@ -546,24 +546,24 @@ function CardCategoryList({
         );
         const catExpanded = expandedCats[cat] ?? false;
         const catLabel = cat.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-        const dotColor = CAT_DOT[cat] ?? 'bg-slate-400';
+        const dotColor = CAT_DOT[cat] ?? 'bg-zinc-400';
 
         return (
           <div key={cat}>
             <button
               type="button"
               onClick={() => toggleCat(cat)}
-              className="flex w-full items-center gap-1.5 pl-5 pr-2.5 py-1 text-left hover:bg-slate-800/50 transition-colors"
+              className="flex w-full items-center gap-1.5 pl-5 pr-2.5 py-1 text-left hover:bg-zinc-800/50 transition-colors"
             >
               <span className={`h-2 w-2 rounded-full shrink-0 ${dotColor}`} />
-              <span className="flex-1 truncate text-slate-400 text-xs">{catLabel}</span>
-              <span className="rounded bg-slate-800 px-1 py-0.5 text-[10px] text-slate-500">
+              <span className="flex-1 truncate text-zinc-400 text-xs">{catLabel}</span>
+              <span className="rounded bg-zinc-800 px-1 py-0.5 text-[10px] text-zinc-500">
                 {catCards.length}
               </span>
               {catExpanded ? (
-                <ChevronDown size={11} className="text-slate-600 shrink-0" />
+                <ChevronDown size={11} className="text-zinc-600 shrink-0" />
               ) : (
-                <ChevronRight size={11} className="text-slate-600 shrink-0" />
+                <ChevronRight size={11} className="text-zinc-600 shrink-0" />
               )}
             </button>
             {catExpanded &&
@@ -575,7 +575,7 @@ function CardCategoryList({
                   className={`flex w-full items-center gap-1 pl-9 pr-2.5 py-1 text-left transition-colors text-xs ${
                     isSelected({ type: 'card', id: card.id })
                       ? 'border-l-2 border-brand-500 bg-brand-500/10 font-medium text-brand-300'
-                      : 'border-l-2 border-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'
+                      : 'border-l-2 border-transparent text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200'
                   }`}
                 >
                   <span className="text-xs leading-none shrink-0">
@@ -617,17 +617,17 @@ function WorkspaceDirTree({
             <button
               type="button"
               onClick={() => toggleDir(dir)}
-              className="flex w-full items-center gap-1.5 pl-5 pr-2.5 py-1 text-left hover:bg-slate-800/50 transition-colors"
+              className="flex w-full items-center gap-1.5 pl-5 pr-2.5 py-1 text-left hover:bg-zinc-800/50 transition-colors"
             >
-              <FolderOpen size={12} className="text-sky-400/70 shrink-0" />
-              <span className="flex-1 truncate text-slate-400 text-xs">{dirLabel}</span>
-              <span className="rounded bg-slate-800 px-1 py-0.5 text-[10px] text-slate-500">
+              <FolderOpen size={12} className="text-zinc-400/70 shrink-0" />
+              <span className="flex-1 truncate text-zinc-400 text-xs">{dirLabel}</span>
+              <span className="rounded bg-zinc-800 px-1 py-0.5 text-[10px] text-zinc-500">
                 {files.length}
               </span>
               {dirExpanded ? (
-                <ChevronDown size={11} className="text-slate-600 shrink-0" />
+                <ChevronDown size={11} className="text-zinc-600 shrink-0" />
               ) : (
-                <ChevronRight size={11} className="text-slate-600 shrink-0" />
+                <ChevronRight size={11} className="text-zinc-600 shrink-0" />
               )}
             </button>
             {dirExpanded &&

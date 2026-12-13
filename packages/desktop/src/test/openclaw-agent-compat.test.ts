@@ -155,6 +155,23 @@ describe('isNodeVersionCompatibleWithOpenclaw (OpenClaw 2026.9+ gate)', () => {
     expect(isNodeVersionCompatibleWithOpenclaw('v20.11.1', '2026.4.23')).toBe(true);
   });
 
+  it('drops Node 22 and 25 for OpenClaw 2026.9.3+', () => {
+    expect(isNodeVersionCompatibleWithOpenclaw('v24.16.0', '2026.9.3')).toBe(true);
+    expect(isNodeVersionCompatibleWithOpenclaw('v24.15.0', '2026.9.3')).toBe(false);
+    expect(isNodeVersionCompatibleWithOpenclaw('v22.22.3', '2026.9.3')).toBe(false);
+    expect(isNodeVersionCompatibleWithOpenclaw('v25.9.0', '2026.9.3')).toBe(false);
+  });
+
+  it('requires a security-patched runtime for OpenClaw 2026.10.6+', () => {
+    expect(isNodeVersionCompatibleWithOpenclaw('v24.22.1', '2026.12.10')).toBe(true);
+    expect(isNodeVersionCompatibleWithOpenclaw('v24.24.0', '2026.12.10')).toBe(true);
+    expect(isNodeVersionCompatibleWithOpenclaw('v26.12.1', '2026.12.10')).toBe(true);
+    expect(isNodeVersionCompatibleWithOpenclaw('v24.20.0', '2026.12.10')).toBe(false);
+    expect(isNodeVersionCompatibleWithOpenclaw('v22.22.3', '2026.12.10')).toBe(false);
+    expect(isNodeVersionCompatibleWithOpenclaw('v25.9.0', '2026.12.10')).toBe(false);
+    expect(isNodeVersionCompatibleWithOpenclaw('v26.1.0', '2026.12.10')).toBe(false);
+  });
+
   it('returns true (non-blocking) for unknown versions', () => {
     expect(isNodeVersionCompatibleWithOpenclaw(null, null)).toBe(true);
     expect(isNodeVersionCompatibleWithOpenclaw(undefined, undefined)).toBe(true);

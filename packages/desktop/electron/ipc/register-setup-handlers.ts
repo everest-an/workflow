@@ -219,14 +219,22 @@ export function registerSetupHandlers(deps: {
       hasExistingConfig: false,
     };
 
+    // Read the installed OpenClaw version first: the Node gate depends on it.
+    const openclawVersion = await deps.safeShellExecAsync('openclaw --version', 8000);
+    if (openclawVersion) {
+      result.openclawInstalled = true;
+      result.openclawVersion = openclawVersion;
+    }
+
     const nodeVersion = await deps.safeShellExecAsync('node --version', 5000);
     if (nodeVersion) {
       result.systemNodeInstalled = true;
       result.systemNodeVersion = nodeVersion;
       // Flags if the system Node is too old for the daemon (v20+) or for the
-      // OpenClaw 2026.9+ line (which requires Node >=22.22.3 / >=24.15.0 / >=25.9.0).
-      // We compute both: a daemon minimum and an OpenClaw 2026.9+ gate.
-      const nodeCompatibleOpenclaw = isNodeVersionCompatibleWithOpenclaw(nodeVersion);
+      // installed OpenClaw line (2026.9+ requires Node 24; 2026.10.6+ requires
+      // a security-patched 24.22.1+ / 26.12.1+ runtime).
+      // We compute both: a daemon minimum and an OpenClaw Node gate.
+      const nodeCompatibleOpenclaw = isNodeVersionCompatibleWithOpenclaw(nodeVersion, openclawVersion);
       const majorMatch = nodeVersion.match(/v(\d+)/);
       const major = majorMatch ? parseInt(majorMatch[1], 10) : 0;
       result.nodeVersionTooOld = major > 0 && major < 20;
@@ -234,12 +242,6 @@ export function registerSetupHandlers(deps: {
     }
 
     result.npmInstalled = await deps.safeShellExecAsync('npm --version', 5000) !== null;
-
-    const openclawVersion = await deps.safeShellExecAsync('openclaw --version', 8000);
-    if (openclawVersion) {
-      result.openclawInstalled = true;
-      result.openclawVersion = openclawVersion;
-    }
 
     try {
       const configPath = path.join(deps.home, '.openclaw', 'openclaw.json');
@@ -269,21 +271,19 @@ export function registerSetupHandlers(deps: {
   ipcMain.handle('setup:install-nodejs', async () => {
     const currentVersion = deps.getNodeVersion();
     if (currentVersion) {
-      // Check minimum version — daemon requires Node.js v20+, but OpenClaw 2026.9+
-      // tightened the engine to Node >=22.22.3 / >=24.15.0 / >=25.9.0. We install the
-      // Node 24 LTS so latest OpenClaw works out of the box.
-      const majorMatch = currentVersion.match(/v(\d+)/);
-      const major = majorMatch ? parseInt(majorMatch[1], 10) : 0;
-      if (major >= 24) {
+      // OpenClaw 2026.10.6+ needs a security-patched Node runtime:
+      // 24.22.1+ on the 24 line or 26.12.1+. Node 22 and 25 are no longer
+      // supported, so anything that fails the gate triggers an install.
+      if (isNodeVersionCompatibleWithOpenclaw(currentVersion)) {
         return { success: true, alreadyInstalled: true, version: currentVersion };
       }
-      // Old Node.js detected — proceed to install newer version
+      // Older Node.js detected 鈥?proceed to install a newer LTS version
       // (existing version stays, new one gets higher PATH priority via nvm/managed install)
     }
 
     try {
       if (process.platform === 'win32') {
-        // Tier 1: winget (only if available — skip quickly if not)
+        // Tier 1: winget (only if available 鈥?skip quickly if not)
         const hasWinget = await deps.safeShellExecAsync('winget --version', 3000);
         if (hasWinget) {
           try {
@@ -292,13 +292,13 @@ export function registerSetupHandlers(deps: {
           } catch { /* fall through to MSI */ }
         }
 
-        // Tier 2: MSI download + install (Node 24 LTS — satisfies OpenClaw 2026.9+ engine)
+        // Tier 2: MSI download + install (Node 24 LTS 鈥?satisfies OpenClaw 2026.9+ engine)
         try {
-          const msiUrl = 'https://nodejs.org/dist/v24.20.0/node-v24.20.0-x64.msi';
+          const msiUrl = 'https://nodejs.org/dist/v24.24.0/node-v24.24.0-x64.msi';
           const msiPath = path.join(os.tmpdir(), `node-installer-${Date.now()}.msi`);
           await deps.downloadFile(msiUrl, msiPath);
           if (!fs.existsSync(msiPath)) {
-            return { success: false, error: 'Download failed — file was not created.', hint: 'Check your internet connection and try again.' };
+            return { success: false, error: 'Download failed 鈥?file was not created.', hint: 'Check your internet connection and try again.' };
           }
           await deps.runAsync(`msiexec /i "${msiPath}" /qn`, 300000);
           // Verify Node.js is now available
@@ -320,17 +320,17 @@ export function registerSetupHandlers(deps: {
               hint: 'Please reopen WorkFlow as administrator, or install Node.js manually from https://nodejs.org',
             };
           }
-          return { success: false, error: msg, hint: 'Please install Node.js 22+ manually from https://nodejs.org' };
+          return { success: false, error: msg, hint: 'Please install Node.js 24.22.1+ manually from https://nodejs.org' };
         }
       } else if (process.platform === 'darwin') {
         const hasBrew = await deps.safeShellExecAsync('brew --version') !== null;
         if (hasBrew) {
           try {
-            await deps.runAsync('brew install node@22', 300000);
+            await deps.runAsync('brew install node@24', 300000);
             return { success: true, method: 'homebrew' };
           } catch {}
         }
-        const pkgUrl = 'https://nodejs.org/dist/v22.12.0/node-v22.12.0.pkg';
+        const pkgUrl = 'https://nodejs.org/dist/v24.24.0/node-v24.24.0.pkg';
         const pkgPath = path.join(os.tmpdir(), 'node-installer.pkg');
         await deps.downloadFile(pkgUrl, pkgPath);
         await deps.runAsync(`open "${pkgPath}"`, 10000);
@@ -343,17 +343,17 @@ export function registerSetupHandlers(deps: {
       } else {
         const sudoCmd = fs.existsSync('/usr/bin/pkexec') ? 'pkexec' : 'sudo';
         try {
-          await deps.runAsync(`curl -fsSL https://deb.nodesource.com/setup_22.x | ${sudoCmd} -E bash - && ${sudoCmd} apt-get install -y nodejs`, 300000);
+          await deps.runAsync(`curl -fsSL https://deb.nodesource.com/setup_24.x | ${sudoCmd} -E bash - && ${sudoCmd} apt-get install -y nodejs`, 300000);
           return { success: true, method: 'nodesource-deb' };
         } catch {
           try {
-            await deps.runAsync(`curl -fsSL https://rpm.nodesource.com/setup_22.x | ${sudoCmd} bash - && ${sudoCmd} dnf install -y nodejs`, 300000);
+            await deps.runAsync(`curl -fsSL https://rpm.nodesource.com/setup_24.x | ${sudoCmd} bash - && ${sudoCmd} dnf install -y nodejs`, 300000);
             return { success: true, method: 'nodesource-rpm' };
           } catch (err) {
             return {
               success: false,
               error: String(err),
-              hint: 'Linux requires admin privileges. Please run in terminal:\n  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -\n  sudo apt-get install -y nodejs',
+              hint: 'Linux requires admin privileges. Please run in terminal:\n  curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -\n  sudo apt-get install -y nodejs',
             };
           }
         }
@@ -362,7 +362,7 @@ export function registerSetupHandlers(deps: {
       return {
         success: false,
         error: String(err),
-        hint: 'Please install Node.js 22+ manually from https://nodejs.org',
+        hint: 'Please install Node.js 24.22.1+ manually from https://nodejs.org',
       };
     }
   });
@@ -402,17 +402,17 @@ export function registerSetupHandlers(deps: {
         }
         // package.json exists but openclaw --version fails: corrupted install.
         // Remove the broken directory so npm install -g can proceed cleanly.
-        console.warn('[setup] openclaw package.json exists but binary is broken — removing corrupted install at', openclawDir);
+        console.warn('[setup] openclaw package.json exists but binary is broken 鈥?removing corrupted install at', openclawDir);
         try { fs.rmSync(openclawDir, { recursive: true, force: true }); } catch {}
       } else if (fs.existsSync(openclawDir)) {
         // Directory exists but no package.json (interrupted install / corrupted).
         // npm install -g will fail with ENOTEMPTY if we don't clean up first.
-        console.warn('[setup] openclaw directory exists without package.json — removing corrupted install at', openclawDir);
+        console.warn('[setup] openclaw directory exists without package.json 鈥?removing corrupted install at', openclawDir);
         try { fs.rmSync(openclawDir, { recursive: true, force: true }); } catch {}
       }
     }
 
-    // Not found — install with native npm install -g
+    // Not found 鈥?install with native npm install -g
     // First: auto-fix npm prefix if it requires sudo (macOS/Linux only)
     if (process.platform !== 'win32') {
       const npmPrefix = await deps.safeShellExecAsync('npm config get prefix', 5000);
@@ -427,7 +427,7 @@ export function registerSetupHandlers(deps: {
           fs.mkdirSync(userPrefix, { recursive: true });
           await deps.runAsync(`npm config set prefix "${userPrefix}"`, 10000);
         } catch {
-          // Best-effort — if this fails, npm install -g will fail with EACCES
+          // Best-effort 鈥?if this fails, npm install -g will fail with EACCES
           // and the error message will guide the user
         }
       }
@@ -713,7 +713,7 @@ export function registerSetupHandlers(deps: {
         });
       } catch (err: any) {
         if (err?.code === 'ENOENT') {
-          return { success: false, error: 'Node/npm not found. Please install Node.js 22+ and reopen WorkFlow.' };
+          return { success: false, error: 'Node/npm not found. Please install Node.js 24.22.1+ and reopen WorkFlow.' };
         }
         const foregroundStarted = await bootstrapDaemonInForeground('setup.install.daemonStatus.preparing');
         if (!foregroundStarted) {
@@ -752,7 +752,7 @@ export function registerSetupHandlers(deps: {
         });
       } catch (err: any) {
         if (err?.code === 'ENOENT') {
-          return { success: false, error: 'Node/npm not found. Please install Node.js 22+ and reopen WorkFlow.' };
+          return { success: false, error: 'Node/npm not found. Please install Node.js 24.22.1+ and reopen WorkFlow.' };
         }
         const foregroundStarted = await bootstrapDaemonInForeground('setup.install.daemonStatus.retrying');
         if (!foregroundStarted) {

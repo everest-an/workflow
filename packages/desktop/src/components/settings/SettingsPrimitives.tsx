@@ -29,7 +29,7 @@ export function SettingsSection({
     <div className="space-y-3">
       <h3 className="settings-section-title">{title}</h3>
       {seamless ? children : (
-        <div className="settings-glass-card divide-y divide-slate-700/30">
+        <div className="settings-glass-card divide-y divide-zinc-700/30">
           {children}
         </div>
       )}
@@ -71,8 +71,8 @@ export function SettingsModalShell({
   return (
     <div className={`fixed inset-0 bg-black/50 flex items-center justify-center ${zIndexClass} p-8`}>
       <div className={`settings-glass-card w-full ${maxWidthClass} ${maxHeightClass} overflow-hidden flex flex-col`}>
-        <div className="flex items-center justify-between p-5 border-b border-slate-700/30">
-          <div className="text-lg font-semibold text-slate-100">{title}</div>
+        <div className="flex items-center justify-between p-5 border-b border-zinc-700/30">
+          <div className="text-lg font-semibold text-zinc-100">{title}</div>
           <button onClick={onClose} className="settings-btn settings-btn-secondary px-2.5 py-2">
             <X size={20} />
           </button>
@@ -80,7 +80,7 @@ export function SettingsModalShell({
         <div className={`flex-1 overflow-y-auto ${paddingClass}`}>
           {children}
         </div>
-        {footer && <div className="border-t border-slate-700/30">{footer}</div>}
+        {footer && <div className="border-t border-zinc-700/30">{footer}</div>}
       </div>
     </div>
   );

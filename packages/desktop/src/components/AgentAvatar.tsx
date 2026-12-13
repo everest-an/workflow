@@ -85,7 +85,7 @@ export default function AgentAvatar({
   }
 
   return (
-    <span title={normalizedName || undefined} className={`inline-flex items-center justify-center rounded-md bg-slate-800/70 text-slate-300 ${frameClass} ${className}`.trim()}>
+    <span title={normalizedName || undefined} className={`inline-flex items-center justify-center rounded-md bg-zinc-800/70 text-zinc-300 ${frameClass} ${className}`.trim()}>
       <Bot size={iconSize(size)} />
     </span>
   );

@@ -57,13 +57,13 @@ function getToolLabel(name: string, status: string, t: (key: string, fallback?: 
 }
 
 function getTraceIcon(event: ChatTraceEvent) {
-  if (event.kind === 'thinking') return <Brain size={11} className="text-purple-300" />;
+  if (event.kind === 'thinking') return <Brain size={11} className="text-zinc-300" />;
   if (event.kind === 'stream') return <Loader2 size={11} className="animate-spin text-brand-300" />;
-  if (event.kind === 'debug') return <Terminal size={11} className="text-sky-300" />;
+  if (event.kind === 'debug') return <Terminal size={11} className="text-zinc-300" />;
   if (event.label.toLowerCase().includes('error') || event.detail?.toLowerCase().includes('error')) {
-    return <AlertTriangle size={11} className="text-amber-300" />;
+    return <AlertTriangle size={11} className="text-zinc-300" />;
   }
-  return <CheckCircle2 size={11} className="text-emerald-300" />;
+  return <CheckCircle2 size={11} className="text-zinc-300" />;
 }
 
 function formatTimestamp(timestamp: number) {
@@ -83,13 +83,13 @@ function CollapsiblePre({ content, maxLines = 6 }: { content: string; maxLines?:
 
   return (
     <div className="relative">
-      <pre className="ml-[17px] mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-slate-950 px-2 py-1 text-[10px] leading-relaxed text-slate-400">
+      <pre className="ml-[17px] mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-zinc-950 px-2 py-1 text-[10px] leading-relaxed text-zinc-400">
         {displayed}
       </pre>
       {needsCollapse && (
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="ml-[17px] mt-0.5 text-[9px] text-sky-400/70 hover:text-sky-300 transition-colors"
+          className="ml-[17px] mt-0.5 text-[9px] text-zinc-400/70 hover:text-zinc-300 transition-colors"
         >
           {collapsed ? `Show all ${lines.length} lines` : 'Collapse'}
         </button>
@@ -105,24 +105,24 @@ const TraceEventCard = memo(function TraceEventCard({ event }: { event: ChatTrac
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="rounded-lg border border-slate-800/80 bg-slate-900/40 px-3 py-2">
+    <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-2">
       <button
         onClick={() => hasExpandableContent && setExpanded(!expanded)}
-        className={`flex w-full items-center gap-2 text-left text-[11px] text-slate-300 ${hasExpandableContent ? 'cursor-pointer' : ''}`}
+        className={`flex w-full items-center gap-2 text-left text-[11px] text-zinc-300 ${hasExpandableContent ? 'cursor-pointer' : ''}`}
       >
         {getTraceIcon(event)}
         <span className="flex-1 min-w-0 truncate">{event.label}</span>
         {hasExpandableContent && (
-          <ChevronDown size={10} className={`text-slate-600 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`} />
+          <ChevronDown size={10} className={`text-zinc-600 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`} />
         )}
-        <span className="text-[10px] text-slate-600">{formatTimestamp(event.timestamp)}</span>
+        <span className="text-[10px] text-zinc-600">{formatTimestamp(event.timestamp)}</span>
       </button>
 
       {detailText && (
         expanded && hasExpandableContent ? (
           <CollapsiblePre content={detailText} maxLines={8} />
         ) : (
-          <div className="mt-1 ml-[19px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-slate-500/90 line-clamp-3">
+          <div className="mt-1 ml-[19px] whitespace-pre-wrap break-words text-[10px] leading-relaxed text-zinc-500/90 line-clamp-3">
             {detailText}
           </div>
         )
@@ -131,11 +131,11 @@ const TraceEventCard = memo(function TraceEventCard({ event }: { event: ChatTrac
       {rawText && rawText !== detailText && (
         expanded ? (
           <div>
-            <div className="ml-[17px] mt-1 text-[9px] text-slate-600 uppercase tracking-wider mb-0.5">raw</div>
+            <div className="ml-[17px] mt-1 text-[9px] text-zinc-600 uppercase tracking-wider mb-0.5">raw</div>
             <CollapsiblePre content={rawText} maxLines={10} />
           </div>
         ) : (
-          <pre className="mt-1 ml-[19px] overflow-x-auto whitespace-pre-wrap rounded-md bg-slate-950 px-2 py-1 text-[10px] leading-relaxed text-slate-500 line-clamp-3">
+          <pre className="mt-1 ml-[19px] overflow-x-auto whitespace-pre-wrap rounded-md bg-zinc-950 px-2 py-1 text-[10px] leading-relaxed text-zinc-500 line-clamp-3">
             {rawText}
           </pre>
         )
@@ -180,45 +180,45 @@ const ToolCallCard = memo(function ToolCallCard({
   }, [displayOutput, argsText]);
 
   return (
-    <div className="rounded-lg border border-slate-800/80 bg-slate-900/40 px-3 py-2 text-[11px] text-slate-400">
+    <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 px-3 py-2 text-[11px] text-zinc-400">
       {/* Header: icon + name + status + expand toggle */}
       <div
         className={`flex items-center gap-1.5 ${hasExpandableContent ? 'cursor-pointer' : ''}`}
         onClick={() => hasExpandableContent && setDetailExpanded(!detailExpanded)}
       >
         {tc.status === 'failed' ? (
-          <AlertTriangle size={11} className="text-amber-400/80" />
+          <AlertTriangle size={11} className="text-zinc-400/80" />
         ) : tc.status === 'awaiting_approval' || isActive ? (
           <Loader2 size={11} className="animate-spin text-brand-400/70" />
         ) : (
-          <span className="text-emerald-500/70">{getToolIcon(tc.name)}</span>
+          <span className="text-zinc-500/70">{getToolIcon(tc.name)}</span>
         )}
         <span className="flex-1">{getToolLabel(tc.name, tc.status, t)}</span>
         {hasExpandableContent && (
           <ChevronDown
             size={10}
-            className={`text-slate-600 transition-transform duration-150 ${detailExpanded ? 'rotate-180' : ''}`}
+            className={`text-zinc-600 transition-transform duration-150 ${detailExpanded ? 'rotate-180' : ''}`}
           />
         )}
         {(displayOutput || argsText) && (
           <button
             onClick={(e) => { e.stopPropagation(); handleCopyOutput(); }}
-            className="p-0.5 rounded hover:bg-slate-800 text-slate-600 hover:text-slate-400 transition-colors"
+            className="p-0.5 rounded hover:bg-zinc-800 text-zinc-600 hover:text-zinc-400 transition-colors"
             title="Copy output"
           >
-            {copied ? <Check size={9} className="text-emerald-400" /> : <Copy size={9} />}
+            {copied ? <Check size={9} className="text-zinc-400" /> : <Copy size={9} />}
           </button>
         )}
       </div>
 
       {/* Compact summary when collapsed */}
       {tc.detail && !detailExpanded && (
-        <div className="ml-[17px] mt-1 text-[10px] text-slate-500/90 line-clamp-2 break-all">{tc.detail}</div>
+        <div className="ml-[17px] mt-1 text-[10px] text-zinc-500/90 line-clamp-2 break-all">{tc.detail}</div>
       )}
 
       {/* Always show output for completed tools (not gated by expand) */}
       {!detailExpanded && displayOutput && displayOutput !== tc.detail && (
-        <pre className="ml-[17px] mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-slate-950 px-2 py-1 text-[10px] leading-relaxed text-slate-400 line-clamp-3">
+        <pre className="ml-[17px] mt-1 overflow-x-auto whitespace-pre-wrap rounded-md bg-zinc-950 px-2 py-1 text-[10px] leading-relaxed text-zinc-400 line-clamp-3">
           {displayOutput}
         </pre>
       )}
@@ -227,19 +227,19 @@ const ToolCallCard = memo(function ToolCallCard({
       {detailExpanded && (
         <div className="mt-1.5 space-y-1.5">
           {tc.detail && (
-            <div className="ml-[17px] text-[10px] text-slate-500/90 break-all">{tc.detail}</div>
+            <div className="ml-[17px] text-[10px] text-zinc-500/90 break-all">{tc.detail}</div>
           )}
 
           {argsText && argsText !== tc.detail && (
             <div>
-              <div className="ml-[17px] text-[9px] text-slate-600 uppercase tracking-wider mb-0.5">args</div>
+              <div className="ml-[17px] text-[9px] text-zinc-600 uppercase tracking-wider mb-0.5">args</div>
               <CollapsiblePre content={argsText} maxLines={8} />
             </div>
           )}
 
           {displayOutput && (
             <div>
-              <div className="ml-[17px] text-[9px] text-slate-600 uppercase tracking-wider mb-0.5">output</div>
+              <div className="ml-[17px] text-[9px] text-zinc-600 uppercase tracking-wider mb-0.5">output</div>
               <CollapsiblePre content={displayOutput} maxLines={12} />
             </div>
           )}
@@ -257,13 +257,13 @@ const ToolCallCard = memo(function ToolCallCard({
           </button>
           <button
             onClick={() => onCopyApproval?.(tc)}
-            className="px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-slate-300 text-[10px] transition-colors"
+            className="px-2 py-0.5 rounded-md bg-zinc-800/80 hover:bg-zinc-700 border border-zinc-700/60 text-zinc-300 text-[10px] transition-colors"
           >
             {t('chat.copyApprovalCommand', 'Copy approval command')}
           </button>
           <button
             onClick={() => onStopRequest?.()}
-            className="px-2 py-0.5 rounded-md bg-slate-800/80 hover:bg-red-500/10 border border-slate-700/60 hover:border-red-500/30 text-slate-300 hover:text-red-300 text-[10px] transition-colors"
+            className="px-2 py-0.5 rounded-md bg-zinc-800/80 hover:bg-zinc-500/10 border border-zinc-700/60 hover:border-zinc-500/30 text-zinc-300 hover:text-zinc-300 text-[10px] transition-colors"
           >
             {t('chat.stopRequest', 'Stop request')}
           </button>
@@ -297,19 +297,19 @@ const ThoughtBlock = memo(function ThoughtBlock({
     <div className="mb-1.5">
       <button
         onClick={() => canExpand && setExpanded((v) => !v)}
-        className={`flex items-center gap-1.5 text-[11px] text-slate-500 ${canExpand ? 'hover:text-slate-300 cursor-pointer' : 'cursor-default'} transition-colors`}
+        className={`flex items-center gap-1.5 text-[11px] text-zinc-500 ${canExpand ? 'hover:text-zinc-300 cursor-pointer' : 'cursor-default'} transition-colors`}
       >
         {canExpand ? (
           <ChevronRight size={12} className={`transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`} />
         ) : (
           <span className="inline-block w-3" />
         )}
-        <Brain size={11} className={live ? 'text-purple-300 animate-pulse' : 'text-purple-300/70'} />
+        <Brain size={11} className={live ? 'text-zinc-300 animate-pulse' : 'text-zinc-300/70'} />
         <span>{label}</span>
       </button>
       {expanded && hasContent && (
-        <div className="mt-1 ml-4 border-l-2 border-purple-500/20 pl-3">
-          <div className="whitespace-pre-wrap break-words text-[11px] leading-relaxed text-slate-400 italic">
+        <div className="mt-1 ml-4 border-l-2 border-zinc-500/20 pl-3">
+          <div className="whitespace-pre-wrap break-words text-[11px] leading-relaxed text-zinc-400 italic">
             {thinking}
           </div>
         </div>
@@ -382,7 +382,7 @@ export function ChatTracePanel({
         <div>
           <button
             onClick={() => setEventsExpanded((v) => !v)}
-            className="flex items-center gap-1.5 text-[10px] text-slate-600 hover:text-slate-400 transition-colors"
+            className="flex items-center gap-1.5 text-[10px] text-zinc-600 hover:text-zinc-400 transition-colors"
           >
             <ChevronRight size={10} className={`transition-transform duration-200 ${eventsExpanded ? 'rotate-90' : ''}`} />
             <span>{t('chat.trace.details', '{0} detail(s)').replace('{0}', String(meaningfulEvents.length))}</span>

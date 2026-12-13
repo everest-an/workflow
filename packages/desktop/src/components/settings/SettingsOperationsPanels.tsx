@@ -19,20 +19,20 @@ function CheckRow({
 }) {
   const isPending = isActive && !check.status;
   const colorClass = isPending
-    ? 'settings-glass-soft text-slate-400'
+    ? 'settings-glass-soft text-zinc-400'
     : check.status === 'pass'
-      ? 'settings-glass-soft text-emerald-300'
+      ? 'settings-glass-soft text-zinc-300'
       : check.status === 'warn'
-        ? 'settings-glass-soft text-amber-300'
+        ? 'settings-glass-soft text-zinc-300'
         : check.status === 'fail'
-          ? 'settings-glass-soft text-red-400'
-          : 'settings-glass-soft text-slate-500';
+          ? 'settings-glass-soft text-zinc-400'
+          : 'settings-glass-soft text-zinc-500';
 
   return (
     <div className={`flex items-center gap-3 p-2.5 rounded-xl text-xs ${colorClass}`}>
       <span className="shrink-0">
         {isPending
-          ? <Loader2 size={14} className="animate-spin text-slate-500" />
+          ? <Loader2 size={14} className="animate-spin text-zinc-500" />
           : check.status === 'pass'
             ? <CheckCircle size={14} />
             : check.status === 'warn'
@@ -43,20 +43,20 @@ function CheckRow({
       </span>
       <div className="flex-1 min-w-0">
         <span className="font-medium">{check.label || check.id}</span>
-        {check.message && <span className="ml-2 text-slate-400">{check.message}</span>}
-        {isPending && <span className="ml-2 text-slate-500">{t('settings.health.checking', 'Checking...')}</span>}
+        {check.message && <span className="ml-2 text-zinc-400">{check.message}</span>}
+        {isPending && <span className="ml-2 text-zinc-500">{t('settings.health.checking', 'Checking...')}</span>}
         {check.detail && (
-          <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed">{check.detail}</p>
+          <p className="text-[10px] text-zinc-500 mt-0.5 leading-relaxed">{check.detail}</p>
         )}
         {check.fixable === 'manual' && check.fixDescription && (
-          <p className="text-[10px] text-slate-500 mt-0.5 font-mono break-all">{check.fixDescription}</p>
+          <p className="text-[10px] text-zinc-500 mt-0.5 font-mono break-all">{check.fixDescription}</p>
         )}
       </div>
       {check.fixable === 'auto' && check.status && (
         <button
           onClick={() => onFix(check.id)}
           disabled={fixingId === check.id}
-          className="settings-btn settings-btn-primary shrink-0 text-[10px] disabled:bg-slate-700"
+          className="settings-btn settings-btn-primary shrink-0 text-[10px] disabled:bg-zinc-700"
         >
           {fixingId === check.id
             ? <Loader2 size={10} className="animate-spin" />
@@ -100,13 +100,13 @@ export function SettingsHealthPanel({
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Stethoscope size={15} className="text-rose-300" />
+        <Stethoscope size={15} className="text-zinc-300" />
         {t('settings.health', 'System Health')}
       </span>
     )}>
       <div className="p-4 space-y-2">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs text-slate-500">{t('settings.health.desc', 'Automatic diagnostics for OpenClaw and WorkFlow')}</p>
+          <p className="text-xs text-zinc-500">{t('settings.health.desc', 'Automatic diagnostics for OpenClaw and WorkFlow')}</p>
           <button
             onClick={onRunDoctor}
             disabled={doctorLoading}
@@ -119,14 +119,14 @@ export function SettingsHealthPanel({
 
         {/* No data yet and not loading: prompt user to run */}
         {!doctorLoading && displayChecks.length === 0 && (
-          <div className="flex items-center gap-2 text-xs text-slate-500 py-4 justify-center">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 py-4 justify-center">
             {t('settings.health.prompt', 'Click Re-check to run diagnostics')}
           </div>
         )}
 
         {/* Loading but no checks yet: context is being built */}
         {doctorLoading && displayChecks.length === 0 && (
-          <div className="flex items-center gap-2 text-xs text-slate-400 py-4 justify-center">
+          <div className="flex items-center gap-2 text-xs text-zinc-400 py-4 justify-center">
             <Loader2 size={14} className="animate-spin" />
             {t('settings.health.starting', 'Preparing diagnostics...')}
           </div>
@@ -134,7 +134,7 @@ export function SettingsHealthPanel({
 
         {/* All-good banner — only after all checks done */}
         {allGood && (
-          <div className="flex items-center gap-2 text-xs p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="flex items-center gap-2 text-xs p-2 rounded-lg bg-zinc-500/10 text-zinc-400">
             <CheckCircle size={14} className="shrink-0" />
             <p>{t('settings.health.allGood', 'All systems operational')}</p>
           </div>
@@ -166,13 +166,13 @@ export function SettingsSecurityAuditPanel({
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Shield size={15} className="text-amber-300" />
+        <Shield size={15} className="text-zinc-300" />
         {t('settings.security') || 'Security Audit'}
       </span>
     )}>
       <div className="p-4 space-y-2">
         {securityIssues.length === 0 ? (
-          <div className="flex items-center gap-2 text-xs p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="flex items-center gap-2 text-xs p-2 rounded-lg bg-zinc-500/10 text-zinc-400">
             <CheckCircle size={14} className="shrink-0" />
             <p>{t('settings.security.allGood', 'No security issues found')}</p>
           </div>
@@ -181,13 +181,13 @@ export function SettingsSecurityAuditPanel({
             <div
               key={`${issue.message}-${index}`}
               className={`flex items-start gap-2 text-xs p-2 rounded-lg ${
-                issue.level === 'warning' ? 'settings-glass-soft text-amber-300' : 'settings-glass-soft text-slate-400'
+                issue.level === 'warning' ? 'settings-glass-soft text-zinc-300' : 'settings-glass-soft text-zinc-400'
               }`}
             >
               {issue.level === 'warning' ? <AlertTriangle size={14} className="mt-0.5 shrink-0" /> : <Shield size={14} className="mt-0.5 shrink-0" />}
               <div>
                 <p>{issue.message}</p>
-                {issue.fix && <code className="mt-1 block text-[10px] text-slate-500 settings-glass-soft px-2 py-1 rounded">{issue.fix}</code>}
+                {issue.fix && <code className="mt-1 block text-[10px] text-zinc-500 settings-glass-soft px-2 py-1 rounded">{issue.fix}</code>}
               </div>
             </div>
           ))
@@ -215,7 +215,7 @@ export function SettingsExtensionsPanel({
       {Object.keys(plugins).length > 0 && (
         <SettingsSection title={(
           <span className="inline-flex items-center gap-2">
-            <Puzzle size={15} className="text-violet-300" />
+            <Puzzle size={15} className="text-zinc-300" />
             {t('settings.plugins', 'Plugins')} ({Object.keys(plugins).length})
           </span>
         )}>
@@ -233,7 +233,7 @@ export function SettingsExtensionsPanel({
       {Object.keys(hooks).length > 0 && (
         <SettingsSection title={(
           <span className="inline-flex items-center gap-2">
-            <Webhook size={15} className="text-cyan-300" />
+            <Webhook size={15} className="text-zinc-300" />
             {t('settings.hooks', 'Hooks')} ({Object.keys(hooks).length})
           </span>
         )}>
@@ -243,17 +243,17 @@ export function SettingsExtensionsPanel({
             return (
               <div key={hookName} className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+                  <div className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
                     <Webhook size={12} /> {hookName}
                   </div>
                   <SettingsToggle checked={enabled} onChange={(value) => { void onToggleHook(hookName, value); }} />
                 </div>
                 {subEntries.length > 0 && (
-                  <div className="ml-4 space-y-1 border-l border-slate-700/50 pl-3">
+                  <div className="ml-4 space-y-1 border-l border-zinc-700/50 pl-3">
                     {subEntries.map(([subName, subCfg]) => (
                       <div key={subName} className="flex items-center justify-between gap-2 py-0.5">
-                        <code className="text-[11px] font-mono text-slate-500 truncate flex-1">{subName}</code>
-                        <span className={`text-[10px] ${(subCfg as any)?.enabled !== false ? 'text-emerald-500' : 'text-slate-600'}`}>
+                        <code className="text-[11px] font-mono text-zinc-500 truncate flex-1">{subName}</code>
+                        <span className={`text-[10px] ${(subCfg as any)?.enabled !== false ? 'text-zinc-500' : 'text-zinc-600'}`}>
                           {(subCfg as any)?.enabled !== false ? t('common.on', 'on') : t('common.off', 'off')}
                         </span>
                       </div>
@@ -285,7 +285,7 @@ export function SettingsGatewayPanel({
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Cloud size={15} className="text-sky-300" />
+        <Cloud size={15} className="text-zinc-300" />
         {t('settings.gateway')}
       </span>
     )}>
@@ -366,7 +366,7 @@ export function SettingsSystemPanel({
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Wrench size={15} className="text-slate-300" />
+        <Wrench size={15} className="text-zinc-300" />
         {t('settings.system')}
       </span>
     )}>
@@ -432,7 +432,7 @@ export function SettingsLogsModal({
     <SettingsModalShell
       title={(
         <span className="inline-flex items-center gap-2">
-          <Code2 size={16} className="text-slate-300" />
+          <Code2 size={16} className="text-zinc-300" />
           {t('settings.gateway.logs')}
         </span>
       )}
@@ -441,7 +441,7 @@ export function SettingsLogsModal({
       maxHeightClass="max-h-[80vh]"
       paddingClass="p-0"
     >
-      <pre className="flex-1 overflow-auto p-4 text-xs font-mono text-slate-300 bg-slate-950/70 whitespace-pre-wrap">{logs}</pre>
+      <pre className="flex-1 overflow-auto p-4 text-xs font-mono text-zinc-300 bg-zinc-950/70 whitespace-pre-wrap">{logs}</pre>
     </SettingsModalShell>
   );
 }

@@ -17,7 +17,7 @@
     "postinstall": "node scripts/fix-openclaw-plugin.js"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.22.1"
   },
   "license": "Apache-2.0"
 }

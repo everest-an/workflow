@@ -71,7 +71,7 @@ export function SettingsModelPickerModal({
           <button
             onClick={onSave}
             disabled={!tempProvider || (selectedProvider?.needsKey && !tempApiKey)}
-            className="settings-btn settings-btn-primary px-5 py-2 disabled:bg-slate-700 disabled:text-slate-500 text-sm"
+            className="settings-btn settings-btn-primary px-5 py-2 disabled:bg-zinc-700 disabled:text-zinc-500 text-sm"
           >
             <Check size={14} /> {t('common.save')}
           </button>
@@ -87,14 +87,14 @@ export function SettingsModelPickerModal({
               className={`p-3 rounded-xl text-left transition-all border text-xs ${
                 tempProvider === provider.key
                   ? 'settings-glass-soft border-brand-500/60 bg-brand-600/10'
-                  : 'settings-glass-soft hover:border-slate-500/50'
+                  : 'settings-glass-soft hover:border-zinc-500/50'
               }`}
             >
               <div className="flex items-center gap-2 mb-0.5">
                 <ProviderIcon providerKey={provider.key} size={14} />
                 <span className="font-medium text-sm">{provider.name}</span>
               </div>
-              <span className="text-slate-500">{provider.tag}</span>
+              <span className="text-zinc-500">{provider.tag}</span>
             </button>
           ))}
         </div>
@@ -103,8 +103,8 @@ export function SettingsModelPickerModal({
           <div className="space-y-3 p-4 settings-glass-soft animate-fade-in">
             {selectedProvider.needsKey && (
               <div>
-                <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                  <KeyRound size={12} className="text-slate-500" />
+                <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                  <KeyRound size={12} className="text-zinc-500" />
                   {t('settings.model.apiKey', 'API Key')}
                 </label>
                 <PasswordInput
@@ -117,14 +117,14 @@ export function SettingsModelPickerModal({
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1">{t('settings.model.selectModel')}</label>
+              <label className="block text-xs font-medium text-zinc-400 mb-1">{t('settings.model.selectModel')}</label>
               <div className="flex gap-2 flex-wrap">
                 {tempModelOptions.map((model) => (
                   <button
                     key={model.id}
                     onClick={() => onModelSelect(model.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
-                      tempModel === model.id ? 'bg-brand-600 text-white' : 'settings-glass-soft text-slate-300 hover:border-slate-500/50'
+                      tempModel === model.id ? 'bg-brand-600 text-white' : 'settings-glass-soft text-zinc-300 hover:border-zinc-500/50'
                     }`}
                   >
                     {model.label}
@@ -134,7 +134,7 @@ export function SettingsModelPickerModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1">{t('settings.model.baseUrl', 'API Base URL')}</label>
+              <label className="block text-xs font-medium text-zinc-400 mb-1">{t('settings.model.baseUrl', 'API Base URL')}</label>
               <input
                 type="text"
                 value={tempBaseUrl || selectedProvider.baseUrl}
@@ -144,11 +144,11 @@ export function SettingsModelPickerModal({
                 aria-label={t('settings.model.baseUrl', 'API Base URL')}
                 placeholder={selectedProvider.baseUrl || 'https://'}
               />
-              <p className="text-xs text-slate-600 mt-1">{t('settings.model.baseUrlHint')}</p>
+              <p className="text-xs text-zinc-600 mt-1">{t('settings.model.baseUrlHint')}</p>
             </div>
 
             {selectedProvider.needsKey && tempApiKey && (
-              <div className="flex items-center gap-3 pt-2 border-t border-slate-700/50">
+              <div className="flex items-center gap-3 pt-2 border-t border-zinc-700/50">
                 <button
                   onClick={onDiscoverModels}
                   disabled={testingConnection}
@@ -157,13 +157,13 @@ export function SettingsModelPickerModal({
                   {testingConnection ? <Loader2 size={12} className="animate-spin" /> : <Link2 size={12} />} {t('settings.model.discoverModels', 'Test & Refresh Models')}
                 </button>
                 {testResult === 'success' && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                     <CheckCircle2 size={12} />
                     {t('settings.model.detectSuccess', 'Model list updated')}
                   </span>
                 )}
                 {testResult === 'error' && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-red-400">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                     <AlertCircle size={12} />
                     {t('settings.model.detectFailed', 'Could not fetch models, please check API Key / Base URL')}
                   </span>

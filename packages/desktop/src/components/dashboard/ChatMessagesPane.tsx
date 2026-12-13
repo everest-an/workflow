@@ -210,7 +210,7 @@ export function ChatMessagesPane({
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
       <div className="max-w-3xl mx-auto space-y-6 w-full">
         {messages.length === 0 && agentStatus === 'idle' && (
-          <div className="flex flex-col items-center justify-center h-full text-slate-500 space-y-6">
+          <div className="flex flex-col items-center justify-center h-full text-zinc-500 space-y-6">
             <img src={logoUrl} alt="" className="w-16 h-16 opacity-30" />
             {!config.modelId ? (
               <div className="text-center space-y-3">
@@ -223,26 +223,26 @@ export function ChatMessagesPane({
               <>
                 <div className="text-center">
                   <p className="text-base mb-1">{t('chat.empty.title')}</p>
-                  <p className="text-xs text-slate-600">{t('chat.empty.subtitle')}</p>
+                  <p className="text-xs text-zinc-600">{t('chat.empty.subtitle')}</p>
                 </div>
-                <div className="w-full max-w-lg rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur-sm p-5 text-left shadow-lg shadow-black/10">
+                <div className="w-full max-w-lg rounded-2xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur-sm p-5 text-left shadow-lg shadow-black/10">
                   <div className="flex items-start gap-3">
-                    <div className="rounded-xl bg-sky-500/10 p-2 text-sky-400">
+                    <div className="rounded-xl bg-zinc-500/10 p-2 text-zinc-400">
                       <FolderOpen size={18} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs uppercase tracking-[0.16em] text-slate-500">{t('chat.workspace.current', 'Project folder')}</div>
-                      <div className="mt-1 truncate text-sm text-slate-200">{projectRoot || t('chat.workspace.none', 'No project folder selected')}</div>
-                      <p className="mt-1 text-xs text-slate-500">{t('chat.workspace.hint', 'AI file edits will run inside this local project folder')}</p>
+                      <div className="text-xs uppercase tracking-[0.16em] text-zinc-500">{t('chat.workspace.current', 'Project folder')}</div>
+                      <div className="mt-1 truncate text-sm text-zinc-200">{projectRoot || t('chat.workspace.none', 'No project folder selected')}</div>
+                      <p className="mt-1 text-xs text-zinc-500">{t('chat.workspace.hint', 'AI file edits will run inside this local project folder')}</p>
                     </div>
-                    <button onClick={onSelectProjectRoot} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-slate-200 transition-colors hover:bg-slate-700">
+                    <button onClick={onSelectProjectRoot} className="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs text-zinc-200 transition-colors hover:bg-zinc-700">
                       {projectRoot ? t('chat.workspace.change', 'Change folder') : t('chat.workspace.select', 'Choose folder')}
                     </button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 max-w-lg justify-center">
                   {[t('chat.suggest.plan'), t('chat.suggest.review'), t('chat.suggest.analyze')].map((question) => (
-                    <button key={question} onClick={() => onSuggestionSelect(question)} className="px-3.5 py-2 text-xs bg-slate-800/60 hover:bg-slate-800 rounded-xl text-slate-400 hover:text-slate-200 border border-slate-700/40 hover:border-slate-600/60 transition-all duration-150">
+                    <button key={question} onClick={() => onSuggestionSelect(question)} className="px-3.5 py-2 text-xs bg-zinc-800/60 hover:bg-zinc-800 rounded-xl text-zinc-400 hover:text-zinc-200 border border-zinc-700/40 hover:border-zinc-600/60 transition-all duration-150">
                       {question}
                     </button>
                   ))}
@@ -269,12 +269,12 @@ export function ChatMessagesPane({
                   <span className="whitespace-pre-wrap">{message.content}</span>
                 </div>
                 <div className="text-right mt-1">
-                  <span className="text-[10px] text-slate-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
               </div>
             </div>
           ) : (
-            <div key={message.id} className="group -mx-3 px-3 py-3.5 rounded-2xl hover:bg-slate-800/25 transition-all duration-200">
+            <div key={message.id} className="group -mx-3 px-3 py-3.5 rounded-2xl hover:bg-zinc-800/25 transition-all duration-200">
               <div className="flex gap-3">
                 <AgentAvatar
                   name={message.agentName || currentAgent?.name || t('app.name', 'WorkFlow')}
@@ -285,9 +285,9 @@ export function ChatMessagesPane({
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] text-slate-300 font-medium">{message.agentName || currentAgent?.name || t('app.name', 'WorkFlow')}</span>
-                    {message.model && <span className="text-[10px] text-slate-600">{message.model.split('/').pop()}</span>}
-                    <span className="text-[10px] text-slate-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="text-[11px] text-zinc-300 font-medium">{message.agentName || currentAgent?.name || t('app.name', 'WorkFlow')}</span>
+                    {message.model && <span className="text-[10px] text-zinc-600">{message.model.split('/').pop()}</span>}
+                    <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>
 
                   {(() => {
@@ -305,7 +305,7 @@ export function ChatMessagesPane({
                           onCopyApproval={onCopyApproval}
                           onStopRequest={onStopRequest}
                         />
-                        <div className="text-sm text-slate-200 leading-relaxed">
+                        <div className="text-sm text-zinc-200 leading-relaxed">
                           <TypewriterMessage content={parsed.clean} isNew={message.id === newestMsgId} />
                         </div>
                       </>
@@ -313,7 +313,7 @@ export function ChatMessagesPane({
                   })()}
 
                   <div className="mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-3">
-                    <button onClick={() => onCopyMessage(message)} className="text-slate-600 hover:text-slate-300 text-[10px] flex items-center gap-1 transition-colors">
+                    <button onClick={() => onCopyMessage(message)} className="text-zinc-600 hover:text-zinc-300 text-[10px] flex items-center gap-1 transition-colors">
                       {copiedId === message.id ? <><Check size={10} /> {t('common.copied', 'Copied')}</> : <><Copy size={10} /> {t('common.copy', 'Copy')}</>}
                     </button>
                   </div>
@@ -324,7 +324,7 @@ export function ChatMessagesPane({
         ))}
 
         {agentStatus !== 'idle' && (
-          <div className="group -mx-4 px-4 py-3 bg-slate-800/20 rounded-xl">
+          <div className="group -mx-4 px-4 py-3 bg-zinc-800/20 rounded-xl">
             <div className="flex gap-3">
               <AgentAvatar
                 name={currentAgent?.name || t('app.name', 'WorkFlow')}
@@ -335,8 +335,8 @@ export function ChatMessagesPane({
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[11px] text-slate-300 font-medium">{currentAgent?.name || t('app.name', 'WorkFlow')}</span>
-                  {config.modelId && <span className="text-[10px] text-slate-600">{config.modelId.split('/').pop()}</span>}
+                  <span className="text-[11px] text-zinc-300 font-medium">{currentAgent?.name || t('app.name', 'WorkFlow')}</span>
+                  {config.modelId && <span className="text-[10px] text-zinc-600">{config.modelId.split('/').pop()}</span>}
                 </div>
 
                 {(() => {
@@ -358,39 +358,39 @@ export function ChatMessagesPane({
                       />
 
                       {agentStatus === 'error' && (
-                        <div className="flex flex-col gap-1.5 text-sm text-red-400">
+                        <div className="flex flex-col gap-1.5 text-sm text-zinc-400">
                           <div className="flex items-center gap-2">
                             <AlertTriangle size={14} />
                             <span>{errorHint
                               ? t(`chat.errorHint.${errorHint}`, t('chat.status.error', 'Response timed out or failed'))
                               : t('chat.status.error', 'Response timed out or failed')}</span>
-                            <button onClick={onDismissError} className="ml-2 px-2 py-0.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors">
+                            <button onClick={onDismissError} className="ml-2 px-2 py-0.5 text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors">
                               {t('chat.dismiss', 'Dismiss')}
                             </button>
                           </div>
                           {errorHint && t(`chat.errorHint.${errorHint}.tip`, '') ? (
-                            <p className="text-xs text-slate-400 ml-6">{t(`chat.errorHint.${errorHint}.tip`)}</p>
+                            <p className="text-xs text-zinc-400 ml-6">{t(`chat.errorHint.${errorHint}.tip`)}</p>
                           ) : null}
                         </div>
                       )}
 
                       {agentStatus !== 'error' && parsedLive.clean ? (
-                        <div className="text-sm text-slate-200 leading-relaxed">{renderStreamingContent(parsedLive.clean)}</div>
+                        <div className="text-sm text-zinc-200 leading-relaxed">{renderStreamingContent(parsedLive.clean)}</div>
                       ) : null}
                     </>
                   );
                 })()}
                 {agentStatus !== 'error' && !streamingContent ? (
-                  <div className="space-y-1.5 text-sm text-slate-400">
+                  <div className="space-y-1.5 text-sm text-zinc-400">
                     <div className="flex items-center gap-2">
                       <Loader2 size={14} className="animate-spin text-brand-400" />
                       <span>{statusLabel}</span>
                     </div>
                     {gatewayHint ? (
-                      <p className="ml-6 text-xs text-sky-300/90">{gatewayHint}</p>
+                      <p className="ml-6 text-xs text-zinc-300/90">{gatewayHint}</p>
                     ) : null}
                     {gatewayCircuitHint ? (
-                      <div className="ml-6 mt-1 space-y-1 text-[11px] text-sky-200/80">
+                      <div className="ml-6 mt-1 space-y-1 text-[11px] text-zinc-200/80">
                         <p>
                           {t('chat.gatewayCircuit.failureCount', 'Gateway preflight failures')}: {gatewayCircuitHint.failureStreak}
                         </p>
@@ -400,7 +400,7 @@ export function ChatMessagesPane({
                           </p>
                         ) : null}
                         {gatewayCircuitHint.lastError ? (
-                          <p className="break-words text-sky-100/75">
+                          <p className="break-words text-zinc-100/75">
                             {t('chat.gatewayCircuit.lastError', 'Last preflight error')}: {gatewayCircuitHint.lastError}
                           </p>
                         ) : null}
@@ -412,7 +412,7 @@ export function ChatMessagesPane({
                 {agentStatus !== 'error' && (
                   <button
                     onClick={() => { void onStopRequest(); }}
-                    className="mt-2 flex items-center gap-1.5 px-3 py-1 text-xs text-slate-400 hover:text-red-400 bg-slate-800/60 hover:bg-red-500/10 border border-slate-700/50 hover:border-red-500/30 rounded-lg transition-colors"
+                    className="mt-2 flex items-center gap-1.5 px-3 py-1 text-xs text-zinc-400 hover:text-zinc-400 bg-zinc-800/60 hover:bg-zinc-500/10 border border-zinc-700/50 hover:border-zinc-500/30 rounded-lg transition-colors"
                   >
                     <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect width="10" height="10" rx="1.5" /></svg>
                     {t('chat.stop', 'Stop')}

@@ -118,11 +118,11 @@ export default function OpenClawConfigSectionForm({
 
         return (
           <div key={section.key} className="settings-glass-soft">
-            <div className="px-4 py-3 border-b border-slate-700/50 space-y-2">
+            <div className="px-4 py-3 border-b border-zinc-700/50 space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm font-medium text-slate-100">{translateDynamicText(section.title)}</div>
-                  {section.description && <div className="text-xs text-slate-500 mt-1">{translateDynamicText(section.description)}</div>}
+                  <div className="text-sm font-medium text-zinc-100">{translateDynamicText(section.title)}</div>
+                  {section.description && <div className="text-xs text-zinc-500 mt-1">{translateDynamicText(section.description)}</div>}
                 </div>
                 {showAdvancedToggle && (
                   <button
@@ -136,12 +136,12 @@ export default function OpenClawConfigSectionForm({
                   </button>
                 )}
               </div>
-              <div className="text-[11px] text-slate-500">{getSummary(section)}</div>
+              <div className="text-[11px] text-zinc-500">{getSummary(section)}</div>
             </div>
 
-            <div className="divide-y divide-slate-700/50">
+            <div className="divide-y divide-zinc-700/50">
               {!isExpanded && visibleFields.length === 0 ? (
-                <div className="px-4 py-3 text-xs text-slate-500">
+                <div className="px-4 py-3 text-xs text-zinc-500">
                   {t('settings.config.advancedHiddenHint', 'Hidden by default to keep this page short. Open advanced only if you need to fine-tune this behavior.')}
                 </div>
               ) : null}
@@ -153,11 +153,11 @@ export default function OpenClawConfigSectionForm({
 
                 return (
                   <div key={field.key} className="px-4 py-3 space-y-2">
-                    {showGroup && <div className="text-xs font-medium uppercase tracking-wider text-slate-500">{translateDynamicText(field.group)}</div>}
+                    {showGroup && <div className="text-xs font-medium uppercase tracking-wider text-zinc-500">{translateDynamicText(field.group)}</div>}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
-                        <div className="text-sm font-medium text-slate-100">{translateDynamicText(field.label)}</div>
-                        {field.description && <div className="text-xs text-slate-500 mt-1">{translateDynamicText(field.description)}</div>}
+                        <div className="text-sm font-medium text-zinc-100">{translateDynamicText(field.label)}</div>
+                        {field.description && <div className="text-xs text-zinc-500 mt-1">{translateDynamicText(field.description)}</div>}
                       </div>
                       <div className="w-[220px] max-w-full">
                         {field.type === 'boolean' ? (
@@ -211,7 +211,7 @@ export default function OpenClawConfigSectionForm({
                           />
                         )}
                         {currentValue === undefined || currentValue === '' ? (
-                          <div className="mt-1 text-[10px] text-slate-600">{t('settings.config.defaultInEffect', 'Default in effect: {0}').replace('{0}', defaultLabel)}</div>
+                          <div className="mt-1 text-[10px] text-zinc-600">{t('settings.config.defaultInEffect', 'Default in effect: {0}').replace('{0}', defaultLabel)}</div>
                         ) : null}
                       </div>
                     </div>

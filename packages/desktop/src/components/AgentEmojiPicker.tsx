@@ -31,7 +31,7 @@ export default function AgentEmojiPicker({ value, onChange, label, size = 'md' }
   return (
     <div>
       {resolvedLabel && (
-        <p className="text-[11px] text-slate-500 mb-2">{resolvedLabel}</p>
+        <p className="text-[11px] text-zinc-500 mb-2">{resolvedLabel}</p>
       )}
       <div className="grid grid-cols-8 gap-1.5">
         {AGENT_EMOJIS.map((emoji) => {
@@ -44,7 +44,7 @@ export default function AgentEmojiPicker({ value, onChange, label, size = 'md' }
               className={`${cellClass} rounded-lg flex items-center justify-center transition-all ${
                 selected
                   ? 'bg-brand-500/20 ring-2 ring-brand-500 scale-110'
-                  : 'bg-slate-800/50 hover:bg-slate-700/70'
+                  : 'bg-zinc-800/50 hover:bg-zinc-700/70'
               }`}
               aria-label={emoji}
               aria-pressed={selected}

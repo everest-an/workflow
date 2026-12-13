@@ -59,8 +59,8 @@ export function GlobalScanStatusBar() {
   const busy = status.status && status.status !== 'idle';
 
   const icon = busy
-    ? <Loader2 size={12} className="animate-spin text-sky-400" />
-    : <CheckCircle2 size={12} className="text-emerald-400" />;
+    ? <Loader2 size={12} className="animate-spin text-zinc-400" />
+    : <CheckCircle2 size={12} className="text-zinc-400" />;
 
   const percent = typeof status.percent === 'number' ? Math.min(100, Math.max(0, status.percent)) : null;
   const total = typeof status.total_files === 'number' ? status.total_files : null;
@@ -72,40 +72,40 @@ export function GlobalScanStatusBar() {
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-3 h-7 px-3 border-t border-slate-800 bg-slate-950/90 text-[11px] text-slate-400 select-none"
+      className="flex items-center gap-3 h-7 px-3 border-t border-zinc-800 bg-zinc-950/90 text-[11px] text-zinc-400 select-none"
     >
       {icon}
       {busy ? (
         <>
-          <span className="font-medium text-slate-200">
+          <span className="font-medium text-zinc-200">
             {status.phase || t('scanBar.scanning')}
           </span>
           {percent !== null && (
-            <div className="flex-1 max-w-xs h-1 rounded-full bg-slate-800 overflow-hidden">
+            <div className="flex-1 max-w-xs h-1 rounded-full bg-zinc-800 overflow-hidden">
               <div
-                className="h-full bg-sky-500/80 transition-all duration-500 ease-out"
+                className="h-full bg-zinc-500/80 transition-all duration-500 ease-out"
                 style={{ width: `${percent}%` }}
               />
             </div>
           )}
           {current !== null && total !== null && (
-            <span className="text-slate-500 font-mono">
+            <span className="text-zinc-500 font-mono">
               {current.toLocaleString()} / {total.toLocaleString()}
             </span>
           )}
         </>
       ) : (
         <>
-          <span className="text-slate-300">
+          <span className="text-zinc-300">
             {t('scanBar.synced')}
           </span>
           {total !== null && total > 0 && (
-            <span className="text-slate-500 font-mono">
+            <span className="text-zinc-500 font-mono">
               {total.toLocaleString()} {t('scanBar.files')}
             </span>
           )}
           {embedTotal !== null && embedDone !== null && embedTotal > 0 && embedDone < embedTotal && (
-            <span className="text-slate-500 font-mono">
+            <span className="text-zinc-500 font-mono">
               {t('scanBar.embedding')} {embedDone}/{embedTotal}
             </span>
           )}

@@ -34,19 +34,19 @@ interface Props {
 // ── Category palette ───────────────────────────────────────────────────────
 
 const CATEGORY_COLORS: Record<string, string> = {
-  decision: '#f59e0b',         // amber
-  problem_solution: '#10b981', // emerald
-  workflow: '#3b82f6',         // blue
-  pitfall: '#ef4444',          // red
-  insight: '#a855f7',          // purple
-  key_point: '#06b6d4',        // cyan
-  personal_preference: '#ec4899', // pink
-  important_detail: '#f97316', // orange
-  skill: '#6366f1',            // indigo
+  decision: '#a6a6a6',         // amber
+  problem_solution: '#919191', // emerald
+  workflow: '#7b7b7b',         // blue
+  pitfall: '#686868',          // red
+  insight: '#727272',          // purple
+  key_point: '#939393',        // cyan
+  personal_preference: '#717171', // pink
+  important_detail: '#898989', // orange
+  skill: '#6f6f6f',            // indigo
 };
 
 function getCategoryColor(cat: string): string {
-  return CATEGORY_COLORS[cat] || '#64748b';
+  return CATEGORY_COLORS[cat] || '#727272';
 }
 
 // ── Keyword extraction (lightweight, client-side) ──────────────────────────
@@ -283,7 +283,7 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
     if (isHovered) {
       ctx.beginPath();
       ctx.arc(gNode.x, gNode.y, radius + 2.8 / globalScale, 0, 2 * Math.PI);
-      ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.65)' : 'rgba(15,23,42,0.45)';
+      ctx.strokeStyle = isDark ? 'rgba(231, 231, 231, 0.65)' : 'rgba(23, 23, 23, 0.45)';
       ctx.lineWidth = 1.4 / globalScale;
       ctx.stroke();
     }
@@ -298,7 +298,7 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
     if (globalScale > 0.55) {
       ctx.font = `${fontSize}px sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = isDark ? '#e2e8f0' : '#334155';
+      ctx.fillStyle = isDark ? '#e7e7e7' : '#3f3f3f';
       const maxLen = Math.min(Math.round(20 / Math.max(0.5, 1 / globalScale)), 30);
       const label = gNode.label.length > maxLen ? gNode.label.slice(0, maxLen) + '...' : gNode.label;
       ctx.fillText(label, gNode.x, gNode.y + radius + fontSize + 1);
@@ -315,8 +315,8 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
     ctx.moveTo(src.x, src.y);
     ctx.lineTo(tgt.x, tgt.y);
     ctx.strokeStyle = link.reason === 'session'
-      ? (isDark ? 'rgba(96,165,250,0.52)' : 'rgba(59,130,246,0.46)')
-      : (isDark ? 'rgba(148,163,184,0.34)' : 'rgba(71,85,105,0.30)');
+      ? (isDark ? 'rgba(156, 156, 156, 0.52)' : 'rgba(123, 123, 123, 0.46)')
+      : (isDark ? 'rgba(161, 161, 161, 0.34)' : 'rgba(83, 83, 83, 0.30)');
     ctx.lineWidth = Math.max(0.95, 0.95 + (link.value || 0.3) * 1.8) / globalScale;
     ctx.stroke();
   }, [isDark]);
@@ -329,7 +329,7 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
 
   if (graphData.nodes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-slate-500 space-y-2">
+      <div className="flex flex-col items-center justify-center py-16 text-zinc-500 space-y-2">
         <p className="text-sm">{t('memory.graph.empty', 'No knowledge cards to visualize')}</p>
         <p className="text-xs">{t('memory.graph.emptyHint', 'Cards will appear here as the AI learns from your conversations')}</p>
       </div>
@@ -366,10 +366,10 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
       {/* Legend */}
       <div className={`absolute top-3 left-3 rounded-lg border p-2.5 max-w-[180px] backdrop-blur-sm ${
         isDark
-          ? 'bg-slate-900/90 border-slate-700/50'
-          : 'bg-white/90 border-slate-300/80 shadow-sm'
+          ? 'bg-zinc-900/90 border-zinc-700/50'
+          : 'bg-white/90 border-zinc-300/80 shadow-sm'
       }`}>
-        <div className={`text-[10px] font-medium mb-1.5 uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+        <div className={`text-[10px] font-medium mb-1.5 uppercase tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
           {t('memory.graph.categories', 'Categories')}
         </div>
         <div className="space-y-1">
@@ -379,13 +379,13 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
                 className="w-2.5 h-2.5 rounded-full border-2 bg-transparent flex-shrink-0"
                 style={{ borderColor: getCategoryColor(cat) }}
               />
-              <span className={`text-[10px] truncate ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
+              <span className={`text-[10px] truncate ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                 {t(`memory.category.${cat}`, cat.replace(/_/g, ' '))}
               </span>
             </div>
           ))}
         </div>
-        <div className={`text-[9px] mt-2 pt-1.5 border-t ${isDark ? 'text-slate-500 border-slate-700/50' : 'text-slate-500 border-slate-300/70'}`}>
+        <div className={`text-[9px] mt-2 pt-1.5 border-t ${isDark ? 'text-zinc-500 border-zinc-700/50' : 'text-zinc-500 border-zinc-300/70'}`}>
           {t('memory.graph.stats', '{0} cards · {1} links')
             .replace('{0}', String(graphData.nodes.length))
             .replace('{1}', String(graphData.links.length))}
@@ -397,8 +397,8 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
         <div
           className={`absolute pointer-events-none z-50 rounded-xl p-3 backdrop-blur-sm max-w-[280px] ${
             isDark
-              ? 'bg-slate-800/95 border border-slate-600/50 shadow-xl'
-              : 'bg-white/96 border border-slate-300 shadow-lg'
+              ? 'bg-zinc-800/95 border border-zinc-600/50 shadow-xl'
+              : 'bg-white/96 border border-zinc-300 shadow-lg'
           }`}
           style={{ top: 60, right: 12 }}
         >
@@ -411,14 +411,14 @@ export default function KnowledgeGraph({ cards, events, width, height, onCardCli
               {hoveredNode.category.replace(/_/g, ' ')}
             </span>
             {hoveredNode.card.created_at && (
-              <span className={`text-[9px] ml-auto ${isDark ? 'text-slate-500' : 'text-slate-500'}`}>
+              <span className={`text-[9px] ml-auto ${isDark ? 'text-zinc-500' : 'text-zinc-500'}`}>
                 {new Date(hoveredNode.card.created_at).toLocaleDateString()}
               </span>
             )}
           </div>
-          <p className={`text-xs font-medium mb-0.5 ${isDark ? 'text-slate-200' : 'text-slate-800'}`}>{hoveredNode.card.title}</p>
+          <p className={`text-xs font-medium mb-0.5 ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{hoveredNode.card.title}</p>
           {hoveredNode.card.summary && (
-            <p className={`text-[10px] leading-relaxed line-clamp-3 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{hoveredNode.card.summary}</p>
+            <p className={`text-[10px] leading-relaxed line-clamp-3 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{hoveredNode.card.summary}</p>
           )}
         </div>
       )}

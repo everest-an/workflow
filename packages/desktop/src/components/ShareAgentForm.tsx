@@ -244,18 +244,18 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
       aria-label={t('share.title')}
     >
       <div
-        className="bg-slate-900/80 backdrop-blur-3xl rounded-3xl shadow-[0_24px_48px_rgba(0,0,0,0.5)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-white/[0.08]"
+        className="bg-zinc-900/80 backdrop-blur-3xl rounded-3xl shadow-[0_24px_48px_rgba(0,0,0,0.5)] max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-white/[0.08]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 border-b border-white/[0.08] flex items-center justify-between">
-          <h2 className="font-semibold text-slate-100">
+          <h2 className="font-semibold text-zinc-100">
             🔗 {t('share.title')}
-            {composed && <span className="ml-2 text-slate-400 font-normal">— {composed.name}</span>}
+            {composed && <span className="ml-2 text-zinc-400 font-normal">— {composed.name}</span>}
           </h2>
           <button
             onClick={onClose}
             disabled={submitting}
-            className="p-1 rounded hover:bg-slate-800 text-slate-400 disabled:opacity-40"
+            className="p-1 rounded hover:bg-zinc-800 text-zinc-400 disabled:opacity-40"
             aria-label={t('share.close')}
           >
             <X className="h-4 w-4" />
@@ -264,14 +264,14 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
 
         {loading && (
           <div className="p-12 flex justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
           </div>
         )}
 
         {!loading && error && !composed && (
           <div className="p-6">
-            <div className="text-sm text-red-400 bg-red-950/40 border border-red-900 rounded p-3">{error}</div>
-            <button onClick={onClose} className="mt-4 px-4 py-2 text-sm rounded border border-slate-700 text-slate-200">
+            <div className="text-sm text-zinc-400 bg-zinc-950/40 border border-zinc-900 rounded p-3">{error}</div>
+            <button onClick={onClose} className="mt-4 px-4 py-2 text-sm rounded border border-zinc-700 text-zinc-200">
               {t('share.close')}
             </button>
           </div>
@@ -279,21 +279,21 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
 
         {composed && (
           <div className="p-5 space-y-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-500">
               {composedHelp}<br/>
               <span className="font-mono text-[11px]">{composed.files.join(' · ')}</span>
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
               <label className="block">
-                <span className="text-xs text-slate-400">
-                  {t('share.slugLabel')} <span className="text-red-400">*</span>
+                <span className="text-xs text-zinc-400">
+                  {t('share.slugLabel')} <span className="text-zinc-400">*</span>
                 </span>
                 <input
-                  className={`mt-1 w-full px-2 py-1.5 rounded border bg-slate-800 text-slate-100 ${
+                  className={`mt-1 w-full px-2 py-1.5 rounded border bg-zinc-800 text-zinc-100 ${
                     fieldError === 'slug'
-                      ? 'border-red-500 focus:outline-red-500'
-                      : 'border-slate-700'
+                      ? 'border-zinc-500 focus:outline-zinc-500'
+                      : 'border-zinc-700'
                   }`}
                   value={slug}
                   onChange={(e) => {
@@ -303,22 +303,22 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
                   pattern="^[a-z][a-z0-9-]{2,63}$"
                   aria-invalid={fieldError === 'slug' || undefined}
                 />
-                <span className="text-[10px] text-slate-600">{t('share.slugHelp')}</span>
+                <span className="text-[10px] text-zinc-600">{t('share.slugHelp')}</span>
               </label>
               <div className="flex items-center gap-2 md:pt-5">
                 <span className="text-2xl">{composed.emoji || '🤖'}</span>
-                <span className="text-sm text-slate-300">{composed.name}</span>
+                <span className="text-sm text-zinc-300">{composed.name}</span>
               </div>
 
               <label className="md:col-span-2 block">
-                <span className="text-xs text-slate-400">
-                  {t('share.descriptionLabel')} <span className="text-red-400">*</span>
+                <span className="text-xs text-zinc-400">
+                  {t('share.descriptionLabel')} <span className="text-zinc-400">*</span>
                 </span>
                 <textarea
-                  className={`mt-1 w-full px-2 py-1.5 rounded border bg-slate-800 text-slate-100 ${
+                  className={`mt-1 w-full px-2 py-1.5 rounded border bg-zinc-800 text-zinc-100 ${
                     fieldError === 'description'
-                      ? 'border-red-500 focus:outline-red-500'
-                      : 'border-slate-700'
+                      ? 'border-zinc-500 focus:outline-zinc-500'
+                      : 'border-zinc-700'
                   }`}
                   value={descriptionOverride}
                   onChange={(e) => {
@@ -331,9 +331,9 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
               </label>
 
               <label className="block">
-                <span className="text-xs text-slate-400">{t('share.categoryLabel')}</span>
+                <span className="text-xs text-zinc-400">{t('share.categoryLabel')}</span>
                 <select
-                  className="mt-1 w-full px-2 py-1.5 rounded border border-slate-700 bg-slate-800 text-slate-100"
+                  className="mt-1 w-full px-2 py-1.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-100"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                 >
@@ -345,9 +345,9 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs text-slate-400">{t('share.tierLabel')}</span>
+                <span className="text-xs text-zinc-400">{t('share.tierLabel')}</span>
                 <select
-                  className="mt-1 w-full px-2 py-1.5 rounded border border-slate-700 bg-slate-800 text-slate-100"
+                  className="mt-1 w-full px-2 py-1.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-100"
                   value={tier}
                   onChange={(e) => setTier(e.target.value as Tier)}
                 >
@@ -358,9 +358,9 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
               </label>
 
               <label className="md:col-span-2 block">
-                <span className="text-xs text-slate-400">{t('share.contactLabel')}</span>
+                <span className="text-xs text-zinc-400">{t('share.contactLabel')}</span>
                 <input
-                  className="mt-1 w-full px-2 py-1.5 rounded border border-slate-700 bg-slate-800 text-slate-100"
+                  className="mt-1 w-full px-2 py-1.5 rounded border border-zinc-700 bg-zinc-800 text-zinc-100"
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder={t('share.contactPlaceholder')}
@@ -369,10 +369,10 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
 
               {composed.tools.length > 0 && (
                 <div className="md:col-span-2">
-                  <span className="text-xs text-slate-400">{t('share.toolsExtracted')}</span>
+                  <span className="text-xs text-zinc-400">{t('share.toolsExtracted')}</span>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {composed.tools.map((tool) => (
-                      <span key={tool} className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                      <span key={tool} className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
                         {tool}
                       </span>
                     ))}
@@ -380,9 +380,9 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
                 </div>
               )}
 
-              <details className="md:col-span-2 rounded border border-slate-700 p-2 text-xs">
-                <summary className="cursor-pointer text-slate-500">{t('share.previewLabel')}</summary>
-                <pre className="mt-2 text-[10px] bg-slate-950 border border-slate-800 rounded p-2 font-mono overflow-auto max-h-64 text-slate-300">
+              <details className="md:col-span-2 rounded border border-zinc-700 p-2 text-xs">
+                <summary className="cursor-pointer text-zinc-500">{t('share.previewLabel')}</summary>
+                <pre className="mt-2 text-[10px] bg-zinc-950 border border-zinc-800 rounded p-2 font-mono overflow-auto max-h-64 text-zinc-300">
                   {composed.markdown}
                 </pre>
               </details>
@@ -390,17 +390,17 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
 
             {error && (
               <div
-                className="text-xs text-red-400 bg-red-950/40 border border-red-900 rounded p-2"
+                className="text-xs text-zinc-400 bg-zinc-950/40 border border-zinc-900 rounded p-2"
                 role="alert"
                 data-testid="share-error"
               >
                 {error}
-                <div className="text-[10px] text-slate-500 mt-1">{t('share.formRetained')}</div>
+                <div className="text-[10px] text-zinc-500 mt-1">{t('share.formRetained')}</div>
               </div>
             )}
             {message && (
               <div
-                className="text-xs text-emerald-400"
+                className="text-xs text-zinc-400"
                 role="status"
                 data-testid="share-success"
               >
@@ -409,7 +409,7 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
             )}
             {submitting && elapsedSec >= 6 && (
               <div
-                className="text-xs text-amber-300 bg-amber-950/30 border border-amber-900 rounded p-2"
+                className="text-xs text-zinc-300 bg-zinc-950/30 border border-zinc-900 rounded p-2"
                 data-testid="share-slow-hint"
               >
                 {slowHint}
@@ -419,7 +419,7 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
             <div className="flex gap-2 justify-end">
               <button
                 onClick={onClose}
-                className="px-4 py-2 text-sm rounded border border-slate-700 text-slate-200"
+                className="px-4 py-2 text-sm rounded border border-zinc-700 text-zinc-200"
                 disabled={submitting}
               >
                 {t('share.cancel')}
@@ -427,7 +427,7 @@ export default function ShareAgentForm({ preselectedAgentId, onClose, onSubmitte
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="px-4 py-2 text-sm rounded bg-violet-600 hover:bg-violet-500 text-white disabled:opacity-60 inline-flex items-center gap-2"
+                className="px-4 py-2 text-sm rounded bg-zinc-600 hover:bg-zinc-500 text-white disabled:opacity-60 inline-flex items-center gap-2"
                 data-testid="share-submit"
               >
                 {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

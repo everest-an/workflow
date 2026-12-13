@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import App from '../App';
 
-describe('Theme switching', () => {
+describe('Theme (dark-only UI)', () => {
   beforeEach(() => {
     localStorage.clear();
     // Mark setup as done
@@ -17,18 +17,17 @@ describe('Theme switching', () => {
     expect(document.documentElement.classList.contains('light')).toBe(false);
   });
 
-  it('applies light theme when configured', async () => {
+  it('stays dark even when a legacy light theme is stored', async () => {
     localStorage.setItem('awareness-claw-config', JSON.stringify({ language: 'en', theme: 'light' }));
     await act(async () => { render(<App />); });
-    expect(document.documentElement.classList.contains('light')).toBe(true);
-    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.classList.contains('light')).toBe(false);
   });
 
-  it('applies system theme using matchMedia', async () => {
+  it('stays dark when the system prefers light', async () => {
     localStorage.setItem('awareness-claw-config', JSON.stringify({ language: 'en', theme: 'system' }));
-    // jsdom defaults to no dark preference, so it should be light
     await act(async () => { render(<App />); });
-    // System default in jsdom is light (matchMedia returns false)
-    expect(document.documentElement.classList.contains('light')).toBe(true);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.classList.contains('light')).toBe(false);
   });
 });

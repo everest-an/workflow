@@ -63,15 +63,15 @@ function WorkspaceIndicator({ activePath, daemonProjectDir, drift, t }: Workspac
       : t('memory.workspace.projectTooltip', 'Project workspace: {path}').replace('{path}', resolved || '');
 
   const className = hasDrift
-    ? 'border-amber-500/60 bg-amber-500/10 text-amber-200'
+    ? 'border-zinc-500/60 bg-zinc-500/10 text-zinc-200'
     : isDefault
-      ? 'border-slate-700/60 bg-slate-800/40 text-slate-400'
+      ? 'border-zinc-700/60 bg-zinc-800/40 text-zinc-400'
       : 'border-brand-500/40 bg-brand-600/10 text-brand-200';
 
   const iconClassName = hasDrift
-    ? 'text-amber-300 animate-pulse'
+    ? 'text-zinc-300 animate-pulse'
     : isDefault
-      ? 'text-slate-500'
+      ? 'text-zinc-500'
       : 'text-brand-300';
 
   return (
@@ -94,26 +94,26 @@ function MemoryLayerInfo({ className = '' }: { className?: string }) {
     <div className={className}>
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-slate-300 transition-colors"
+        className="flex items-center gap-1.5 text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
       >
         {expanded ? '▾' : '▸'}
         <span>{t('memory.architecture')}</span>
       </button>
       {expanded && (
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <div className="p-3 rounded-xl border border-blue-500/20 bg-blue-500/5">
+          <div className="p-3 rounded-xl border border-zinc-500/20 bg-zinc-500/5">
             <div className="flex items-center gap-1.5 mb-1.5">
-              <Cloud size={12} className="text-blue-400" />
-              <span className="text-xs font-medium text-blue-400">{t('memory.awareness.title')}</span>
+              <Cloud size={12} className="text-zinc-400" />
+              <span className="text-xs font-medium text-zinc-400">{t('memory.awareness.title')}</span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">{t('memory.awareness.desc')}</p>
+            <p className="text-[11px] text-zinc-500 leading-relaxed">{t('memory.awareness.desc')}</p>
           </div>
-          <div className="p-3 rounded-xl border border-slate-500/20 bg-slate-500/5">
+          <div className="p-3 rounded-xl border border-zinc-500/20 bg-zinc-500/5">
             <div className="flex items-center gap-1.5 mb-1.5">
-              <HardDrive size={12} className="text-slate-400" />
-              <span className="text-xs font-medium text-slate-400">{t('memory.openclaw.title')}</span>
+              <HardDrive size={12} className="text-zinc-400" />
+              <span className="text-xs font-medium text-zinc-400">{t('memory.openclaw.title')}</span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">{t('memory.openclaw.desc')}</p>
+            <p className="text-[11px] text-zinc-500 leading-relaxed">{t('memory.openclaw.desc')}</p>
           </div>
         </div>
       )}
@@ -418,16 +418,16 @@ export default function Memory() {
           bottom-right "Auto-fix in progress" toast that wouldn't dismiss. */}
 
       {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-800/60 backdrop-blur-sm bg-slate-900/20">
+      <div className="px-6 py-4 border-b border-zinc-800/60 backdrop-blur-sm bg-zinc-900/20">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h1 className="flex items-center gap-2 text-lg font-semibold">
               <Brain size={18} className="text-brand-300" />
               {t('memory.title')}
             </h1>
-            <p className="text-xs text-slate-500">
-              {error ? <span className="text-amber-500">{error}</span>
-                : statsText ? <span className="text-slate-400">{statsText}</span>
+            <p className="text-xs text-zinc-500">
+              {error ? <span className="text-zinc-500">{error}</span>
+                : statsText ? <span className="text-zinc-400">{statsText}</span>
                 : t('memory.subtitle')}
             </p>
           </div>
@@ -442,7 +442,7 @@ export default function Memory() {
               onClick={() => setScanSettingsOpen(true)}
               title={t('scanSettings.open')}
               aria-label={t('scanSettings.open')}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/60 border border-slate-700/40 hover:border-slate-600/60 rounded-lg transition-all duration-150"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 bg-zinc-800/60 border border-zinc-700/40 hover:border-zinc-600/60 rounded-lg transition-all duration-150"
             >
               <Settings2 size={12} />
               {t('scanSettings.open')}
@@ -450,7 +450,7 @@ export default function Memory() {
             <button
               onClick={handleRefresh}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/60 border border-slate-700/40 hover:border-slate-600/60 rounded-lg transition-all duration-150"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 bg-zinc-800/60 border border-zinc-700/40 hover:border-zinc-600/60 rounded-lg transition-all duration-150"
             >
               {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
               {t('common.refresh')}
@@ -481,26 +481,26 @@ export default function Memory() {
                 className={`group relative inline-flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition-all duration-150 ${
                   active
                     ? 'border-brand-500/50 bg-brand-500/10 shadow-sm'
-                    : 'border-slate-700/50 bg-slate-900/40 hover:border-slate-600/70 hover:bg-slate-800/50'
+                    : 'border-zinc-700/50 bg-zinc-900/40 hover:border-zinc-600/70 hover:bg-zinc-800/50'
                 }`}
               >
                 {/* Active accent bar */}
                 {active && (
                   <span className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-brand-400/80" />
                 )}
-                <div className={`flex h-7 w-7 flex-none items-center justify-center rounded-lg transition-colors ${active ? 'bg-brand-500/80 text-white shadow-sm' : 'bg-slate-800/80 text-slate-400 group-hover:bg-slate-700 group-hover:text-slate-300'}`}>
+                <div className={`flex h-7 w-7 flex-none items-center justify-center rounded-lg transition-colors ${active ? 'bg-brand-500/80 text-white shadow-sm' : 'bg-zinc-800/80 text-zinc-400 group-hover:bg-zinc-700 group-hover:text-zinc-300'}`}>
                   <Icon size={14} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-[13px] font-medium leading-none ${active ? 'text-slate-100' : 'text-slate-300 group-hover:text-slate-200'}`}>{tab.label}</span>
+                    <span className={`text-[13px] font-medium leading-none ${active ? 'text-zinc-100' : 'text-zinc-300 group-hover:text-zinc-200'}`}>{tab.label}</span>
                     {typeof tab.count === 'number' && (
-                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${active ? 'bg-brand-500/25 text-brand-200' : 'bg-slate-700/80 text-slate-500'}`}>
+                      <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${active ? 'bg-brand-500/25 text-brand-200' : 'bg-zinc-700/80 text-zinc-500'}`}>
                         {tab.count}
                       </span>
                     )}
                   </div>
-                  <div className={`mt-0.5 truncate text-[11px] leading-none ${active ? 'text-slate-400' : 'text-slate-600 group-hover:text-slate-500'}`}>{tab.hint}</div>
+                  <div className={`mt-0.5 truncate text-[11px] leading-none ${active ? 'text-zinc-400' : 'text-zinc-600 group-hover:text-zinc-500'}`}>{tab.hint}</div>
                 </div>
               </button>
             );
@@ -510,13 +510,13 @@ export default function Memory() {
         {/* Search bar for Overview tab */}
         {activeTab === 'overview' && (
           <div className="relative mt-4">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
             <input
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); if (!e.target.value) setSearchResults(null); }}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder={t('memory.searchHint')}
-              className="w-full rounded-2xl border border-slate-700/50 bg-slate-800/50 backdrop-blur-sm py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/30 transition-all duration-150"
+              className="w-full rounded-2xl border border-zinc-700/50 bg-zinc-800/50 backdrop-blur-sm py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500/30 transition-all duration-150"
             />
             {searching && <Loader2 size={14} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-brand-400" />}
           </div>
@@ -525,13 +525,13 @@ export default function Memory() {
         {/* Scan progress indicator — shown below tabs when scan is in progress */}
         {scanStatus && scanStatus.status !== 'idle' && (
           <div className="mt-2 flex items-center gap-2 px-1">
-            <div className="flex-1 h-1 rounded-full bg-slate-800 overflow-hidden">
+            <div className="flex-1 h-1 rounded-full bg-zinc-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-sky-500/80 transition-all duration-500 ease-out"
+                className="h-full rounded-full bg-zinc-500/80 transition-all duration-500 ease-out"
                 style={{ width: `${typeof scanStatus.percent === 'number' ? Math.min(100, scanStatus.percent) : 30}%` }}
               />
             </div>
-            <span className="text-[10px] text-slate-500 whitespace-nowrap shrink-0">
+            <span className="text-[10px] text-zinc-500 whitespace-nowrap shrink-0">
               {scanStatus.phase ?? 'Scanning...'}
             </span>
           </div>
@@ -543,12 +543,12 @@ export default function Memory() {
         {/* Daemon offline state */}
         {!loading && !daemonConnected && (
           <div className="flex flex-col items-center justify-center py-16 space-y-4 w-full">
-            <div className="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center">
-              <HardDrive size={28} className="text-slate-500" />
+            <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center">
+              <HardDrive size={28} className="text-zinc-500" />
             </div>
             <div className="text-center space-y-1">
-              <p className="text-sm font-medium text-slate-300">{t('memory.daemonOffline')}</p>
-              <p className="text-xs text-slate-500 max-w-xs">{t('memory.daemonOffline.hint')}</p>
+              <p className="text-sm font-medium text-zinc-300">{t('memory.daemonOffline')}</p>
+              <p className="text-xs text-zinc-500 max-w-xs">{t('memory.daemonOffline.hint')}</p>
             </div>
             <button
               onClick={handleStartDaemon}
@@ -558,7 +558,7 @@ export default function Memory() {
               {daemonStarting ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
               {daemonStarting ? t('memory.startingDaemon') : t('memory.startDaemon')}
             </button>
-            <p className="text-[11px] text-slate-600 font-mono select-all">
+            <p className="text-[11px] text-zinc-600 font-mono select-all">
               npx @awareness.market/local start
             </p>
           </div>
@@ -574,11 +574,11 @@ export default function Memory() {
           <>
             {/* Degraded search warning */}
             {daemonHealth?.search_mode && daemonHealth.search_mode !== 'hybrid' && activeTab !== 'wiki' && (
-              <div className="flex items-start gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 mx-6 mt-3">
-                <AlertCircle size={14} className="text-amber-400 mt-0.5 flex-shrink-0" />
+              <div className="flex items-start gap-2.5 p-3 rounded-xl border border-zinc-500/30 bg-zinc-500/5 mx-6 mt-3">
+                <AlertCircle size={14} className="text-zinc-400 mt-0.5 flex-shrink-0" />
                 <div>
-                  <p className="text-xs font-medium text-amber-400">{t('memory.searchDegraded', 'Semantic search unavailable')}</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
+                  <p className="text-xs font-medium text-zinc-400">{t('memory.searchDegraded', 'Semantic search unavailable')}</p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
                     {t('memory.searchDegraded.hint', 'Text search is active, but vector similarity is disabled.')}
                   </p>
                 </div>
@@ -670,27 +670,27 @@ export default function Memory() {
             {/* ── Settings Tab ────────────────────────────────── */}
             {activeTab === 'settings' && (
               <div className="p-6 space-y-4">
-                <div className="rounded-[24px] border border-slate-700/50 bg-slate-900/60 backdrop-blur-sm p-5">
+                <div className="rounded-[24px] border border-zinc-700/50 bg-zinc-900/60 backdrop-blur-sm p-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <div className="text-xs uppercase tracking-[0.2em] text-slate-500">{t('memory.settingsTab', 'Settings')}</div>
-                      <h2 className="mt-2 text-lg font-semibold text-slate-100">{t('memory.settings.heroTitle', 'Tune how memory behaves')}</h2>
-                      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+                      <div className="text-xs uppercase tracking-[0.2em] text-zinc-500">{t('memory.settingsTab', 'Settings')}</div>
+                      <h2 className="mt-2 text-lg font-semibold text-zinc-100">{t('memory.settings.heroTitle', 'Tune how memory behaves')}</h2>
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
                         {t('memory.settings.heroDesc', 'Keep capture, sync, and privacy controls separate from the timeline so each memory pane stays focused.')}
                       </p>
                     </div>
                     <div className="grid min-w-[220px] gap-2 sm:grid-cols-3">
-                      <div className="rounded-2xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
-                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t('memory.settings.activeMode', 'Active mode')}</div>
-                        <div className="mt-1 text-sm font-medium text-slate-100">{activeModeText}</div>
+                      <div className="rounded-2xl border border-zinc-700/50 bg-zinc-800/40 px-4 py-3">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">{t('memory.settings.activeMode', 'Active mode')}</div>
+                        <div className="mt-1 text-sm font-medium text-zinc-100">{activeModeText}</div>
                       </div>
-                      <div className="rounded-2xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
-                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t('settings.memory.recallCount')}</div>
-                        <div className="mt-1 text-sm font-medium text-slate-100">{config.recallLimit}</div>
+                      <div className="rounded-2xl border border-zinc-700/50 bg-zinc-800/40 px-4 py-3">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">{t('settings.memory.recallCount')}</div>
+                        <div className="mt-1 text-sm font-medium text-zinc-100">{config.recallLimit}</div>
                       </div>
-                      <div className="rounded-2xl border border-slate-700/50 bg-slate-800/40 px-4 py-3">
-                        <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{t('memory.settings.cloudState', 'Cloud state')}</div>
-                        <div className="mt-1 text-sm font-medium text-slate-100">{cloudStateText}</div>
+                      <div className="rounded-2xl border border-zinc-700/50 bg-zinc-800/40 px-4 py-3">
+                        <div className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">{t('memory.settings.cloudState', 'Cloud state')}</div>
+                        <div className="mt-1 text-sm font-medium text-zinc-100">{cloudStateText}</div>
                       </div>
                     </div>
                   </div>

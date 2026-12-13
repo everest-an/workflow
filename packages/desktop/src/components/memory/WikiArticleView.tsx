@@ -8,9 +8,9 @@ import type { KnowledgeCard } from './memory-helpers';
 import { DAEMON_API_BASE } from './wiki-types';
 
 const GROWTH: Record<string, { icon: string; label: string; color: string }> = {
-  seedling: { icon: '🌱', label: 'Seedling', color: 'text-emerald-400' },
-  budding: { icon: '🌿', label: 'Budding', color: 'text-emerald-500' },
-  evergreen: { icon: '🌳', label: 'Evergreen', color: 'text-emerald-600' },
+  seedling: { icon: '🌱', label: 'Seedling', color: 'text-zinc-400' },
+  budding: { icon: '🌿', label: 'Budding', color: 'text-zinc-500' },
+  evergreen: { icon: '🌳', label: 'Evergreen', color: 'text-zinc-600' },
 };
 
 interface WikiArticleViewProps {
@@ -73,7 +73,7 @@ export function WikiArticleView({
   if (error || !card) {
     return (
       <div className="flex-1 flex items-center justify-center py-20">
-        <p className="text-sm text-red-400">{error ?? t('memory.wiki.cardNotFound', 'Card not found')}</p>
+        <p className="text-sm text-zinc-400">{error ?? t('memory.wiki.cardNotFound', 'Card not found')}</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function WikiArticleView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-200 transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-200 transition-colors"
       >
         <ArrowLeft size={16} />
         {t('memory.wiki.back', 'Back')}
@@ -100,11 +100,11 @@ export function WikiArticleView({
       {/* Header */}
       <header className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-2xl font-bold text-slate-100 leading-tight">
+          <h2 className="text-2xl font-bold text-zinc-100 leading-tight">
             {card.title || 'Untitled'}
           </h2>
           <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-medium ${stage.color}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-500/30 bg-zinc-500/10 px-2 py-0.5 text-xs font-medium ${stage.color}`}
           >
             <span aria-hidden>{stage.icon}</span>
             <span>{stage.label}</span>
@@ -112,19 +112,19 @@ export function WikiArticleView({
         </div>
 
         {/* Metadata row */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
           <span className={`inline-flex items-center gap-1 ${catDisplay.color}`}>
             <CategoryIcon size={12} />
             {card.category.replace(/_/g, ' ')}
           </span>
           {card.confidence != null && card.confidence > 0 && (
-            <span className="text-sky-400/70">{Math.round(card.confidence * 100)}%</span>
+            <span className="text-zinc-400/70">{Math.round(card.confidence * 100)}%</span>
           )}
           {card.created_at && (
             <span>{new Date(card.created_at).toLocaleDateString()}</span>
           )}
           {card.language && (
-            <span className="rounded bg-slate-800 px-1.5 py-0.5">{card.language}</span>
+            <span className="rounded bg-zinc-800 px-1.5 py-0.5">{card.language}</span>
           )}
           {card.link_count_outgoing != null && card.link_count_outgoing > 0 && (
             <span>{card.link_count_outgoing} outbound</span>
@@ -135,28 +135,28 @@ export function WikiArticleView({
         </div>
 
         {card.question_this_answers && (
-          <p className="text-sm italic text-slate-400 border-l-2 border-brand-500/40 pl-3">
+          <p className="text-sm italic text-zinc-400 border-l-2 border-brand-500/40 pl-3">
             {card.question_this_answers}
           </p>
         )}
       </header>
 
       {/* Body */}
-      <article className="text-sm text-slate-300 leading-relaxed">
+      <article className="text-sm text-zinc-300 leading-relaxed">
         {card.body_format === 'markdown' || body.includes('**') || body.includes('- ') || body.includes('```') ? (
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={memoryMarkdownComponents}>
             {body}
           </ReactMarkdown>
         ) : (
-          <div className="whitespace-pre-wrap">{body || <span className="text-slate-600">No body yet.</span>}</div>
+          <div className="whitespace-pre-wrap">{body || <span className="text-zinc-600">No body yet.</span>}</div>
         )}
       </article>
 
       {/* Tags */}
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-700/40">
+        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-zinc-700/40">
           {tags.map((tag, i) => (
-            <span key={i} className="text-xs px-2 py-0.5 bg-slate-800/60 rounded-lg text-slate-400">
+            <span key={i} className="text-xs px-2 py-0.5 bg-zinc-800/60 rounded-lg text-zinc-400">
               {tag}
             </span>
           ))}
@@ -165,7 +165,7 @@ export function WikiArticleView({
 
       {/* Footer metadata */}
       {card.last_touched_at && (
-        <div className="text-[11px] text-slate-600 pt-1">
+        <div className="text-[11px] text-zinc-600 pt-1">
           Last touched: {new Date(card.last_touched_at).toLocaleString()}
         </div>
       )}

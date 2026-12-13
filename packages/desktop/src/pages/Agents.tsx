@@ -223,15 +223,15 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
   return (
     <div className="h-full flex flex-col relative z-0">
       {/* Header */}
-      <div className="px-8 py-6 border-b border-white/[0.04] bg-slate-950/20">
+      <div className="px-8 py-6 border-b border-white/[0.04] bg-zinc-950/20">
         <div className="flex items-center justify-between mb-1">
           <div>
             <h1 className="text-xl font-bold tracking-tight text-white mb-1">🤖 {t('agents.title')}</h1>
-            <p className="text-[13px] text-slate-400">{t('agents.subtitle')}</p>
+            <p className="text-[13px] text-zinc-400">{t('agents.subtitle')}</p>
           </div>
           <div className="flex items-center gap-2.5">
             <button onClick={() => setShowMarketplace(true)}
-              className="flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 rounded-full transition-colors"
+              className="flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider bg-zinc-500/20 hover:bg-zinc-500/30 text-zinc-300 rounded-full transition-colors"
               title={t('agents.marketplace.title', 'Browse Agent Marketplace')}>
               <ShoppingBag size={14} />
               {t('agents.marketplace.entry', '浏览集市')}
@@ -242,7 +242,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
               {t('agents.createAgent')}
             </button>
             <button onClick={loadAgents} disabled={loading}
-              className="flex items-center justify-center gap-1.5 p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-full transition-colors">
+              className="flex items-center justify-center gap-1.5 p-2 text-zinc-400 hover:text-white hover:bg-white/10 rounded-full transition-colors">
               {loading ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />}
             </button>
           </div>
@@ -252,7 +252,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
       <div className="flex-1 overflow-y-auto p-8 space-y-6">
         {/* Error */}
         {error && (
-          <div className="flex items-center gap-2 p-3 bg-red-600/10 border border-red-600/20 rounded-xl text-xs text-red-400">
+          <div className="flex items-center gap-2 p-3 bg-zinc-600/10 border border-zinc-600/20 rounded-xl text-xs text-zinc-400">
             <AlertCircle size={14} />
             <span className="flex-1">{error}</span>
             <button onClick={() => setError(null)} title={t('common.close', 'Close')} aria-label={t('common.close', 'Close')} className="ml-auto"><X size={12} /></button>
@@ -281,14 +281,14 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
         {loading ? (
           <div className="flex items-center justify-center py-12"><Loader2 size={24} className="animate-spin text-brand-500" /></div>
         ) : agents.length === 0 ? (
-          <div className="text-center py-12 bg-slate-900/20 rounded-3xl border border-white/[0.04]">
-            <Bot size={32} className="mx-auto mb-4 text-slate-600" />
-            <p className="text-sm font-medium text-slate-300">{t('agents.empty')}</p>
+          <div className="text-center py-12 bg-zinc-900/20 rounded-3xl border border-white/[0.04]">
+            <Bot size={32} className="mx-auto mb-4 text-zinc-600" />
+            <p className="text-sm font-medium text-zinc-300">{t('agents.empty')}</p>
           </div>
         ) : (
           <div className="space-y-4">
             {agents.map((agent) => (
-              <div key={agent.id} className="bg-slate-900/60 backdrop-blur-xl border border-white/[0.06] rounded-3xl overflow-hidden hover:border-white/[0.1] hover:bg-slate-900/80 transition-colors">
+              <div key={agent.id} className="bg-zinc-900/60 backdrop-blur-xl border border-white/[0.06] rounded-3xl overflow-hidden hover:border-white/[0.1] hover:bg-zinc-900/80 transition-colors">
                 {/* Agent header */}
                 <div className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
@@ -296,22 +296,22 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                         <AgentAvatar name={agent.name || agent.id} emoji={agent.emoji} size={40} fallback="logo" className="text-2xl" />
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-base font-semibold text-slate-200">{agent.name || agent.id}</span>
+                          <span className="text-base font-semibold text-zinc-200">{agent.name || agent.id}</span>
                           {agent.isDefault && <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-brand-500/20 text-brand-400 rounded-full">{t('agents.default', 'Default')}</span>}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
+                        <div className="text-[11px] text-zinc-500 mt-0.5">
                           {t('agents.idLabel', 'ID')}: {agent.id}{agent.model && <span className="ml-2">{t('agents.modelLabel', 'Model')}: {agent.model}</span>}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button onClick={() => handleOpenFiles(agent.id)}
-                        className={`p-2 rounded-full transition-colors ${fileEditAgentId === agent.id ? 'text-brand-400 bg-brand-500/20 shadow-sm' : 'text-slate-500 hover:text-white hover:bg-white/10'}`}
+                        className={`p-2 rounded-full transition-colors ${fileEditAgentId === agent.id ? 'text-brand-400 bg-brand-500/20 shadow-sm' : 'text-zinc-500 hover:text-white hover:bg-white/10'}`}
                         title={t('agents.editDefinition')}>
                         <FileText size={16} />
                       </button>
                       <button onClick={() => { setEditingId(agent.id); setEditName(agent.name || ''); setEditEmoji(agent.emoji || ''); setEditAvatar(''); setEditTheme(''); }}
-                        className="p-2 text-slate-500 hover:text-white hover:bg-white/10 rounded-full transition-colors" title={t('agents.editIdentity', 'Edit identity')}><Edit3 size={16} /></button>
+                        className="p-2 text-zinc-500 hover:text-white hover:bg-white/10 rounded-full transition-colors" title={t('agents.editIdentity', 'Edit identity')}><Edit3 size={16} /></button>
                       {/* "Add binding" button removed 2026-04-08 — channel routing is now
                           managed on the Channels page via per-channel "Replied by" dropdown. */}
                       {!agent.isDefault && (
@@ -319,7 +319,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                           onClick={() => setShareAgentId(agent.id)}
                           title={t('agents.share', '分享到集市')}
                           aria-label={t('agents.share', '分享到集市')}
-                          className="p-2 rounded-full text-slate-500 hover:text-violet-400 hover:bg-violet-600/10 transition-colors"
+                          className="p-2 rounded-full text-zinc-500 hover:text-zinc-400 hover:bg-zinc-600/10 transition-colors"
                         >
                           <Share2 size={16} />
                         </button>
@@ -329,7 +329,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                           onClick={() => handleDelete(agent.id)}
                           disabled={deletingId === agent.id}
                           title={t('common.delete', 'Delete')}
-                          className="p-2 text-slate-500 hover:text-red-400 hover:bg-red-400/10 rounded-full disabled:opacity-50 transition-colors"
+                          className="p-2 text-zinc-500 hover:text-zinc-400 hover:bg-zinc-400/10 rounded-full disabled:opacity-50 transition-colors"
                         >
                           {deletingId === agent.id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
                         </button>
@@ -344,7 +344,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                       {agent.bindings.map((b, i) => (
                         <span
                           key={i}
-                          className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full"
+                          className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20 rounded-full"
                           title={t('agents.bindingReadOnlyHint', 'Manage channel routing on the Channels page')}
                         >
                           <Link size={10} />{b}
@@ -363,18 +363,18 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                       />
                       <div className="flex items-center gap-2.5">
                         <input value={editEmoji} onChange={(e) => setEditEmoji(e.target.value)} placeholder={t('agents.emojiOptional', 'Optional')}
-                          className="w-12 px-2 py-1.5 bg-slate-950/40 border border-white/[0.08] hover:border-white/[0.12] rounded-xl text-center text-sm focus:outline-none focus:border-brand-500 transition-colors text-slate-200" maxLength={4} />
+                          className="w-12 px-2 py-1.5 bg-zinc-950/40 border border-white/[0.08] hover:border-white/[0.12] rounded-xl text-center text-sm focus:outline-none focus:border-brand-500 transition-colors text-zinc-200" maxLength={4} />
                         <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder={t('agents.namePlaceholder', 'Name')}
-                          className="flex-1 px-3 py-1.5 bg-slate-950/40 border border-white/[0.08] hover:border-white/[0.12] rounded-xl text-sm focus:outline-none focus:border-brand-500 transition-colors text-slate-200" />
+                          className="flex-1 px-3 py-1.5 bg-zinc-950/40 border border-white/[0.08] hover:border-white/[0.12] rounded-xl text-sm focus:outline-none focus:border-brand-500 transition-colors text-zinc-200" />
                         <button onClick={() => handleSetIdentity(agent.id)} title={t('common.save', 'Save')} aria-label={t('common.save', 'Save')} className="p-2 bg-brand-500/20 text-brand-400 hover:text-brand-300 hover:bg-brand-500/30 rounded-full transition-colors"><Check size={16} /></button>
-                        <button onClick={() => setEditingId(null)} title={t('common.cancel', 'Cancel')} aria-label={t('common.cancel', 'Cancel')} className="p-2 bg-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-700/80 rounded-full transition-colors"><X size={16} /></button>
+                        <button onClick={() => setEditingId(null)} title={t('common.cancel', 'Cancel')} aria-label={t('common.cancel', 'Cancel')} className="p-2 bg-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-700/80 rounded-full transition-colors"><X size={16} /></button>
                       </div>
                       <div className="flex items-center gap-2.5 opacity-50"> {/* Muting these for now since they are rarely used */}
                         <input value={editAvatar} onChange={(e) => setEditAvatar(e.target.value)}
                           placeholder={t('agents.avatarPlaceholder', 'Avatar URL (optional)')}
-                          className="flex-1 px-3 py-1.5 bg-slate-950/40 border border-white/[0.08] rounded-xl text-xs text-slate-400 focus:outline-none" />
+                          className="flex-1 px-3 py-1.5 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-xs text-zinc-400 focus:outline-none" />
                         <select value={editTheme} onChange={(e) => setEditTheme(e.target.value)} aria-label={t('agents.theme', 'Theme')}
-                          className="px-3 py-1.5 bg-slate-950/40 border border-white/[0.08] rounded-xl text-xs text-slate-400 focus:outline-none">
+                          className="px-3 py-1.5 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-xs text-zinc-400 focus:outline-none">
                           <option value="">{t('agents.theme', 'Theme')}</option>
                           <option value="dark">{t('agents.themeDark', 'Dark')}</option>
                           <option value="light">{t('agents.themeLight', 'Light')}</option>
@@ -388,7 +388,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
 
                 {/* Workspace file editor (expanded) */}
                 {fileEditAgentId === agent.id && (
-                  <div className="border-t border-white/[0.06] bg-slate-950/30">
+                  <div className="border-t border-white/[0.06] bg-zinc-950/30">
                     {/* File tabs */}
                     <div className="grid grid-cols-2 gap-1.5 border-b border-white/[0.04] p-3 sm:grid-cols-3 xl:grid-cols-6">
                       {workspaceFiles.map((fileName) => (
@@ -397,7 +397,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                           className={`rounded-xl px-3 py-2 text-[11px] font-medium text-left transition-colors ${
                             activeFile === fileName
                               ? 'bg-brand-500/20 text-brand-300 ring-1 ring-brand-500/40 shadow-sm'
-                              : 'text-slate-500 hover:bg-slate-800/60 hover:text-slate-300'
+                              : 'text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300'
                           }`}>
                           {fileName}
                         </button>
@@ -406,7 +406,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
 
                     {/* File description */}
                     <div className="px-5 pt-4">
-                      <p className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+                      <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
                         {activeFile
                           ? t(WORKSPACE_FILE_META[activeFile] || 'agents.file.defaultDesc', WORKSPACE_FILE_META[activeFile] ? undefined : 'OpenClaw workspace file: {file}').replace('{file}', activeFile)
                           : t('agents.noWorkspaceFiles', 'No markdown workspace files found for this agent.')}
@@ -417,10 +417,10 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                     <div className="p-5">
                       {fileListLoading || fileLoading ? (
                         <div className="flex items-center justify-center py-12">
-                          <Loader2 size={24} className="animate-spin text-slate-600" />
+                          <Loader2 size={24} className="animate-spin text-zinc-600" />
                         </div>
                       ) : !activeFile ? (
-                        <div className="rounded-2xl border border-dashed border-white/[0.08] bg-slate-900/40 px-6 py-12 text-sm text-center text-slate-500">
+                        <div className="rounded-2xl border border-dashed border-white/[0.08] bg-zinc-900/40 px-6 py-12 text-sm text-center text-zinc-500">
                           {t('agents.noTopLevelFiles', 'This agent does not expose any top-level markdown workspace files yet.')}
                         </div>
                       ) : (
@@ -428,7 +428,7 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
                           value={fileContent}
                           onChange={(e) => setFileContent(e.target.value)}
                           rows={20}
-                          className="w-full px-4 py-3 bg-slate-950/60 backdrop-blur-md border border-white/[0.08] hover:border-white/[0.12] rounded-2xl text-sm text-slate-300 font-mono leading-relaxed focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 resize-y min-h-[300px] transition-colors"
+                          className="w-full px-4 py-3 bg-zinc-950/60 backdrop-blur-md border border-white/[0.08] hover:border-white/[0.12] rounded-2xl text-sm text-zinc-300 font-mono leading-relaxed focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50 resize-y min-h-[300px] transition-colors"
                           placeholder={activeFile === 'SOUL.md'
                             ? t('agents.placeholder.soul', 'You are a helpful assistant specialized in...\n\n# Personality\n- Friendly and professional\n- Always explain your reasoning\n\n# Rules\n- Never share private information\n- Always cite sources')
                             : activeFile === 'TOOLS.md'
@@ -440,17 +440,17 @@ export default function Agents({ onNavigate }: { onNavigate?: (page: Page) => vo
 
                       {/* Save button */}
                       <div className="flex items-center justify-between mt-3">
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[11px] font-medium text-zinc-500">
                           {fileDirty ? t('agents.unsavedChanges', 'Unsaved changes') : ''}
                         </span>
                         <button onClick={handleSaveFile}
                           disabled={!fileDirty || fileSaving}
                           className={`px-4 py-2 text-xs font-medium rounded-full flex items-center gap-2 transition-colors ${
                             fileSaved
-                              ? 'bg-emerald-500/20 text-emerald-400'
+                              ? 'bg-zinc-500/20 text-zinc-400'
                               : fileDirty
                               ? 'bg-brand-500 text-white shadow-md shadow-brand-500/20 hover:bg-brand-400'
-                              : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                              : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                           }`}>
                           {fileSaving ? <Loader2 size={14} className="animate-spin" /> :
                            fileSaved ? <Check size={14} /> : <Save size={14} />}
@@ -574,18 +574,18 @@ function RecommendedAgentsSection({
   if (loading || recs.length === 0) return null;
 
   return (
-    <div className="mt-8 rounded-3xl border border-violet-500/20 bg-violet-500/5 p-6 backdrop-blur-xl">
+    <div className="mt-8 rounded-3xl border border-zinc-500/20 bg-zinc-500/5 p-6 backdrop-blur-xl">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-sm font-semibold text-violet-300 flex items-center gap-2">
-            <Sparkles size={16} className="text-violet-400" />
+          <h2 className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
+            <Sparkles size={16} className="text-zinc-400" />
             ✨ 推荐给你
           </h2>
-          <p className="text-[12px] text-slate-400 mt-1">这些精选 agent 可能对你有用,一键就能添加</p>
+          <p className="text-[12px] text-zinc-400 mt-1">这些精选 agent 可能对你有用,一键就能添加</p>
         </div>
         <button
           onClick={onBrowseAll}
-          className="text-[12px] px-4 py-2 font-medium rounded-full border border-violet-500/30 text-violet-300 hover:bg-violet-500/20 transition-colors"
+          className="text-[12px] px-4 py-2 font-medium rounded-full border border-zinc-500/30 text-zinc-300 hover:bg-zinc-500/20 transition-colors"
         >
           查看更多 →
         </button>
@@ -597,30 +597,30 @@ function RecommendedAgentsSection({
           return (
             <div
               key={agent.slug}
-              className="rounded-2xl border border-white/[0.06] bg-slate-900/60 backdrop-blur-md p-4 flex flex-col hover:border-white/[0.12] transition-colors"
+              className="rounded-2xl border border-white/[0.06] bg-zinc-900/60 backdrop-blur-md p-4 flex flex-col hover:border-white/[0.12] transition-colors"
             >
               <div className="flex items-start gap-4 mb-3">
                 <span className="text-3xl drop-shadow-sm">{agent.emoji}</span>
                 <div className="flex-1 min-w-0 pt-1">
-                  <h3 className="text-sm font-semibold text-slate-200 truncate">{agent.name_zh || agent.name}</h3>
-                  <p className="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1">
-                    <ShoppingBag size={10} className="text-slate-600" />
+                  <h3 className="text-sm font-semibold text-zinc-200 truncate">{agent.name_zh || agent.name}</h3>
+                  <p className="text-[11px] font-medium text-zinc-500 mt-0.5 flex items-center gap-1">
+                    <ShoppingBag size={10} className="text-zinc-600" />
                     {agent.install_count} 次安装
                   </p>
                 </div>
               </div>
-              <p className="text-[12px] text-slate-400 leading-relaxed line-clamp-2 mb-4 flex-1">
+              <p className="text-[12px] text-zinc-400 leading-relaxed line-clamp-2 mb-4 flex-1">
                 {agent.description_zh || agent.description}
               </p>
               {isInstalling ? (
-                <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-violet-400 bg-violet-500/10 py-2 rounded-xl">
+                <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-zinc-400 bg-zinc-500/10 py-2 rounded-xl">
                   <Loader2 size={14} className="animate-spin" />
                   {STAGE_LABELS_LITE[stage!]}
                 </div>
               ) : (
                 <button
                   onClick={() => handleInstall(agent.slug)}
-                  className="w-full text-[12px] font-medium py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 transition-colors border border-violet-500/30"
+                  className="w-full text-[12px] font-medium py-2 rounded-xl bg-zinc-500/20 hover:bg-zinc-500/30 text-zinc-300 transition-colors border border-zinc-500/30"
                 >
                   + 一键安装
                 </button>

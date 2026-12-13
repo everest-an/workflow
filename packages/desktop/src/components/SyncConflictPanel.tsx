@@ -99,14 +99,14 @@ interface DiffColumnProps {
 function DiffColumn({ label, payload, tone }: DiffColumnProps) {
   const toneClass =
     tone === 'local'
-      ? 'border-emerald-500/40 bg-emerald-900/10'
-      : 'border-sky-500/40 bg-sky-900/10';
+      ? 'border-zinc-500/40 bg-zinc-900/10'
+      : 'border-zinc-500/40 bg-zinc-900/10';
   return (
     <div className={`flex-1 min-w-0 rounded-xl border ${toneClass} p-3`}>
-      <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+      <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
         {label}
       </div>
-      <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-words text-[11px] leading-5 text-slate-200">
+      <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-words text-[11px] leading-5 text-zinc-200">
         {formatJson(payload)}
       </pre>
     </div>
@@ -154,20 +154,20 @@ function ConflictCard({ conflict, resolving, onResolve }: ConflictCardProps) {
   }, [conflict.created_at]);
 
   return (
-    <div className="rounded-2xl border border-slate-700/60 bg-slate-900/55 p-4">
+    <div className="rounded-2xl border border-zinc-700/60 bg-zinc-900/55 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <AlertTriangle size={14} className="text-amber-400" />
-          <span className="text-sm font-semibold text-slate-100">
+          <AlertTriangle size={14} className="text-zinc-400" />
+          <span className="text-sm font-semibold text-zinc-100">
             {conflict.conflict_type}
           </span>
           {conflict.card_id && (
-            <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-400">
               {conflict.card_id}
             </span>
           )}
         </div>
-        <div className="text-[11px] text-slate-500">
+        <div className="text-[11px] text-zinc-500">
           {createdLabel}
           {conflict.device_id ? ` · ${conflict.device_id}` : ''}
         </div>
@@ -180,14 +180,14 @@ function ConflictCard({ conflict, resolving, onResolve }: ConflictCardProps) {
 
       {showMerge && (
         <div className="mt-3">
-          <label className="mb-1 block text-[11px] uppercase tracking-[0.18em] text-slate-500">
+          <label className="mb-1 block text-[11px] uppercase tracking-[0.18em] text-zinc-500">
             Manual merge payload (JSON)
           </label>
           <textarea
             value={mergeText}
             onChange={(event) => setMergeText(event.target.value)}
             rows={8}
-            className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950/70 p-2 font-mono text-[11px] text-slate-200 focus:border-brand-500 focus:outline-none"
+            className="w-full resize-y rounded-xl border border-zinc-700 bg-zinc-950/70 p-2 font-mono text-[11px] text-zinc-200 focus:border-brand-500 focus:outline-none"
             spellCheck={false}
           />
         </div>
@@ -198,7 +198,7 @@ function ConflictCard({ conflict, resolving, onResolve }: ConflictCardProps) {
           type="button"
           onClick={handleAdoptLocal}
           disabled={resolving}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 transition-colors hover:bg-emerald-500/20 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-500/50 bg-zinc-500/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-500/20 disabled:opacity-50"
         >
           Adopt Local
         </button>
@@ -206,7 +206,7 @@ function ConflictCard({ conflict, resolving, onResolve }: ConflictCardProps) {
           type="button"
           onClick={handleAdoptCloud}
           disabled={resolving}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/50 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200 transition-colors hover:bg-sky-500/20 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-500/50 bg-zinc-500/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-500/20 disabled:opacity-50"
         >
           Adopt Cloud
         </button>
@@ -214,7 +214,7 @@ function ConflictCard({ conflict, resolving, onResolve }: ConflictCardProps) {
           type="button"
           onClick={handleManual}
           disabled={resolving}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 transition-colors hover:bg-amber-500/20 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-500/50 bg-zinc-500/10 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-500/20 disabled:opacity-50"
         >
           {showMerge ? 'Submit Merge' : 'Manual Merge'}
         </button>
@@ -324,23 +324,23 @@ export function SyncConflictPanel(props: SyncConflictPanelProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-slate-700/60 bg-slate-900/55 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-zinc-700/60 bg-zinc-900/55 p-5">
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Sync Conflicts</div>
-          <h2 className="mt-2 flex items-center gap-2 text-lg font-semibold text-slate-100">
+          <div className="text-xs uppercase tracking-[0.2em] text-zinc-500">Sync Conflicts</div>
+          <h2 className="mt-2 flex items-center gap-2 text-lg font-semibold text-zinc-100">
             {unresolvedCount > 0 ? (
               <>
-                <AlertTriangle size={18} className="text-amber-400" />
+                <AlertTriangle size={18} className="text-zinc-400" />
                 <span>{unresolvedCount} unresolved conflict{unresolvedCount === 1 ? '' : 's'}</span>
               </>
             ) : (
               <>
-                <CheckCircle2 size={18} className="text-emerald-400" />
+                <CheckCircle2 size={18} className="text-zinc-400" />
                 <span>All synced</span>
               </>
             )}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500">
             {lastRefreshed
               ? `Last checked ${lastRefreshed.toLocaleTimeString()}`
               : 'Checking for conflicts…'}
@@ -350,7 +350,7 @@ export function SyncConflictPanel(props: SyncConflictPanelProps) {
           type="button"
           onClick={() => void loadConflicts()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:bg-zinc-700 disabled:opacity-50"
         >
           {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
           Refresh
@@ -358,13 +358,13 @@ export function SyncConflictPanel(props: SyncConflictPanelProps) {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-900/20 p-3 text-xs text-red-200">
+        <div className="rounded-xl border border-zinc-500/40 bg-zinc-900/20 p-3 text-xs text-zinc-200">
           {error}
         </div>
       )}
 
       {unresolvedCount === 0 && !loading && !error && (
-        <div className="rounded-2xl border border-slate-700/60 bg-slate-900/40 p-6 text-center text-sm text-slate-400">
+        <div className="rounded-2xl border border-zinc-700/60 bg-zinc-900/40 p-6 text-center text-sm text-zinc-400">
           Nothing to resolve. Cloud and local are in sync.
         </div>
       )}

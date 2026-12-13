@@ -76,15 +76,15 @@ export type TabView = 'overview' | 'wiki' | 'graph' | 'sync' | 'settings';
 // ---------------------------------------------------------------------------
 
 const CATEGORY_CONFIG: Record<string, { icon: LucideIcon; labelKey: string; color: string }> = {
-  decision: { icon: Lightbulb, labelKey: 'memory.category.decision', color: 'text-amber-400' },
-  problem_solution: { icon: Wrench, labelKey: 'memory.category.problem_solution', color: 'text-emerald-400' },
-  workflow: { icon: ListTodo, labelKey: 'memory.category.workflow', color: 'text-blue-400' },
-  pitfall: { icon: TriangleAlert, labelKey: 'memory.category.pitfall', color: 'text-red-400' },
-  insight: { icon: Sparkles, labelKey: 'memory.category.insight', color: 'text-purple-400' },
-  key_point: { icon: Pin, labelKey: 'memory.category.key_point', color: 'text-cyan-400' },
-  personal_preference: { icon: UserRound, labelKey: 'memory.category.personal_preference', color: 'text-pink-400' },
-  important_detail: { icon: Paperclip, labelKey: 'memory.category.important_detail', color: 'text-orange-400' },
-  skill: { icon: Hammer, labelKey: 'memory.category.skill', color: 'text-indigo-400' },
+  decision: { icon: Lightbulb, labelKey: 'memory.category.decision', color: 'text-zinc-400' },
+  problem_solution: { icon: Wrench, labelKey: 'memory.category.problem_solution', color: 'text-zinc-400' },
+  workflow: { icon: ListTodo, labelKey: 'memory.category.workflow', color: 'text-zinc-400' },
+  pitfall: { icon: TriangleAlert, labelKey: 'memory.category.pitfall', color: 'text-zinc-400' },
+  insight: { icon: Sparkles, labelKey: 'memory.category.insight', color: 'text-zinc-400' },
+  key_point: { icon: Pin, labelKey: 'memory.category.key_point', color: 'text-zinc-400' },
+  personal_preference: { icon: UserRound, labelKey: 'memory.category.personal_preference', color: 'text-zinc-400' },
+  important_detail: { icon: Paperclip, labelKey: 'memory.category.important_detail', color: 'text-zinc-400' },
+  skill: { icon: Hammer, labelKey: 'memory.category.skill', color: 'text-zinc-400' },
 };
 
 const SOURCE_CONFIG: Record<string, { icon: LucideIcon; label: string }> = {
@@ -101,7 +101,7 @@ export function getCategoryDisplay(category: string): { icon: LucideIcon; label:
   const known = CATEGORY_CONFIG[category];
   if (known) return { icon: known.icon, label: known.labelKey, color: known.color };
   const humanized = category.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  return { icon: Tag, label: humanized, color: 'text-slate-400' };
+  return { icon: Tag, label: humanized, color: 'text-zinc-400' };
 }
 
 export function getSourceDisplay(source: string | undefined): { icon: LucideIcon; label: string } {
@@ -169,18 +169,18 @@ export function parseMcpResponse(result: any): { cards: KnowledgeCard[]; errorKe
 /** Shared markdown components for memory content rendering */
 export const memoryMarkdownComponents = {
   p({ children }: any) { return <p className="mb-1.5 last:mb-0 leading-relaxed">{children}</p>; },
-  strong({ children }: any) { return <strong className="text-slate-200 font-semibold">{children}</strong>; },
-  em({ children }: any) { return <em className="text-slate-300">{children}</em>; },
+  strong({ children }: any) { return <strong className="text-zinc-200 font-semibold">{children}</strong>; },
+  em({ children }: any) { return <em className="text-zinc-300">{children}</em>; },
   code({ children, className }: any) {
     const isInline = !className;
-    if (isInline) return <code className="px-1 py-0.5 bg-slate-700/80 rounded text-brand-300 text-xs">{children}</code>;
-    return <pre className="bg-slate-800/80 rounded p-2 my-1.5 overflow-x-auto text-xs"><code>{children}</code></pre>;
+    if (isInline) return <code className="px-1 py-0.5 bg-zinc-700/80 rounded text-brand-300 text-xs">{children}</code>;
+    return <pre className="bg-zinc-800/80 rounded p-2 my-1.5 overflow-x-auto text-xs"><code>{children}</code></pre>;
   },
-  h1({ children }: any) { return <h3 className="text-sm font-bold text-slate-300 mb-1 mt-2">{children}</h3>; },
-  h2({ children }: any) { return <h4 className="text-sm font-bold text-slate-300 mb-1 mt-1.5">{children}</h4>; },
-  h3({ children }: any) { return <h5 className="text-sm font-semibold text-slate-300 mb-1 mt-1">{children}</h5>; },
+  h1({ children }: any) { return <h3 className="text-sm font-bold text-zinc-300 mb-1 mt-2">{children}</h3>; },
+  h2({ children }: any) { return <h4 className="text-sm font-bold text-zinc-300 mb-1 mt-1.5">{children}</h4>; },
+  h3({ children }: any) { return <h5 className="text-sm font-semibold text-zinc-300 mb-1 mt-1">{children}</h5>; },
   ul({ children }: any) { return <ul className="list-disc list-inside mb-1.5 space-y-0.5 pl-1">{children}</ul>; },
   ol({ children }: any) { return <ol className="list-decimal list-inside mb-1.5 space-y-0.5 pl-1">{children}</ol>; },
-  blockquote({ children }: any) { return <blockquote className="border-l-2 border-brand-500/40 pl-2 text-slate-500 italic my-1">{children}</blockquote>; },
+  blockquote({ children }: any) { return <blockquote className="border-l-2 border-brand-500/40 pl-2 text-zinc-500 italic my-1">{children}</blockquote>; },
   a({ children, href }: any) { return <a href={href} className="text-brand-400 hover:text-brand-300 underline" target="_blank" rel="noopener noreferrer">{children}</a>; },
 };

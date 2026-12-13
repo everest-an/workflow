@@ -31,7 +31,7 @@ export default function PasswordInput({ value, onChange, placeholder, className 
       <button
         type="button"
         onClick={() => setVisible(!visible)}
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
         tabIndex={-1}
       >
         {visible ? <EyeOff size={14} /> : <Eye size={14} />}

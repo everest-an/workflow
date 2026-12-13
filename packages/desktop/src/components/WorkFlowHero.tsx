@@ -54,7 +54,7 @@ export default function WorkFlowHero({ showMarquee = true, subtitle, size = 'md'
         <div
           className="absolute inset-[-30%] rounded-full pointer-events-none"
           style={{
-            background: 'radial-gradient(circle, rgb(184 126 255 / 0.25) 0%, rgb(123 95 255 / 0.15) 40%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(148, 148, 148, 0.25) 0%, rgba(113, 113, 113, 0.15) 40%, transparent 70%)',
             animation: 'workflow-glow-pulse 4s ease-in-out infinite',
           }}
         />
@@ -84,7 +84,7 @@ export default function WorkFlowHero({ showMarquee = true, subtitle, size = 'md'
           WorkFlow
         </h2>
         {subtitle && (
-          <p className={`${sz.sub} text-slate-500 mt-1.5`}>{subtitle}</p>
+          <p className={`${sz.sub} text-zinc-500 mt-1.5`}>{subtitle}</p>
         )}
       </div>
 

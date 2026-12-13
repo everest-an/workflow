@@ -89,9 +89,10 @@ describe('Channels Page', () => {
     // Confirm dialog visible
     expect(screen.getByText('Disconnect Channel')).toBeInTheDocument();
 
-    // Find confirm button (the red one in the dialog, not the title tooltip button)
+    // Find confirm button by label inside the dialog (color-agnostic: the UI is monochrome)
     const confirmDialog = screen.getByText('Disconnect Channel').closest('div[class*="fixed"]');
-    const confirmBtn = confirmDialog?.querySelector('button[class*="bg-red"]') as HTMLElement;
+    const confirmBtn = Array.from(confirmDialog?.querySelectorAll('button') ?? [])
+      .find((btn) => /Disconnect/.test(btn.textContent || '')) as HTMLElement | undefined;
     expect(confirmBtn).toBeTruthy();
 
     await act(async () => { fireEvent.click(confirmBtn); });
@@ -358,10 +359,10 @@ describe('Channels Page', () => {
   it('supports Feishu pairing approval from the channel wizard without requiring terminal usage', async () => {
     const api = window.electronAPI as any;
     api.channelGetRegistry = vi.fn().mockResolvedValue({ channels: [
-      { id: 'local', openclawId: 'local', label: 'Local Chat', color: '#6366F1', iconType: 'svg', connectionType: 'one-click', configFields: [], saveStrategy: 'cli', order: 0, source: 'builtin' },
-      { id: 'telegram', openclawId: 'telegram', label: 'Telegram', color: '#26A5E4', iconType: 'svg', connectionType: 'token', configFields: [{ key: 'token', label: 'Token', type: 'password', required: true, cliFlag: '--token' }], saveStrategy: 'cli', order: 1, source: 'openclaw-dynamic' },
-      { id: 'feishu', openclawId: 'feishu', label: 'Feishu', color: '#3370FF', iconType: 'svg', connectionType: 'multi-field', configFields: [{ key: 'appId', label: 'appId', type: 'text', required: true, cliFlag: '--app-id' }, { key: 'appSecret', label: 'appSecret', type: 'password', required: true, cliFlag: '--app-secret' }], saveStrategy: 'json-direct', order: 8, source: 'openclaw-dynamic' },
-      { id: 'discord', openclawId: 'discord', label: 'Discord', color: '#5865F2', iconType: 'svg', connectionType: 'token', configFields: [{ key: 'token', label: 'Token', type: 'password', required: true, cliFlag: '--token' }], saveStrategy: 'cli', order: 2, source: 'openclaw-dynamic' },
+      { id: 'local', openclawId: 'local', label: 'Local Chat', color: '#6f6f6f', iconType: 'svg', connectionType: 'one-click', configFields: [], saveStrategy: 'cli', order: 0, source: 'builtin' },
+      { id: 'telegram', openclawId: 'telegram', label: 'Telegram', color: '#8f8f8f', iconType: 'svg', connectionType: 'token', configFields: [{ key: 'token', label: 'Token', type: 'password', required: true, cliFlag: '--token' }], saveStrategy: 'cli', order: 1, source: 'openclaw-dynamic' },
+      { id: 'feishu', openclawId: 'feishu', label: 'Feishu', color: '#6d6d6d', iconType: 'svg', connectionType: 'multi-field', configFields: [{ key: 'appId', label: 'appId', type: 'text', required: true, cliFlag: '--app-id' }, { key: 'appSecret', label: 'appSecret', type: 'password', required: true, cliFlag: '--app-secret' }], saveStrategy: 'json-direct', order: 8, source: 'openclaw-dynamic' },
+      { id: 'discord', openclawId: 'discord', label: 'Discord', color: '#6c6c6c', iconType: 'svg', connectionType: 'token', configFields: [{ key: 'token', label: 'Token', type: 'password', required: true, cliFlag: '--token' }], saveStrategy: 'cli', order: 2, source: 'openclaw-dynamic' },
     ] });
     api.channelSave = vi.fn().mockResolvedValue({ success: true });
     api.channelTest = vi.fn()

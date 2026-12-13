@@ -103,29 +103,29 @@ export function SettingsPermissionsPanel({
 
   const presetColorClasses: Record<string, { active: string; idle: string }> = {
     blue: {
-      active: 'settings-glass-soft border-blue-500/35 text-slate-200',
-      idle: 'settings-glass-soft text-slate-400 hover:border-blue-500/35 hover:text-blue-300',
+      active: 'settings-glass-soft border-zinc-500/35 text-zinc-200',
+      idle: 'settings-glass-soft text-zinc-400 hover:border-zinc-500/35 hover:text-zinc-300',
     },
     emerald: {
-      active: 'settings-glass-soft border-emerald-500/35 text-slate-200',
-      idle: 'settings-glass-soft text-slate-400 hover:border-emerald-500/35 hover:text-emerald-300',
+      active: 'settings-glass-soft border-zinc-500/35 text-zinc-200',
+      idle: 'settings-glass-soft text-zinc-400 hover:border-zinc-500/35 hover:text-zinc-300',
     },
     purple: {
-      active: 'settings-glass-soft border-purple-500/35 text-slate-200',
-      idle: 'settings-glass-soft text-slate-400 hover:border-purple-500/35 hover:text-purple-300',
+      active: 'settings-glass-soft border-zinc-500/35 text-zinc-200',
+      idle: 'settings-glass-soft text-zinc-400 hover:border-zinc-500/35 hover:text-zinc-300',
     },
   };
 
   return (
     <SettingsSection title={(
       <span className="inline-flex items-center gap-2">
-        <Shield size={15} className="text-emerald-300" />
+        <Shield size={15} className="text-zinc-300" />
         {t('settings.permissions')}
       </span>
     )}>
       <div className="p-5 space-y-5">
-        <p className="text-xs leading-5 text-slate-500">{t('settings.permissions.presetDesc', 'This panel is a simplified desktop view of OpenClaw permissions. It controls tool allow/deny plus part of exec approval behavior.')}</p>
-        <div className="settings-glass-soft px-3 py-3 text-[11px] leading-5 text-amber-300">
+        <p className="text-xs leading-5 text-zinc-500">{t('settings.permissions.presetDesc', 'This panel is a simplified desktop view of OpenClaw permissions. It controls tool allow/deny plus part of exec approval behavior.')}</p>
+        <div className="settings-glass-soft px-3 py-3 text-[11px] leading-5 text-zinc-300">
           {t('settings.permissions.coverageNote', 'This panel now covers OpenClaw exec approval defaults plus the main agent allowlist in ~/.openclaw/exec-approvals.json. Multi-agent scope switching and richer allowlist metadata editing are still not exposed here yet.')}
         </div>
         <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
@@ -152,34 +152,34 @@ export function SettingsPermissionsPanel({
 
         {activePresetData ? (
           <div className="space-y-1 text-center">
-            <p className="text-[11px] text-slate-500">{activePresetData.desc}</p>
-            <p className="text-[10px] text-slate-600">{t('settings.permissions.hostExecPolicySummary', 'Host exec policy: {security} / ask: {ask} / fallback: {fallback}').replace('{security}', permissions.execSecurity).replace('{ask}', permissions.execAsk).replace('{fallback}', permissions.execAskFallback)}</p>
+            <p className="text-[11px] text-zinc-500">{activePresetData.desc}</p>
+            <p className="text-[10px] text-zinc-600">{t('settings.permissions.hostExecPolicySummary', 'Host exec policy: {security} / ask: {ask} / fallback: {fallback}').replace('{security}', permissions.execSecurity).replace('{ask}', permissions.execAsk).replace('{fallback}', permissions.execAskFallback)}</p>
           </div>
         ) : (
           <div className="space-y-1 text-center">
-            <p className="text-[11px] text-amber-500/80">{t('settings.permissions.custom', 'Custom configuration')}</p>
-            <p className="text-[10px] text-slate-600">{t('settings.permissions.hostExecPolicySummary', 'Host exec policy: {security} / ask: {ask} / fallback: {fallback}').replace('{security}', permissions.execSecurity).replace('{ask}', permissions.execAsk).replace('{fallback}', permissions.execAskFallback)}</p>
+            <p className="text-[11px] text-zinc-500/80">{t('settings.permissions.custom', 'Custom configuration')}</p>
+            <p className="text-[10px] text-zinc-600">{t('settings.permissions.hostExecPolicySummary', 'Host exec policy: {security} / ask: {ask} / fallback: {fallback}').replace('{security}', permissions.execSecurity).replace('{ask}', permissions.execAsk).replace('{fallback}', permissions.execAskFallback)}</p>
           </div>
         )}
 
         {/* Shell Commands & Installation – friendly primary toggle */}
         <div className="settings-glass-soft p-4 space-y-3">
           <div className="flex items-start gap-3">
-            <Terminal size={14} className="mt-0.5 text-slate-400 flex-shrink-0" />
+            <Terminal size={14} className="mt-0.5 text-zinc-400 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium text-slate-200">
+              <div className="text-xs font-medium text-zinc-200">
                 {t('settings.permissions.shellExec', 'Shell Commands & Installation')}
               </div>
-              <div className="text-[11px] text-slate-500 mt-1">
+              <div className="text-[11px] text-zinc-500 mt-1">
                 {t('settings.permissions.shellExecDesc', 'Download files, extract archives, and install software (curl · wget · brew · apt · winget · npm · pip). Works on Windows (PowerShell), macOS, and Linux (bash/zsh).')}
               </div>
             </div>
             <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${
               permissions.execSecurity === 'full'
-                ? 'bg-emerald-500/15 text-emerald-300'
+                ? 'bg-zinc-500/15 text-zinc-300'
                 : permissions.execSecurity === 'allowlist'
-                ? 'bg-amber-500/15 text-amber-300'
-                : 'bg-rose-500/15 text-rose-300'
+                ? 'bg-zinc-500/15 text-zinc-300'
+                : 'bg-zinc-500/15 text-zinc-300'
             }`}>
               {permissions.execSecurity === 'full'
                 ? t('settings.permissions.shellExec.alwaysAllow', 'Always allowed')
@@ -213,29 +213,29 @@ export function SettingsPermissionsPanel({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div className="settings-glass-soft p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-200">{t('settings.permissions.alreadyAllowed', 'Already Allowed')}</span>
-              <span className="text-[10px] text-slate-400">{allowedNow.length + customAllowed.length}</span>
+              <span className="text-xs font-medium text-zinc-200">{t('settings.permissions.alreadyAllowed', 'Already Allowed')}</span>
+              <span className="text-[10px] text-zinc-400">{allowedNow.length + customAllowed.length}</span>
             </div>
             <div className="space-y-1.5">
               {allowedNow.length === 0 && customAllowed.length === 0 && (
-                <div className="text-[11px] text-slate-500">{t('settings.permissions.noneAllowedSummary', 'Only the current desktop tool allowlist is active right now.')}</div>
+                <div className="text-[11px] text-zinc-500">{t('settings.permissions.noneAllowedSummary', 'Only the current desktop tool allowlist is active right now.')}</div>
               )}
               {allowedNow.map((tool) => (
                 <button
                   key={tool.id}
                   onClick={() => onToggleAllowedTool(tool.id)}
-                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-emerald-500/40 transition-colors"
+                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-zinc-500/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-100">{tool.label}</span>
-                      <span className="text-[10px] text-slate-400">{tool.risk}</span>
+                    <span className="text-xs font-medium text-zinc-100">{tool.label}</span>
+                      <span className="text-[10px] text-zinc-400">{tool.risk}</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-1">{tool.desc}</div>
+                  <div className="text-[10px] text-zinc-500 mt-1">{tool.desc}</div>
                 </button>
               ))}
               {customAllowed.map((tool) => (
                 <div key={tool} className="flex items-center justify-between rounded-lg settings-glass-soft px-3 py-2">
-                  <span className="text-[11px] font-mono text-slate-300">{tool}</span>
+                  <span className="text-[11px] font-mono text-zinc-300">{tool}</span>
                   <button onClick={() => onToggleAllowedTool(tool)} className="settings-btn settings-btn-danger text-[10px] px-2 py-1">{t('common.remove', 'Remove')}</button>
                 </div>
               ))}
@@ -244,54 +244,54 @@ export function SettingsPermissionsPanel({
 
           <div className="settings-glass-soft p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-200">{t('settings.permissions.canBeEnabled', 'Can Be Enabled')}</span>
-              <span className="text-[10px] text-slate-400">{availableToAllow.length}</span>
+              <span className="text-xs font-medium text-zinc-200">{t('settings.permissions.canBeEnabled', 'Can Be Enabled')}</span>
+              <span className="text-[10px] text-zinc-400">{availableToAllow.length}</span>
             </div>
             <div className="space-y-1.5">
               {availableToAllow.map((tool) => (
                 <button
                   key={tool.id}
                   onClick={() => onToggleAllowedTool(tool.id)}
-                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-sky-500/40 transition-colors"
+                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-zinc-500/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-100">{tool.label}</span>
-                      <span className="text-[10px] text-slate-400">{t('settings.permissions.allowAction', 'Allow')}</span>
+                    <span className="text-xs font-medium text-zinc-100">{tool.label}</span>
+                      <span className="text-[10px] text-zinc-400">{t('settings.permissions.allowAction', 'Allow')}</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-1">{tool.desc}</div>
+                  <div className="text-[10px] text-zinc-500 mt-1">{tool.desc}</div>
                 </button>
               ))}
               {availableToAllow.length === 0 && (
-                <div className="text-[11px] text-slate-500">{t('settings.permissions.allEnabledSummary', 'All built-in capabilities in this catalog are already enabled.')}</div>
+                <div className="text-[11px] text-zinc-500">{t('settings.permissions.allEnabledSummary', 'All built-in capabilities in this catalog are already enabled.')}</div>
               )}
             </div>
           </div>
 
           <div className="settings-glass-soft p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-200">{t('settings.permissions.blockedNow', 'Blocked Right Now')}</span>
-              <span className="text-[10px] text-slate-400">{blockedNow.length + customDenied.length}</span>
+              <span className="text-xs font-medium text-zinc-200">{t('settings.permissions.blockedNow', 'Blocked Right Now')}</span>
+              <span className="text-[10px] text-zinc-400">{blockedNow.length + customDenied.length}</span>
             </div>
             <div className="space-y-1.5">
               {blockedNow.length === 0 && customDenied.length === 0 && (
-                <div className="text-[11px] text-slate-500">{t('settings.permissions.noneBlockedSummary', 'No extra desktop deny rules are being enforced beyond the selected preset.')}</div>
+                <div className="text-[11px] text-zinc-500">{t('settings.permissions.noneBlockedSummary', 'No extra desktop deny rules are being enforced beyond the selected preset.')}</div>
               )}
               {blockedNow.map((command) => (
                 <button
                   key={command.id}
                   onClick={() => onToggleDeniedCommand(command.id)}
-                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-rose-500/40 transition-colors"
+                  className="w-full text-left rounded-lg settings-glass-soft px-3 py-2 hover:border-zinc-500/40 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-slate-100">{command.label}</span>
-                      <span className="text-[10px] text-slate-400">{command.impact}</span>
+                    <span className="text-xs font-medium text-zinc-100">{command.label}</span>
+                      <span className="text-[10px] text-zinc-400">{command.impact}</span>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-1">{command.desc}</div>
+                  <div className="text-[10px] text-zinc-500 mt-1">{command.desc}</div>
                 </button>
               ))}
               {customDenied.map((command) => (
                 <div key={command} className="flex items-center justify-between rounded-lg settings-glass-soft px-3 py-2">
-                  <span className="text-[11px] font-mono text-slate-300">{command}</span>
+                  <span className="text-[11px] font-mono text-zinc-300">{command}</span>
                   <button onClick={() => onToggleDeniedCommand(command)} className="settings-btn settings-btn-danger text-[10px] px-2 py-1">{t('common.remove', 'Remove')}</button>
                 </div>
               ))}
@@ -302,12 +302,12 @@ export function SettingsPermissionsPanel({
         <div className="settings-glass-soft p-4 space-y-4">
           <div className="space-y-3">
             <div>
-              <div className="text-xs font-medium text-slate-200">{t('settings.permissions.hostExecPolicy', 'Host exec policy')}</div>
-              <div className="text-[11px] text-slate-500 mt-1">{t('settings.permissions.hostExecPolicyDesc', 'These controls now write OpenClaw exec approval defaults plus the main agent allowlist.')}</div>
+              <div className="text-xs font-medium text-zinc-200">{t('settings.permissions.hostExecPolicy', 'Host exec policy')}</div>
+              <div className="text-[11px] text-zinc-500 mt-1">{t('settings.permissions.hostExecPolicyDesc', 'These controls now write OpenClaw exec approval defaults plus the main agent allowlist.')}</div>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div>
-                <div className="text-[11px] text-slate-400 mb-1">{t('settings.permissions.security', 'Security')}</div>
+                <div className="text-[11px] text-zinc-400 mb-1">{t('settings.permissions.security', 'Security')}</div>
                 <div className="settings-pill-group w-full">
                   {([
                     { key: 'deny' as const, label: t('settings.permissions.mode.deny', 'Deny') },
@@ -326,7 +326,7 @@ export function SettingsPermissionsPanel({
               </div>
 
               <div>
-                <div className="text-[11px] text-slate-400 mb-1">{t('settings.permissions.ask', 'Ask')}</div>
+                <div className="text-[11px] text-zinc-400 mb-1">{t('settings.permissions.ask', 'Ask')}</div>
                 <div className="settings-pill-group w-full">
                   {([
                     { key: 'off' as const, label: t('settings.permissions.askMode.off', 'Off') },
@@ -345,7 +345,7 @@ export function SettingsPermissionsPanel({
               </div>
 
               <div>
-                <div className="text-[11px] text-slate-400 mb-1">{t('settings.permissions.askFallback', 'Ask fallback')}</div>
+                <div className="text-[11px] text-zinc-400 mb-1">{t('settings.permissions.askFallback', 'Ask fallback')}</div>
                 <div className="settings-pill-group w-full">
                   {([
                     { key: 'deny' as const, label: t('settings.permissions.mode.deny', 'Deny') },
@@ -373,30 +373,30 @@ export function SettingsPermissionsPanel({
               className="mt-0.5"
             />
             <div>
-              <div className="text-xs font-medium text-slate-200">{t('settings.permissions.autoAllowSkillClis', 'Auto-allow skill CLIs')}</div>
-              <div className="text-[11px] text-slate-500 mt-1">{t('settings.permissions.autoAllowSkillClisDesc', 'Mirror OpenClaw autoAllowSkills so known skill binaries are treated as implicitly trusted on the host.')}</div>
+              <div className="text-xs font-medium text-zinc-200">{t('settings.permissions.autoAllowSkillClis', 'Auto-allow skill CLIs')}</div>
+              <div className="text-[11px] text-zinc-500 mt-1">{t('settings.permissions.autoAllowSkillClisDesc', 'Mirror OpenClaw autoAllowSkills so known skill binaries are treated as implicitly trusted on the host.')}</div>
             </div>
           </label>
 
           <div className="settings-glass-soft p-3 space-y-2">
             <div>
-              <div className="text-xs font-medium text-slate-200">{t('settings.permissions.mainAgentAllowlist', 'Main agent allowlist')}</div>
-              <div className="text-[11px] text-slate-500 mt-1">{t('settings.permissions.mainAgentAllowlistDesc', 'These patterns are written to agents.main.allowlist in exec-approvals.json.')}</div>
+              <div className="text-xs font-medium text-zinc-200">{t('settings.permissions.mainAgentAllowlist', 'Main agent allowlist')}</div>
+              <div className="text-[11px] text-zinc-500 mt-1">{t('settings.permissions.mainAgentAllowlistDesc', 'These patterns are written to agents.main.allowlist in exec-approvals.json.')}</div>
             </div>
             {permissions.execAllowlist.length > 0 ? (
               <div className="space-y-1.5">
                 {permissions.execAllowlist.map((entry) => (
                   <div key={entry.id || entry.pattern} className="flex items-center justify-between gap-3 rounded-lg settings-glass-soft px-3 py-2">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-mono text-slate-200 truncate">{entry.pattern}</div>
-                      <div className="text-[10px] text-slate-500 truncate">{entry.lastResolvedPath || entry.lastUsedCommand || entry.source || t('settings.permissions.manualPattern', 'Manual pattern')}</div>
+                      <div className="text-[11px] font-mono text-zinc-200 truncate">{entry.pattern}</div>
+                      <div className="text-[10px] text-zinc-500 truncate">{entry.lastResolvedPath || entry.lastUsedCommand || entry.source || t('settings.permissions.manualPattern', 'Manual pattern')}</div>
                     </div>
                     <button onClick={() => onRemoveAllowlistPattern(entry.pattern)} className="settings-btn settings-btn-danger text-[10px] px-2 py-1">{t('common.remove', 'Remove')}</button>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-[11px] text-slate-500">{t('settings.permissions.noAllowlistEntries', 'No explicit allowlist entries for the main agent yet.')}</div>
+              <div className="text-[11px] text-zinc-500">{t('settings.permissions.noAllowlistEntries', 'No explicit allowlist entries for the main agent yet.')}</div>
             )}
             <div className="flex gap-1.5">
               <input
@@ -432,11 +432,11 @@ export function SettingsPermissionsPanel({
         </button>
 
         {showAdvancedPerms && (
-          <div className="space-y-4 pt-2 border-t border-slate-700/50">
+          <div className="space-y-4 pt-2 border-t border-zinc-700/50">
             <div>
               <div className="flex items-center gap-1.5 mb-2">
-                <Check size={11} className="text-emerald-400" />
-                <span className="text-xs font-medium text-slate-300">{t('settings.permissions.allowed', 'Extra allowed tools')}</span>
+                <Check size={11} className="text-zinc-400" />
+                <span className="text-xs font-medium text-zinc-300">{t('settings.permissions.allowed', 'Extra allowed tools')}</span>
               </div>
               <div className="space-y-1.5 mb-2">
                 {knownAllowedTools.map((tool) => {
@@ -447,16 +447,16 @@ export function SettingsPermissionsPanel({
                       onClick={() => onToggleAllowedTool(tool.id)}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-left transition-all ${
                         enabled
-                          ? 'settings-glass-soft border-emerald-500/45 text-slate-200'
-                          : 'settings-glass-soft text-slate-400 hover:border-slate-500/45'
+                          ? 'settings-glass-soft border-zinc-500/45 text-zinc-200'
+                          : 'settings-glass-soft text-zinc-400 hover:border-zinc-500/45'
                       }`}
                     >
-                      <div className={`w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border ${enabled ? 'bg-emerald-600 border-emerald-500' : 'border-slate-600'}`}>
+                      <div className={`w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border ${enabled ? 'bg-zinc-600 border-zinc-500' : 'border-zinc-600'}`}>
                         {enabled && <Check size={10} className="text-white" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-medium">{tool.label}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{tool.desc}</div>
+                        <div className="text-[10px] text-zinc-500 truncate">{tool.desc}</div>
                       </div>
                     </button>
                   );
@@ -467,9 +467,9 @@ export function SettingsPermissionsPanel({
                 {customAllowed.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mb-1.5">
                     {customAllowed.map((tool) => (
-                      <span key={tool} className="flex items-center gap-1 px-2 py-0.5 settings-glass-soft rounded text-[10px] text-slate-300 font-mono">
+                      <span key={tool} className="flex items-center gap-1 px-2 py-0.5 settings-glass-soft rounded text-[10px] text-zinc-300 font-mono">
                         {tool}
-                        <button onClick={() => onToggleAllowedTool(tool)} className="hover:text-red-400 ml-0.5">×</button>
+                        <button onClick={() => onToggleAllowedTool(tool)} className="hover:text-zinc-400 ml-0.5">×</button>
                       </span>
                     ))}
                   </div>
@@ -497,10 +497,10 @@ export function SettingsPermissionsPanel({
               </div>
             </div>
 
-            <div className="border-t border-slate-700/50 pt-3">
+            <div className="border-t border-zinc-700/50 pt-3">
               <div className="flex items-center gap-1.5 mb-2">
-                <Shield size={11} className="text-red-400" />
-                <span className="text-xs font-medium text-slate-300">{t('settings.permissions.denied', 'Blocked commands')}</span>
+                <Shield size={11} className="text-zinc-400" />
+                <span className="text-xs font-medium text-zinc-300">{t('settings.permissions.denied', 'Blocked commands')}</span>
               </div>
               <div className="space-y-1.5 mb-2">
                 {knownDeniedCommands.map((command) => {
@@ -511,16 +511,16 @@ export function SettingsPermissionsPanel({
                       onClick={() => onToggleDeniedCommand(command.id)}
                       className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg border text-left transition-all ${
                         blocked
-                          ? 'settings-glass-soft border-red-500/45 text-slate-200'
-                          : 'settings-glass-soft text-slate-400 hover:border-slate-500/45'
+                          ? 'settings-glass-soft border-zinc-500/45 text-zinc-200'
+                          : 'settings-glass-soft text-zinc-400 hover:border-zinc-500/45'
                       }`}
                     >
-                      <div className={`w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border ${blocked ? 'bg-red-600 border-red-500' : 'border-slate-600'}`}>
+                      <div className={`w-4 h-4 rounded flex-shrink-0 flex items-center justify-center border ${blocked ? 'bg-zinc-600 border-zinc-500' : 'border-zinc-600'}`}>
                         {blocked && <X size={10} className="text-white" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-medium">{command.label}</div>
-                        <div className="text-[10px] text-slate-500 truncate">{command.desc}</div>
+                        <div className="text-[10px] text-zinc-500 truncate">{command.desc}</div>
                       </div>
                     </button>
                   );
@@ -531,9 +531,9 @@ export function SettingsPermissionsPanel({
                 {customDenied.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mb-1.5">
                     {customDenied.map((command) => (
-                      <span key={command} className="flex items-center gap-1 px-2 py-0.5 settings-glass-soft rounded text-[10px] text-slate-300 font-mono">
+                      <span key={command} className="flex items-center gap-1 px-2 py-0.5 settings-glass-soft rounded text-[10px] text-zinc-300 font-mono">
                         {command}
-                        <button onClick={() => onToggleDeniedCommand(command)} className="hover:text-red-400 ml-0.5">×</button>
+                        <button onClick={() => onToggleDeniedCommand(command)} className="hover:text-zinc-400 ml-0.5">×</button>
                       </span>
                     ))}
                   </div>

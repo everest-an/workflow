@@ -277,7 +277,7 @@ function ThinkingBlock({ thinking }: { thinking: string }) {
     <div className="mb-2">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-slate-300 transition-colors"
+        className="flex items-center gap-1.5 text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors"
       >
         <ChevronRight
           size={12}
@@ -290,8 +290,8 @@ function ThinkingBlock({ thinking }: { thinking: string }) {
         className="overflow-hidden transition-all duration-200"
         style={{ maxHeight: expanded ? '400px' : '0px' }}
       >
-        <div className="mt-1.5 ml-4 pl-3 border-l border-purple-500/30 max-h-[380px] overflow-y-auto">
-          <p className="text-[11px] text-slate-400 leading-relaxed whitespace-pre-wrap">{thinking}</p>
+        <div className="mt-1.5 ml-4 pl-3 border-l border-zinc-500/30 max-h-[380px] overflow-y-auto">
+          <p className="text-[11px] text-zinc-400 leading-relaxed whitespace-pre-wrap">{thinking}</p>
         </div>
       </div>
     </div>
@@ -311,10 +311,10 @@ function LiveThinkingBlock({
   if (!thinking) return null;
 
   return (
-    <div className="mb-2 pb-2 border-b border-slate-700/30">
+    <div className="mb-2 pb-2 border-b border-zinc-700/30">
       <button
         onClick={onToggle}
-        className="flex items-center gap-1.5 text-[11px] text-purple-400/80 hover:text-purple-300 transition-colors"
+        className="flex items-center gap-1.5 text-[11px] text-zinc-400/80 hover:text-zinc-300 transition-colors"
       >
         <ChevronRight
           size={12}
@@ -325,8 +325,8 @@ function LiveThinkingBlock({
         <Loader2 size={10} className="animate-spin opacity-70" />
       </button>
       {expanded && (
-        <div className="mt-1.5 ml-4 pl-3 border-l border-purple-500/20 max-h-[150px] overflow-y-auto">
-          <p className="text-[11px] text-slate-500 leading-relaxed whitespace-pre-wrap">{thinking}</p>
+        <div className="mt-1.5 ml-4 pl-3 border-l border-zinc-500/20 max-h-[150px] overflow-y-auto">
+          <p className="text-[11px] text-zinc-500 leading-relaxed whitespace-pre-wrap">{thinking}</p>
         </div>
       )}
     </div>
@@ -467,10 +467,10 @@ function TypewriterMessage({ content, isNew }: { content: string; isNew: boolean
           p({ children }) { return <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>; },
           ul({ children }) { return <ul className="list-disc list-inside mb-3 space-y-1.5 pl-1">{children}</ul>; },
           ol({ children }) { return <ol className="list-decimal list-inside mb-3 space-y-1.5 pl-1">{children}</ol>; },
-          h1({ children }) { return <h3 className="text-base font-bold mb-2 mt-4 pb-1 border-b border-slate-700/50">{children}</h3>; },
+          h1({ children }) { return <h3 className="text-base font-bold mb-2 mt-4 pb-1 border-b border-zinc-700/50">{children}</h3>; },
           h2({ children }) { return <h4 className="text-sm font-bold mb-2 mt-3">{children}</h4>; },
           h3({ children }) { return <h5 className="text-sm font-semibold mb-1.5 mt-2">{children}</h5>; },
-          blockquote({ children }) { return <blockquote className="border-l-2 border-brand-500/40 pl-3 text-slate-400 italic my-2">{children}</blockquote>; },
+          blockquote({ children }) { return <blockquote className="border-l-2 border-brand-500/40 pl-3 text-zinc-400 italic my-2">{children}</blockquote>; },
           table({ children }) { return <div className="overflow-x-auto my-3"><table className="chat-md-table text-xs w-full border-collapse">{children}</table></div>; },
           th({ children }) { return <th className="chat-md-th px-3 py-1.5 text-left font-medium">{children}</th>; },
           td({ children }) { return <td className="chat-md-td px-3 py-1.5">{children}</td>; },
@@ -1845,12 +1845,12 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
           (WeChat/Telegram/Signal) via the before_prompt_build hook. */}
       {workspaceToast && (
         <div
-          className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[210] max-w-lg rounded-xl border border-emerald-600/40 bg-emerald-950/90 px-4 py-2.5 text-[13px] text-emerald-100 shadow-lg shadow-emerald-950/40 backdrop-blur"
+          className="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[210] max-w-lg rounded-xl border border-zinc-600/40 bg-zinc-950/90 px-4 py-2.5 text-[13px] text-zinc-100 shadow-lg shadow-zinc-950/40 backdrop-blur"
           role="status"
           aria-live="polite"
         >
           <span className="inline-flex items-start gap-2">
-            <span className="mt-[2px] h-2 w-2 flex-shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+            <span className="mt-[2px] h-2 w-2 flex-shrink-0 rounded-full bg-zinc-400" aria-hidden="true" />
             <span className="leading-snug">{workspaceToast}</span>
           </span>
         </div>
@@ -1858,18 +1858,18 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
       {/* Custom confirm dialog */}
       {confirmDialog && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[200] p-8">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-5 space-y-4">
-            <p className="text-sm text-slate-200">{confirmDialog.message}</p>
+          <div className="bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-xs p-5 space-y-4">
+            <p className="text-sm text-zinc-200">{confirmDialog.message}</p>
             <div className="flex gap-2 justify-end">
               <button
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-1.5 text-sm text-slate-400 hover:text-slate-200"
+                className="px-4 py-1.5 text-sm text-zinc-400 hover:text-zinc-200"
               >
                 {t('common.cancel', 'Cancel')}
               </button>
               <button
                 onClick={() => { confirmDialog.onConfirm(); setConfirmDialog(null); }}
-                className="px-4 py-1.5 text-sm bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
+                className="px-4 py-1.5 text-sm bg-zinc-600 hover:bg-zinc-500 text-white rounded-lg transition-colors"
               >
                 {t('common.delete', 'Delete')}
               </button>

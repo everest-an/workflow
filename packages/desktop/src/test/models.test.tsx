@@ -193,7 +193,7 @@ describe('Models Page', () => {
       expect(screen.getAllByText(/GPT-4\.1/).length).toBeGreaterThan(0);
     });
 
-    expect(screen.queryByText('deepseek-v3', { selector: '.text-sm.font-medium.text-slate-100.truncate' })).not.toBeInTheDocument();
+    expect(screen.queryByText('deepseek-v3', { selector: '.text-sm.font-medium.text-zinc-100.truncate' })).not.toBeInTheDocument();
   });
 
   it('does not auto-activate cross-vendor models returned by a mixed endpoint', async () => {

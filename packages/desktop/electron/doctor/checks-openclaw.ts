@@ -121,7 +121,7 @@ export async function checkOpenclawVersion(ctx: Ctx): Promise<CheckResult> {
         id: 'openclaw-version',
         label: 'OpenClaw version',
         status: 'warn',
-        message: `Node.js is too old to run OpenClaw ${current}. This OpenClaw requires Node >=22.22.3 / >=24.15.0 / >=25.9.0 (current ${ctx.nodeVersion}).`,
+        message: `Node.js is too old to run OpenClaw ${current}. OpenClaw 2026.10.6+ requires a security-patched Node 24.22.1+ (24.x) or 26.12.1+ (26.x); Node 22 and 25 are no longer supported (current ${ctx.nodeVersion}).`,
         fixable: 'manual',
         fixDescription: 'Upgrade Node.js, then update OpenClaw',
       };

@@ -23,26 +23,14 @@ const POST_SETUP_DAEMON_RECHECK_DELAY_MS = 15000;
 const STARTUP_CHECK_TIMEOUT_MS = 20_000;
 
 
-/** Apply theme to document root */
-function useThemeEffect(theme: 'dark' | 'light' | 'system') {
+/** WorkFlow is dark-only: force the dark root class regardless of stored config. */
+function useThemeEffect(_theme?: 'dark' | 'light' | 'system') {
   useEffect(() => {
     const root = document.documentElement;
-    const applyTheme = (isDark: boolean) => {
-      root.classList.toggle('dark', isDark);
-      root.classList.toggle('light', !isDark);
-      root.style.colorScheme = isDark ? 'dark' : 'light';
-    };
-
-    if (theme === 'system') {
-      const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      applyTheme(mq.matches);
-      const handler = (e: MediaQueryListEvent) => applyTheme(e.matches);
-      mq.addEventListener('change', handler);
-      return () => mq.removeEventListener('change', handler);
-    } else {
-      applyTheme(theme === 'dark');
-    }
-  }, [theme]);
+    root.classList.add('dark');
+    root.classList.remove('light');
+    root.style.colorScheme = 'dark';
+  }, []);
 }
 
 function isEditableElement(target: EventTarget | null): boolean {

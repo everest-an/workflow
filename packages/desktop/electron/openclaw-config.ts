@@ -13,14 +13,29 @@ import { readJsonFileWithBom } from './json-file';
 
 export const GATEWAY_DEFAULT_PORT = 18789;
 
-// OpenClaw 2026.9.x hardened its Node engine requirement. From the
-// `preinstall-package-manager-warning.mjs` guard (observed on 2026.9.2):
-//   "requires Node >=22.22.3 <23 || >=24.15.0 <25 || >=25.9.0"
-// We mirror that gate so the app can tell the user WHY an upgrade fails
-// instead of surfacing a bare preinstall EPERM. Older OpenClaw (≤2026.4.x)
-// only needed Node >=18 / >=20, so we keep this as a best-effort advisory
+// OpenClaw tightened its Node engine requirement several times through the
+// 2026.9 → 2026.12 line. We mirror the gate so the app can tell the user WHY
+// an upgrade fails instead of surfacing a bare preinstall EPERM. Older
+// OpenClaw only needed Node >=18 / >=20, so this stays a best-effort advisory
 // rather than a hard block.
+//
+// 2026.9.0 – 2026.9.2 (preinstall guard observed on 2026.9.2):
+//   "requires Node >=22.22.3 <23 || >=24.15.0 <25 || >=25.9.0"
+// 2026.9.3 – 2026.10.5 (Node 22 and 25 dropped):
+//   Node >=24.16.0 <25 || >=26.1.0
+// 2026.10.6+ (security-patched runtimes only):
+//   Node >=24.22.1 <25 || >=26.12.1
 export const OPENCLAW_MIN_NODE_RANGES = [
+  { min: '24.22.1', maxExclusive: '25.0.0' },
+  { min: '26.12.1', maxExclusive: '27.0.0' },
+] as const;
+
+export const OPENCLAW_NODE_RANGES_2026_9_3 = [
+  { min: '24.16.0', maxExclusive: '25.0.0' },
+  { min: '26.1.0', maxExclusive: '27.0.0' },
+] as const;
+
+export const OPENCLAW_NODE_RANGES_2026_9_0 = [
   { min: '22.22.3', maxExclusive: '23.0.0' },
   { min: '24.15.0', maxExclusive: '25.0.0' },
   { min: '25.9.0', maxExclusive: '26.0.0' },
@@ -42,18 +57,29 @@ function compareSemverNumeric(a: { major: number; minor: number; patch: number }
   return a.patch - b.patch;
 }
 
+function selectNodeRanges(openclawVersion?: string | null) {
+  const v = parseSemver(openclawVersion || '');
+  if (!v) return OPENCLAW_MIN_NODE_RANGES; // unknown → assume newest gate
+  if (v.major < 2026) return null; // pre-2026.9 line has no Node 24 gate
+  const at = (major: number, minor: number, patch: number) =>
+    compareSemverNumeric(v, { major, minor, patch }) >= 0;
+  if (at(2026, 10, 6)) return OPENCLAW_MIN_NODE_RANGES;
+  if (at(2026, 9, 3)) return OPENCLAW_NODE_RANGES_2026_9_3;
+  if (at(2026, 9, 0)) return OPENCLAW_NODE_RANGES_2026_9_0;
+  return null;
+}
+
 export function isNodeVersionCompatibleWithOpenclaw(nodeVersion: string | null | undefined, openclawVersion?: string | null | undefined): boolean {
-  // Older OpenClaw (≤2026.4.x) accepted Node 18/20; only the 2026.9+ line
-  // tightened the engine. If the installed OpenClaw predates the gate we
-  // don't want to block it retroactively.
-  const openclawSemver = parseSemver(openclawVersion || '');
-  if (openclawSemver && openclawSemver.major === 2026 && openclawSemver.minor < 9) {
-    return true;
-  }
+  // Older OpenClaw accepted Node 18/20; only the 2026.9+ line tightened the
+  // engine. If the installed OpenClaw predates the gate we don't want to
+  // block it retroactively.
+  const ranges = selectNodeRanges(openclawVersion);
+  if (!ranges) return true;
+
   const nodeSemver = parseSemver(nodeVersion || '');
   if (!nodeSemver) return true; // unknown version → don't block
 
-  return OPENCLAW_MIN_NODE_RANGES.some(({ min, maxExclusive }) => {
+  return ranges.some(({ min, maxExclusive }) => {
     const minSemver = parseSemver(min)!;
     const maxSemver = parseSemver(maxExclusive)!;
     return compareSemverNumeric(nodeSemver, minSemver) >= 0 && compareSemverNumeric(nodeSemver, maxSemver) < 0;

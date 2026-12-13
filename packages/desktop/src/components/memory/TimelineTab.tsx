@@ -18,7 +18,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, i) =>
         part.toLowerCase() === query.toLowerCase()
-          ? <mark key={i} className="bg-amber-500/30 text-amber-200 rounded-sm px-0.5">{part}</mark>
+          ? <mark key={i} className="bg-zinc-500/30 text-zinc-200 rounded-sm px-0.5">{part}</mark>
           : part
       )}
     </>
@@ -69,7 +69,7 @@ export function TimelineTab({
             className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
               sourceView === key
                 ? 'bg-brand-600/20 text-brand-400 border border-brand-500/40'
-                : 'text-slate-500 hover:text-slate-300'
+                : 'text-zinc-500 hover:text-zinc-300'
             }`}
           >
             {label}
@@ -95,7 +95,7 @@ export function TimelineTab({
               className={`px-3 py-1 text-xs rounded-lg transition-colors ${
                 selectedEventType === filterType
                   ? 'bg-brand-600 text-white'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
               }`}
             >
               {label}{count !== null ? ` (${count})` : ''}
@@ -105,7 +105,7 @@ export function TimelineTab({
       </div>
 
       {displayedEvents.length === 0 && (
-        <div className="text-center py-12 text-slate-500 space-y-2">
+        <div className="text-center py-12 text-zinc-500 space-y-2">
           {searchQuery && searchResults !== null ? (
             <p className="text-sm">{t('memory.noResults', 'No results for "{query}"').replace('{query}', searchQuery)}</p>
           ) : (
@@ -136,29 +136,29 @@ export function TimelineTab({
         return (
           <div
             key={event.id}
-            className="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50 hover:border-slate-600 transition-colors"
+            className="p-4 bg-zinc-800/50 rounded-xl border border-zinc-700/50 hover:border-zinc-600 transition-colors"
           >
             {/* Event header */}
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <SourceIcon size={16} className="text-slate-300" />
-              <span className="text-xs font-medium text-slate-300">{src.label}</span>
+              <SourceIcon size={16} className="text-zinc-300" />
+              <span className="text-xs font-medium text-zinc-300">{src.label}</span>
               {event.type && (
-                <span className="text-[10px] px-1.5 py-0.5 bg-slate-700 rounded text-slate-400">
+                <span className="text-[10px] px-1.5 py-0.5 bg-zinc-700 rounded text-zinc-400">
                   {event.type}
                 </span>
               )}
               {event.session_id && (
-                <span className="text-[10px] text-slate-600 truncate max-w-[120px]" title={event.session_id}>
+                <span className="text-[10px] text-zinc-600 truncate max-w-[120px]" title={event.session_id}>
                   {event.session_id.slice(0, 12)}...
                 </span>
               )}
               {event.agent_role && (
-                <span className="text-[10px] px-1.5 py-0.5 bg-blue-500/10 rounded text-blue-400">
+                <span className="text-[10px] px-1.5 py-0.5 bg-zinc-500/10 rounded text-zinc-400">
                   {event.agent_role}
                 </span>
               )}
               {event.created_at && (
-                <span className="ml-auto text-[11px] text-slate-500" title={new Date(event.created_at).toLocaleString()}>
+                <span className="ml-auto text-[11px] text-zinc-500" title={new Date(event.created_at).toLocaleString()}>
                   {formatRelativeTime(event.created_at)}
                 </span>
               )}
@@ -166,12 +166,12 @@ export function TimelineTab({
 
             {/* Event title — for code_change show parsed shortPath */}
             {isCodeChange && parsedCode ? (
-              <h4 className="flex items-center gap-1.5 font-medium text-sm mb-1 text-slate-200">
-                <FileCode size={14} className="text-slate-400" />
+              <h4 className="flex items-center gap-1.5 font-medium text-sm mb-1 text-zinc-200">
+                <FileCode size={14} className="text-zinc-400" />
                 {parsedCode.shortPath}
               </h4>
             ) : event.title ? (
-              <h4 className="font-medium text-sm mb-1 text-slate-200">
+              <h4 className="font-medium text-sm mb-1 text-zinc-200">
                 <HighlightText text={event.title} query={searchQuery} />
               </h4>
             ) : null}
@@ -179,7 +179,7 @@ export function TimelineTab({
             {/* Event content — never truncate, only collapse very long content */}
             {isCodeChange && parsedCode ? (
               parsedCode.diffLines.length > 0 && (
-                <div className="text-slate-400 leading-relaxed">
+                <div className="text-zinc-400 leading-relaxed">
                   <div className="space-y-0.5">
                     {(isExpanded || !hasLongContent ? parsedCode.diffLines : parsedCode.diffLines.slice(0, 8)).map((line, i) => (
                       <p key={i} className="text-xs font-mono truncate">{line}</p>
@@ -196,7 +196,7 @@ export function TimelineTab({
                 </div>
               )
             ) : contentPreview ? (
-              <div className="text-sm text-slate-400 leading-relaxed">
+              <div className="text-sm text-zinc-400 leading-relaxed">
                 <div className={hasLongContent && !isExpanded ? 'line-clamp-6' : ''}>
                   {searchQuery ? (
                     <p><HighlightText text={contentPreview} query={searchQuery} /></p>
@@ -221,7 +221,7 @@ export function TimelineTab({
             {event.tags && (
               <div className="flex gap-1 mt-2 flex-wrap">
                 {event.tags.split(',').map((tag, i) => (
-                  <span key={i} className="text-[10px] px-1.5 py-0.5 bg-slate-700/50 rounded text-slate-500">
+                  <span key={i} className="text-[10px] px-1.5 py-0.5 bg-zinc-700/50 rounded text-zinc-500">
                     {tag.trim()}
                   </span>
                 ))}
@@ -235,7 +235,7 @@ export function TimelineTab({
       {events.length > 0 && events.length < eventsTotal && (
         <button
           onClick={() => loadEvents(eventsOffset, true)}
-          className="w-full py-2.5 text-xs text-slate-400 hover:text-slate-200 bg-slate-800/50 rounded-xl transition-colors"
+          className="w-full py-2.5 text-xs text-zinc-400 hover:text-zinc-200 bg-zinc-800/50 rounded-xl transition-colors"
         >
           {t('memory.loadMore')} ({events.length}/{eventsTotal})
         </button>

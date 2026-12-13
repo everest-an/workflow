@@ -506,10 +506,10 @@ export default function Automation() {
   return (
     <div className="h-full flex flex-col">
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md flex items-center justify-center z-50 p-8">
-          <div className="bg-slate-900/80 border border-white/[0.08] backdrop-blur-3xl rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl">
+        <div className="fixed inset-0 bg-zinc-900/40 backdrop-blur-md flex items-center justify-center z-50 p-8">
+          <div className="bg-zinc-900/80 border border-white/[0.08] backdrop-blur-3xl rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl">
             <h2 className="text-lg font-medium tracking-tight text-white">{t('auto.delete')}</h2>
-            <p className="text-[13px] leading-relaxed text-slate-300">{t('auto.deleteConfirm', 'Delete this scheduled task?')}</p>
+            <p className="text-[13px] leading-relaxed text-zinc-300">{t('auto.deleteConfirm', 'Delete this scheduled task?')}</p>
             <div className="flex gap-2 justify-end pt-2">
               <button
                 onClick={() => setDeleteConfirm(null)}
@@ -522,7 +522,7 @@ export default function Automation() {
                   void doRemoveJob(deleteConfirm);
                   setDeleteConfirm(null);
                 }}
-                className="px-4 py-1.5 text-sm bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
+                className="px-4 py-1.5 text-sm bg-zinc-600 hover:bg-zinc-500 text-white rounded-lg transition-colors"
               >
                 {t('common.delete', 'Delete')}
               </button>
@@ -531,19 +531,19 @@ export default function Automation() {
         </div>
       )}
 
-      <div className="px-6 py-4 border-b border-slate-800/60 backdrop-blur-sm bg-slate-900/20">
+      <div className="px-6 py-4 border-b border-zinc-800/60 backdrop-blur-sm bg-zinc-900/20">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-semibold flex items-center gap-2">
               <Timer size={20} className="text-brand-400" /> {t('auto.title')}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">{t('auto.subtitle')}</p>
+            <p className="text-xs text-zinc-500 mt-0.5">{t('auto.subtitle')}</p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => { void loadJobs(); }}
               disabled={loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
             >
               {loading ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
               {t('common.refresh')}
@@ -551,7 +551,7 @@ export default function Automation() {
             <button
               onClick={() => { void openDashboard('automation-dashboard'); }}
               disabled={isOpening('automation-dashboard')}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:text-white disabled:text-slate-600 bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-zinc-400 hover:text-white disabled:text-zinc-600 bg-white/5 hover:bg-white/10 rounded-full transition-colors"
             >
               {isOpening('automation-dashboard') ? <Loader2 size={12} className="animate-spin" /> : <ExternalLink size={12} />} {t('auto.dashboard', 'Dashboard')}
             </button>
@@ -562,12 +562,12 @@ export default function Automation() {
       <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center">
         <div className="w-full max-w-2xl space-y-6">
           <div className="space-y-3">
-            <h3 className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest pl-2">{t('auto.heartbeat')}</h3>
-            <div className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/[0.06] p-4 space-y-3">
+            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest pl-2">{t('auto.heartbeat')}</h3>
+            <div className="bg-zinc-900/60 backdrop-blur-xl rounded-2xl border border-white/[0.06] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-sm font-medium text-slate-200">{t('auto.heartbeat.title')}</div>
-                  <div className="text-[13px] text-slate-400">{t('auto.heartbeat.desc')}</div>
+                  <div className="text-sm font-medium text-zinc-200">{t('auto.heartbeat.title')}</div>
+                  <div className="text-[13px] text-zinc-400">{t('auto.heartbeat.desc')}</div>
                 </div>
                 <button
                   onClick={() => setHeartbeatEnabled(!heartbeatEnabled)}
@@ -580,7 +580,7 @@ export default function Automation() {
               </div>
               {heartbeatEnabled && (
                 <div className="flex items-center gap-3 border-t border-white/[0.06] pt-3 mt-1">
-                  <span className="text-[13px] text-slate-400">{t('auto.heartbeat.interval')}</span>
+                  <span className="text-[13px] text-zinc-400">{t('auto.heartbeat.interval')}</span>
                   <input
                   type="range"
                   min={5}
@@ -591,7 +591,7 @@ export default function Automation() {
                   title={t('auto.heartbeat.interval', 'Interval')}
                   className="flex-1 accent-brand-500"
                 />
-                <span className="text-sm text-slate-300 w-16 text-right">{heartbeatInterval} {t('auto.minutesShort', 'min')}</span>
+                <span className="text-sm text-zinc-300 w-16 text-right">{heartbeatInterval} {t('auto.minutesShort', 'min')}</span>
               </div>
             )}
           </div>
@@ -599,7 +599,7 @@ export default function Automation() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between pl-2 pr-1">
-            <h3 className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">{t('auto.tasks')}</h3>
+            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">{t('auto.tasks')}</h3>
             <button
               onClick={() => setShowAddForm(true)}
               className="flex items-center gap-1 text-[13px] font-medium text-brand-400 hover:text-brand-300 transition-colors"
@@ -609,17 +609,17 @@ export default function Automation() {
           </div>
 
           {showAddForm && (
-            <div className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-brand-500/30 p-5 space-y-5 shadow-lg animate-fade-in relative overflow-hidden">
+            <div className="bg-zinc-900/60 backdrop-blur-xl rounded-2xl border border-brand-500/30 p-5 space-y-5 shadow-lg animate-fade-in relative overflow-hidden">
               <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-brand-500/20 to-transparent" />
               
-              <div className="text-sm font-medium text-slate-200">{t('auto.newTask')}</div>
+              <div className="text-sm font-medium text-zinc-200">{t('auto.newTask')}</div>
 
               <div className="flex flex-wrap gap-2">
                 {PRESETS.map((preset, index) => (
                   <button
                     key={index}
                     onClick={() => applyPreset(preset)}
-                    className="px-3 py-1.5 text-[12px] font-medium bg-white/5 hover:bg-white/10 rounded-full text-slate-300 transition-colors"
+                    className="px-3 py-1.5 text-[12px] font-medium bg-white/5 hover:bg-white/10 rounded-full text-zinc-300 transition-colors"
                   >
                     {t(preset.labelKey, preset.labelFallback)}
                   </button>
@@ -627,7 +627,7 @@ export default function Automation() {
               </div>
 
               <div className="space-y-4 pt-2">
-                <label className="text-[12px] font-medium text-slate-400 block mb-2">{t('auto.frequency')}</label>
+                <label className="text-[12px] font-medium text-zinc-400 block mb-2">{t('auto.frequency')}</label>
                 <div className="grid grid-cols-4 gap-2">
                   {([
                     { key: 'daily', label: t('auto.daily') },
@@ -641,7 +641,7 @@ export default function Automation() {
                       className={`py-2 text-[13px] font-medium rounded-xl transition-colors ${
                         frequency === option.key
                           ? 'bg-brand-500 text-white'
-                          : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                          : 'bg-white/5 text-zinc-400 hover:bg-white/10'
                       }`}
                     >
                       {option.label}
@@ -652,29 +652,29 @@ export default function Automation() {
 
               {(frequency === 'daily' || frequency === 'weekly') && (
                 <div>
-                  <label className="text-[12px] font-medium text-slate-400 block mb-2">{t('auto.time', 'Time')}</label>
+                  <label className="text-[12px] font-medium text-zinc-400 block mb-2">{t('auto.time', 'Time')}</label>
                   <div className="flex items-center gap-2">
                     <select
                       value={hour}
                       onChange={(event) => setHour(Number.parseInt(event.target.value, 10))}
                       aria-label={t('auto.time', 'Time')}
                       title={t('auto.time', 'Time')}
-                      className="px-4 py-2 bg-slate-950/40 border border-white/[0.08] rounded-xl text-sm text-slate-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
+                      className="px-4 py-2 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-sm text-zinc-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
                     >
                       {hours.map((value) => (
-                        <option key={value} value={value} className="bg-slate-900">{String(value).padStart(2, '0')}</option>
+                        <option key={value} value={value} className="bg-zinc-900">{String(value).padStart(2, '0')}</option>
                       ))}
                     </select>
-                    <span className="text-slate-500 text-lg font-bold">:</span>
+                    <span className="text-zinc-500 text-lg font-bold">:</span>
                     <select
                       value={minute}
                       onChange={(event) => setMinute(Number.parseInt(event.target.value, 10))}
                       aria-label={t('auto.time', 'Time')}
                       title={t('auto.time', 'Time')}
-                      className="px-4 py-2 bg-slate-950/40 border border-white/[0.08] rounded-xl text-sm text-slate-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
+                      className="px-4 py-2 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-sm text-zinc-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
                     >
                       {minutes.map((value) => (
-                        <option key={value} value={value} className="bg-slate-900">{String(value).padStart(2, '0')}</option>
+                        <option key={value} value={value} className="bg-zinc-900">{String(value).padStart(2, '0')}</option>
                       ))}
                     </select>
                   </div>
@@ -683,16 +683,16 @@ export default function Automation() {
 
               {frequency === 'hourly' && (
                 <div>
-                  <label className="text-[12px] font-medium text-slate-400 block mb-2">{t('auto.atMinute', 'At minute')}</label>
+                  <label className="text-[12px] font-medium text-zinc-400 block mb-2">{t('auto.atMinute', 'At minute')}</label>
                   <select
                     value={minute}
                     onChange={(event) => setMinute(Number.parseInt(event.target.value, 10))}
                     aria-label={t('auto.atMinute', 'At minute')}
                     title={t('auto.atMinute', 'At minute')}
-                    className="px-4 py-2 bg-slate-950/40 border border-white/[0.08] rounded-xl text-sm text-slate-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
+                    className="px-4 py-2 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-sm text-zinc-200 focus:outline-none focus:border-brand-500 appearance-none cursor-pointer"
                   >
                     {minutes.map((value) => (
-                      <option key={value} value={value} className="bg-slate-900">:{String(value).padStart(2, '0')}</option>
+                      <option key={value} value={value} className="bg-zinc-900">:{String(value).padStart(2, '0')}</option>
                     ))}
                   </select>
                 </div>
@@ -700,7 +700,7 @@ export default function Automation() {
 
               {frequency === 'weekly' && (
                 <div>
-                  <label className="text-[12px] font-medium text-slate-400 block mb-2">{t('auto.days', 'Days')}</label>
+                  <label className="text-[12px] font-medium text-zinc-400 block mb-2">{t('auto.days', 'Days')}</label>
                   <div className="flex gap-2">
                     {WEEKDAYS.map((day) => (
                       <button
@@ -709,7 +709,7 @@ export default function Automation() {
                         className={`w-10 h-10 rounded-xl text-[13px] font-medium transition-colors ${
                           selectedDays.includes(day.value)
                             ? 'bg-brand-500 text-white shadow-sm'
-                            : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                            : 'bg-white/5 text-zinc-400 hover:bg-white/10'
                         }`}
                       >
                         {t(day.key, day.fallback)}
@@ -721,19 +721,19 @@ export default function Automation() {
 
               {frequency === 'custom' && (
                 <div>
-                  <label className="text-[12px] font-medium text-slate-400 block mb-2">{t('auto.cronExpression', 'Cron expression')}</label>
+                  <label className="text-[12px] font-medium text-zinc-400 block mb-2">{t('auto.cronExpression', 'Cron expression')}</label>
                   <input
                     value={customCron}
                     onChange={(event) => setCustomCron(event.target.value)}
                     placeholder={t('auto.cronPlaceholder', '0 9 * * * (daily at 9 AM)')}
                     aria-label={t('auto.cronExpression', 'Cron expression')}
                     title={t('auto.cronExpression', 'Cron expression')}
-                    className="w-full px-4 py-2 bg-slate-950/40 border border-white/[0.08] rounded-xl text-sm text-slate-200 font-mono focus:outline-none focus:border-brand-500 placeholder:text-slate-600"
+                    className="w-full px-4 py-2 bg-zinc-950/40 border border-white/[0.08] rounded-xl text-sm text-zinc-200 font-mono focus:outline-none focus:border-brand-500 placeholder:text-zinc-600"
                   />
                   {customCron && !isValidCron(customCron) ? (
-                    <p className="text-[11px] text-amber-400 mt-2 ml-1">{t('auto.cronInvalid', 'Needs 5 fields: minute hour day month weekday')}</p>
+                    <p className="text-[11px] text-zinc-400 mt-2 ml-1">{t('auto.cronInvalid', 'Needs 5 fields: minute hour day month weekday')}</p>
                   ) : (
-                    <p className="text-[10px] text-slate-600 mt-1">{t('auto.cronFormat', 'Format: minute hour day month weekday')}</p>
+                    <p className="text-[10px] text-zinc-600 mt-1">{t('auto.cronFormat', 'Format: minute hour day month weekday')}</p>
                   )}
                 </div>
               )}
@@ -742,12 +742,12 @@ export default function Automation() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowAdvanced(!showAdvanced)}
-                    className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors"
+                    className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors"
                   >
                     {showAdvanced ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
                     {t('auto.cronExpression', 'Cron expression')}
                   </button>
-                  <code className="text-[10px] px-1.5 py-0.5 bg-slate-700/50 rounded text-slate-500 font-mono">{cronExpression}</code>
+                  <code className="text-[10px] px-1.5 py-0.5 bg-zinc-700/50 rounded text-zinc-500 font-mono">{cronExpression}</code>
                   <span className="text-[10px] text-brand-400">{cronToHuman(cronExpression, t)}</span>
                 </div>
               )}
@@ -759,13 +759,13 @@ export default function Automation() {
                     readOnly
                     aria-label={t('auto.cronExpression', 'Cron expression')}
                     title={t('auto.cronExpression', 'Cron expression')}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm font-mono text-slate-500 focus:outline-none"
+                    className="w-full px-3 py-2 bg-zinc-900 border border-zinc-600 rounded-lg text-sm font-mono text-zinc-500 focus:outline-none"
                   />
                 </div>
               )}
 
               <div>
-                <label className="text-xs text-slate-400 block mb-1">{t('auto.instruction')}</label>
+                <label className="text-xs text-zinc-400 block mb-1">{t('auto.instruction')}</label>
                 <textarea
                   value={newCommand}
                   onChange={(event) => setNewCommand(event.target.value)}
@@ -773,22 +773,22 @@ export default function Automation() {
                   rows={2}
                   aria-label={t('auto.instruction', 'Instruction')}
                   title={t('auto.instruction', 'Instruction')}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-sm focus:outline-none focus:border-brand-500 resize-none"
+                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-600 rounded-lg text-sm focus:outline-none focus:border-brand-500 resize-none"
                 />
               </div>
 
               {addError && (
-                <div className="text-xs text-red-400 bg-red-600/10 border border-red-600/20 rounded-lg px-3 py-2">
+                <div className="text-xs text-zinc-400 bg-zinc-600/10 border border-zinc-600/20 rounded-lg px-3 py-2">
                   {addError}
                 </div>
               )}
 
               <div className="flex gap-2 justify-end">
-                <button onClick={() => { resetForm(); setAddError(null); }} className="px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200">{t('auto.cancel')}</button>
+                <button onClick={() => { resetForm(); setAddError(null); }} className="px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200">{t('auto.cancel')}</button>
                 <button
                   onClick={() => { void addJob(); }}
                   disabled={isCreateDisabled}
-                  className="px-4 py-1.5 text-xs bg-brand-600 hover:bg-brand-500 disabled:bg-slate-700 text-white rounded-lg transition-colors"
+                  className="px-4 py-1.5 text-xs bg-brand-600 hover:bg-brand-500 disabled:bg-zinc-700 text-white rounded-lg transition-colors"
                 >
                   {creatingJob ? <Loader2 size={12} className="animate-spin inline-block" /> : null} {t('auto.create')}
                 </button>
@@ -797,14 +797,14 @@ export default function Automation() {
           )}
 
           {removeError && (
-            <div className="text-xs text-red-400 bg-red-600/10 border border-red-600/20 rounded-lg px-3 py-2">
+            <div className="text-xs text-zinc-400 bg-zinc-600/10 border border-zinc-600/20 rounded-lg px-3 py-2">
               {removeError}
             </div>
           )}
 
           {visibleJobs.length === 0 && !loading && (
-            <div className="text-center py-8 text-slate-500">
-              <Clock size={32} className="mx-auto mb-3 text-slate-600" />
+            <div className="text-center py-8 text-zinc-500">
+              <Clock size={32} className="mx-auto mb-3 text-zinc-600" />
               <p className="text-sm">{t('auto.noTasks')}</p>
               <p className="text-xs mt-1">{t('auto.noTasks.hint')}</p>
             </div>
@@ -821,28 +821,28 @@ export default function Automation() {
             const secondaryDescription = job.description && job.description !== payloadText ? job.description : '';
 
             return (
-              <div key={job.id || index} className="bg-slate-900/60 backdrop-blur-xl rounded-2xl border border-white/[0.06] p-5 flex items-start justify-between group hover:border-white/[0.1] hover:bg-slate-900/80 transition-colors">
+              <div key={job.id || index} className="bg-zinc-900/60 backdrop-blur-xl rounded-2xl border border-white/[0.06] p-5 flex items-start justify-between group hover:border-white/[0.1] hover:bg-zinc-900/80 transition-colors">
                 <div className="flex-1">
                   {job.raw ? (
-                    <p className="text-[13px] text-slate-300 font-mono">{job.raw}</p>
+                    <p className="text-[13px] text-zinc-300 font-mono">{job.raw}</p>
                   ) : (
                     <>
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span className="text-sm font-medium text-slate-200">{job.name || t('auto.newTask', 'Scheduled task')}</span>
-                        <span className="text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300">{statusLabel}</span>
+                        <span className="text-sm font-medium text-zinc-200">{job.name || t('auto.newTask', 'Scheduled task')}</span>
+                        <span className="text-[10px] uppercase font-semibold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-zinc-300">{statusLabel}</span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 mb-2.5">
                         {expression && (
-                          <code className="text-[11px] px-2 py-0.5 bg-slate-900 border border-white/[0.04] rounded-md text-brand-400 font-mono">{expression}</code>
+                          <code className="text-[11px] px-2 py-0.5 bg-zinc-900 border border-white/[0.04] rounded-md text-brand-400 font-mono">{expression}</code>
                         )}
-                        {scheduleSummary && <span className="text-[11px] text-slate-400">{scheduleSummary}</span>}
+                        {scheduleSummary && <span className="text-[11px] text-zinc-400">{scheduleSummary}</span>}
                       </div>
 
-                      {payloadText && <p className="text-[13px] leading-relaxed text-slate-300">{payloadText}</p>}
-                      {secondaryDescription && <p className="text-[12px] text-slate-500 mt-1.5">{secondaryDescription}</p>}
+                      {payloadText && <p className="text-[13px] leading-relaxed text-zinc-300">{payloadText}</p>}
+                      {secondaryDescription && <p className="text-[12px] text-zinc-500 mt-1.5">{secondaryDescription}</p>}
 
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[11px] text-slate-500">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-[11px] text-zinc-500">
                         {sessionLabel && <span>{sessionLabel}</span>}
                         {job.agentId && <span>{job.agentId}</span>}
                         {nextRun && <span>{t('auto.label.nextRun', 'Next {time}').replace('{time}', nextRun)}</span>}
@@ -856,7 +856,7 @@ export default function Automation() {
                     onClick={() => setDeleteConfirm(job.id || null)}
                     aria-label={t('common.delete', 'Delete')}
                     title={t('common.delete', 'Delete')}
-                    className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400 transition-all p-2 rounded-full hover:bg-red-400/10"
+                    className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-zinc-400 transition-all p-2 rounded-full hover:bg-zinc-400/10"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -866,7 +866,7 @@ export default function Automation() {
           })}
         </div>
 
-        <p className="text-[11px] text-slate-600 text-center pt-4 pb-8">
+        <p className="text-[11px] text-zinc-600 text-center pt-4 pb-8">
           {t('auto.footer')}
         </p>
       </div>

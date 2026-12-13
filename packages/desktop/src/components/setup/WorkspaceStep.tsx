@@ -63,28 +63,28 @@ export default function WorkspaceStep({ onNext, onBack, onSkip }: WorkspaceStepP
         <h2 className="text-2xl font-bold mb-2">
           {t('setup.workspace.title', 'Choose your default project folder')}
         </h2>
-        <p className="text-slate-400 text-sm">
+        <p className="text-zinc-400 text-sm">
           {t('setup.workspace.subtitle', 'WorkFlow scans this folder to build your memory, wiki, and code index.')}
         </p>
       </div>
 
       {/* Current selection */}
-      <div className="p-4 bg-slate-800/60 border border-slate-700 rounded-xl space-y-3">
-        <p className="text-xs font-medium text-slate-400 uppercase tracking-wide">
+      <div className="p-4 bg-zinc-800/60 border border-zinc-700 rounded-xl space-y-3">
+        <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide">
           {t('setup.workspace.current', 'Current selection:')}
         </p>
         <div className="flex items-center gap-3">
-          <FolderOpen size={18} className="text-amber-400 flex-shrink-0" />
-          <span className="flex-1 text-sm font-mono text-slate-200 truncate">{displayPath}</span>
+          <FolderOpen size={18} className="text-zinc-400 flex-shrink-0" />
+          <span className="flex-1 text-sm font-mono text-zinc-200 truncate">{displayPath}</span>
           <button
             onClick={handleChoose}
             disabled={loading}
-            className="flex-shrink-0 px-3 py-1.5 text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
+            className="flex-shrink-0 px-3 py-1.5 text-xs bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded-lg transition-colors"
           >
             {loading ? '...' : t('setup.workspace.change', 'Change…')}
           </button>
         </div>
-        <div className="space-y-1 text-xs text-emerald-400/80">
+        <div className="space-y-1 text-xs text-zinc-400/80">
           <p>✓ {t('setup.workspace.privacy', '100% local · nothing uploaded yet')}</p>
           <p>✓ {t('setup.workspace.first_scan', 'Large folders: first scan runs in background')}</p>
         </div>
@@ -93,7 +93,7 @@ export default function WorkspaceStep({ onNext, onBack, onSkip }: WorkspaceStepP
       {/* Recently opened */}
       {recentWorkspaces.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+          <p className="text-xs font-medium text-zinc-500 uppercase tracking-wide">
             {t('setup.workspace.recently', 'Recently opened:')}
           </p>
           <div className="space-y-1">
@@ -104,13 +104,13 @@ export default function WorkspaceStep({ onNext, onBack, onSkip }: WorkspaceStepP
                 className={`w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors ${
                   selectedPath === ws.path
                     ? 'bg-brand-600/10 border border-brand-600/30'
-                    : 'bg-slate-800/40 hover:bg-slate-800 border border-transparent'
+                    : 'bg-zinc-800/40 hover:bg-zinc-800 border border-transparent'
                 }`}
               >
-                <Folder size={14} className="text-slate-500 flex-shrink-0" />
-                <span className="flex-1 text-sm font-mono text-slate-300 truncate">{ws.path}</span>
+                <Folder size={14} className="text-zinc-500 flex-shrink-0" />
+                <span className="flex-1 text-sm font-mono text-zinc-300 truncate">{ws.path}</span>
                 {ws.lastUsed && (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-zinc-500">
                     {t('setup.workspace.last_used', 'last used {time}').replace('{time}', ws.lastUsed)}
                   </span>
                 )}
@@ -124,7 +124,7 @@ export default function WorkspaceStep({ onNext, onBack, onSkip }: WorkspaceStepP
       <div className="flex justify-between items-center">
         <button
           onClick={onBack}
-          className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-1"
+          className="px-4 py-2 text-zinc-400 hover:text-zinc-200 flex items-center gap-1"
         >
           <ChevronLeft size={16} />
           {t('setup.back', 'Back')}
@@ -140,7 +140,7 @@ export default function WorkspaceStep({ onNext, onBack, onSkip }: WorkspaceStepP
           </button>
           <button
             onClick={handleSkip}
-            className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
           >
             <SkipForward size={12} />
             {t('setup.workspace.skip', "Skip — I'll pick later in the workspace picker")}

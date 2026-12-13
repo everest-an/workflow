@@ -361,7 +361,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
             setLang(next);
             updateConfig({ language: next });
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
         >
           <Globe size={14} />
           {lang === 'zh' ? 'EN' : lang === 'en' ? 'العربية' : '中文'}
@@ -377,7 +377,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
               className={`h-1 flex-1 rounded-full transition-colors duration-500 ${
                 (['welcome', 'installing', 'model', 'workspace', 'memory', 'cloudauth', 'done'] as Step[]).indexOf(step) >= i
                   ? 'bg-brand-500'
-                  : 'bg-slate-800'
+                  : 'bg-zinc-800'
               }`}
             />
           ))}
@@ -407,7 +407,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 <h1 className="text-4xl font-bold mb-3 tracking-tight workflow-brand-text">
                   {t('setup.welcome.title')}
                 </h1>
-                <p className="text-base text-slate-400 max-w-md mx-auto leading-relaxed">
+                <p className="text-base text-zinc-400 max-w-md mx-auto leading-relaxed">
                   {t('setup.welcome.subtitle')}
                 </p>
               </div>
@@ -439,16 +439,16 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                   onClick={() => runInstallation()}
                   className="px-8 py-3.5 rounded-xl text-base font-semibold transition-all duration-200 flex items-center gap-2 text-white"
                   style={{
-                    background: 'linear-gradient(135deg, #7B5FFF 0%, #4F9EFF 100%)',
-                    boxShadow: '0 4px 24px rgb(123 95 255 / 0.4), 0 0 0 1px rgb(184 126 255 / 0.2)',
+                    background: 'linear-gradient(135deg, #717171 0%, #949494 100%)',
+                    boxShadow: '0 4px 24px rgba(113, 113, 113, 0.4), 0 0 0 1px rgba(148, 148, 148, 0.2)',
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 6px 32px rgb(123 95 255 / 0.55), 0 0 0 1px rgb(184 126 255 / 0.35)'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 4px 24px rgb(123 95 255 / 0.4), 0 0 0 1px rgb(184 126 255 / 0.2)'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 6px 32px rgba(113, 113, 113, 0.55), 0 0 0 1px rgba(148, 148, 148, 0.35)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 4px 24px rgba(113, 113, 113, 0.4), 0 0 0 1px rgba(148, 148, 148, 0.2)'; }}
                 >
                   {t('setup.welcome.start')}
                   <ChevronRight size={20} />
                 </button>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-zinc-600">
                   {t('setup.welcome.time')}
                 </p>
               </div>
@@ -462,7 +462,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 <h2 className="text-2xl font-bold mb-2">
                   {t('setup.installing.title')}
                 </h2>
-                <p className="text-slate-400">
+                <p className="text-zinc-400">
                   {t('setup.installing.subtitle')}
                 </p>
               </div>
@@ -473,52 +473,52 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                     key={s.key}
                     className={`flex items-center gap-4 p-4 rounded-xl transition-all ${
                       s.status === 'running' ? 'bg-brand-600/10 border border-brand-600/30' :
-                      s.status === 'done' ? 'bg-emerald-600/10' :
-                      s.status === 'error' ? 'bg-red-600/10 border border-red-600/20' :
-                      'bg-slate-800/50'
+                      s.status === 'done' ? 'bg-zinc-600/10' :
+                      s.status === 'error' ? 'bg-zinc-600/10 border border-zinc-600/20' :
+                      'bg-zinc-800/50'
                     }`}
                   >
                     <div className="w-8 h-8 flex items-center justify-center">
                       {s.status === 'running' && <Loader2 size={20} className="animate-spin text-brand-400" />}
-                      {s.status === 'done' && <Check size={20} className="text-emerald-400" />}
-                      {s.status === 'error' && <AlertTriangle size={20} className="text-red-400" />}
-                      {s.status === 'pending' && <div className="w-3 h-3 rounded-full bg-slate-600" />}
+                      {s.status === 'done' && <Check size={20} className="text-zinc-400" />}
+                      {s.status === 'error' && <AlertTriangle size={20} className="text-zinc-400" />}
+                      {s.status === 'pending' && <div className="w-3 h-3 rounded-full bg-zinc-600" />}
                     </div>
                     <div className="flex-1">
-                      <span className={s.status === 'done' ? 'text-emerald-300' : s.status === 'running' ? 'text-brand-300' : s.status === 'error' ? 'text-red-300' : 'text-slate-400'}>
+                      <span className={s.status === 'done' ? 'text-zinc-300' : s.status === 'running' ? 'text-brand-300' : s.status === 'error' ? 'text-zinc-300' : 'text-zinc-400'}>
                         {t(s.labelKey)}
                       </span>
-                      {s.detail && <p className="text-xs text-slate-500 mt-0.5">{s.detail}</p>}
+                      {s.detail && <p className="text-xs text-zinc-500 mt-0.5">{s.detail}</p>}
                     </div>
-                    {s.status === 'done' && <span className="ml-auto text-sm text-emerald-500">{s.detail || t('setup.install.done')}</span>}
+                    {s.status === 'done' && <span className="ml-auto text-sm text-zinc-500">{s.detail || t('setup.install.done')}</span>}
                   </div>
                 ))}
               </div>
 
               {/* Error recovery panel */}
               {installError && (
-                <div className="p-4 bg-red-900/20 border border-red-600/30 rounded-xl space-y-3">
+                <div className="p-4 bg-zinc-900/20 border border-zinc-600/30 rounded-xl space-y-3">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle size={16} className="text-red-400 mt-0.5 flex-shrink-0" />
+                    <AlertTriangle size={16} className="text-zinc-400 mt-0.5 flex-shrink-0" />
                     <div>
-                      <p className="text-sm text-red-300 font-medium">
+                      <p className="text-sm text-zinc-300 font-medium">
                         {t('setup.install.stepFailed', 'A step failed')}
                         {failedStepLabel ? `: ${t(failedStepLabel)}` : ''}
                       </p>
-                      <p className="text-xs text-red-400/70 mt-1">{installError.message}</p>
+                      <p className="text-xs text-zinc-400/70 mt-1">{installError.message}</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => runInstallation(installError.key)}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-red-600/20 hover:bg-red-600/30 border border-red-600/30 text-red-300 rounded-lg text-sm transition-colors"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-zinc-600/20 hover:bg-zinc-600/30 border border-zinc-600/30 text-zinc-300 rounded-lg text-sm transition-colors"
                     >
                       <RefreshCw size={14} />
                       {t('setup.install.retry', 'Retry')}
                     </button>
                     <button
                       onClick={() => setStep('welcome')}
-                      className="px-4 py-2 text-slate-400 hover:text-slate-200 text-sm"
+                      className="px-4 py-2 text-zinc-400 hover:text-zinc-200 text-sm"
                     >
                       {t('setup.back')}
                     </button>
@@ -535,7 +535,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 <h2 className="text-2xl font-bold mb-2">
                   {t('setup.model.title')}
                 </h2>
-                <p className="text-slate-400">
+                <p className="text-zinc-400">
                   {t('setup.model.subtitle')}
                 </p>
               </div>
@@ -556,15 +556,15 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                     className={`p-4 rounded-xl text-left transition-all border ${
                       selectedProvider === p.key
                         ? 'border-brand-500 bg-brand-600/10'
-                        : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                        : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                     }`}
                   >
                     <div className="flex items-center gap-3 mb-1">
                       <ProviderIcon providerKey={p.key} size={20} />
                       <span className="font-medium">{p.name}</span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">{p.tag}</span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-700 text-zinc-300">{p.tag}</span>
                     </div>
-                    <p className="text-sm text-slate-400">{p.desc}</p>
+                    <p className="text-sm text-zinc-400">{p.desc}</p>
                   </button>
                 ))}
               </div>
@@ -573,32 +573,32 @@ export default function SetupWizard({ onComplete }: SetupProps) {
               {selectedProvider && (() => {
                 const provider = PROVIDERS.find((p) => p.key === selectedProvider)!;
                 return (
-                  <div className="animate-slide-up space-y-3 p-4 bg-slate-800/50 rounded-xl">
+                  <div className="animate-slide-up space-y-3 p-4 bg-zinc-800/50 rounded-xl">
                     {/* API Key */}
                     {provider.needsKey && (
                       <>
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-slate-300">
-                          <KeyRound size={13} className="text-amber-400" />
+                        <label className="flex items-center gap-1.5 text-sm font-medium text-zinc-300">
+                          <KeyRound size={13} className="text-zinc-400" />
                           {t('setup.apiKey')}
                         </label>
                         <PasswordInput
                           value={apiKey}
                           onChange={(e) => setApiKey(e.target.value)}
                           placeholder={t('setup.apiKey.placeholder')}
-                          className="w-full px-4 py-2.5 bg-slate-900 border border-slate-600 rounded-lg text-sm focus:outline-none focus:border-brand-500 transition-colors"
+                          className="w-full px-4 py-2.5 bg-zinc-900 border border-zinc-600 rounded-lg text-sm focus:outline-none focus:border-brand-500 transition-colors"
                         />
-                        <p className="text-xs text-slate-500 inline-flex items-center gap-1.5">
-                          <Lightbulb size={12} className="text-amber-300" />
+                        <p className="text-xs text-zinc-500 inline-flex items-center gap-1.5">
+                          <Lightbulb size={12} className="text-zinc-300" />
                           {t('setup.apiKey.hint')}{' '}
                           <button className="text-brand-400 hover:underline">
                             {t('setup.apiKey.tutorial')}
                           </button>
                         </p>
                         {validationError && (
-                          <div className="flex items-start gap-2 p-2.5 bg-red-900/20 border border-red-600/30 rounded-lg">
-                            <AlertTriangle size={14} className="text-red-400 mt-0.5 flex-shrink-0" />
+                          <div className="flex items-start gap-2 p-2.5 bg-zinc-900/20 border border-zinc-600/30 rounded-lg">
+                            <AlertTriangle size={14} className="text-zinc-400 mt-0.5 flex-shrink-0" />
                             <div className="flex-1">
-                              <p className="text-xs text-red-300">{validationError}</p>
+                              <p className="text-xs text-zinc-300">{validationError}</p>
                               <button
                                 onClick={() => {
                                   setValidationError('');
@@ -620,7 +620,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                                   void syncConfig(PROVIDERS, next);
                                   setStep('workspace');
                                 }}
-                                className="text-xs text-slate-400 hover:text-slate-200 underline mt-1"
+                                className="text-xs text-zinc-400 hover:text-zinc-200 underline mt-1"
                               >
                                 {t('setup.model.skipValidation', 'Continue anyway')}
                               </button>
@@ -632,8 +632,8 @@ export default function SetupWizard({ onComplete }: SetupProps) {
 
                     {/* No key needed hint */}
                     {!provider.needsKey && (
-                      <p className="text-sm text-slate-300 inline-flex items-center gap-1.5">
-                        <House size={14} className="text-emerald-300" />
+                      <p className="text-sm text-zinc-300 inline-flex items-center gap-1.5">
+                        <House size={14} className="text-zinc-300" />
                         {t('setup.model.localHint')}
                       </p>
                     )}
@@ -641,7 +641,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                     {/* Model selector */}
                     {provider.models.length > 1 && (
                       <div>
-                        <label className="block text-sm font-medium text-slate-300 mb-2">
+                        <label className="block text-sm font-medium text-zinc-300 mb-2">
                           {t('setup.model.selectModel')}
                         </label>
                         <div className="flex gap-2 flex-wrap">
@@ -652,7 +652,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                               className={`px-3 py-1.5 rounded-lg text-xs transition-colors ${
                                 selectedModel === m.id
                                   ? 'bg-brand-600 text-white'
-                                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                                  : 'bg-zinc-700 text-zinc-300 hover:bg-zinc-600'
                               }`}
                             >
                               {m.label}
@@ -663,16 +663,16 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                     )}
 
                     {/* Advanced: Custom Base URL */}
-                    <div className="border-t border-slate-700 pt-3 mt-1">
+                    <div className="border-t border-zinc-700 pt-3 mt-1">
                       <button
                         onClick={() => setShowAdvanced(!showAdvanced)}
-                        className="text-xs text-slate-500 hover:text-slate-300 transition-colors"
+                        className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
                       >
                         {showAdvanced ? '▼' : '▶'} {t('setup.model.advanced')}
                       </button>
                       {showAdvanced && (
                         <div className="mt-2 space-y-2 animate-slide-up">
-                          <label className="block text-xs text-slate-400">
+                          <label className="block text-xs text-zinc-400">
                             API Base URL
                           </label>
                           <input
@@ -680,9 +680,9 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                             value={customBaseUrl || provider.baseUrl}
                             onChange={(e) => setCustomBaseUrl(e.target.value)}
                             placeholder={provider.baseUrl}
-                            className="w-full px-3 py-2 bg-slate-900 border border-slate-600 rounded-lg text-xs font-mono focus:outline-none focus:border-brand-500 transition-colors"
+                            className="w-full px-3 py-2 bg-zinc-900 border border-zinc-600 rounded-lg text-xs font-mono focus:outline-none focus:border-brand-500 transition-colors"
                           />
-                          <p className="text-xs text-slate-600">
+                          <p className="text-xs text-zinc-600">
                             {t('setup.model.baseUrlHint')}
                           </p>
                         </div>
@@ -695,7 +695,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
               <div className="flex justify-between">
                 <button
                   onClick={() => setStep('installing')}
-                  className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-1"
+                  className="px-4 py-2 text-zinc-400 hover:text-zinc-200 flex items-center gap-1"
                 >
                   <ChevronLeft size={16} />
                   {t('setup.back')}
@@ -703,7 +703,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 <button
                   onClick={handleModelNext}
                   disabled={validating || !selectedProvider || (PROVIDERS.find((p) => p.key === selectedProvider)?.needsKey === true && !apiKey)}
-                  className="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 disabled:bg-slate-700 disabled:text-slate-500 text-white rounded-xl font-medium transition-colors flex items-center gap-2"
+                  className="px-6 py-2.5 bg-brand-600 hover:bg-brand-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-xl font-medium transition-colors flex items-center gap-2"
                 >
                   {validating ? (
                     <>
@@ -730,7 +730,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 </h2>
                 {/* Show skipped step notice */}
                 {skippedModelStep && existingConfig && (
-                  <div className="mt-2 px-4 py-2 bg-emerald-600/10 border border-emerald-600/20 rounded-lg text-xs text-emerald-400 inline-flex items-center gap-1.5">
+                  <div className="mt-2 px-4 py-2 bg-zinc-600/10 border border-zinc-600/20 rounded-lg text-xs text-zinc-400 inline-flex items-center gap-1.5">
                     <Check size={12} />
                     {t('setup.model.alreadyConfigured', 'Model already configured')}
                     {existingConfig.primaryModel ? `: ${existingConfig.primaryModel}` : ''}
@@ -751,19 +751,19 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                   className={`w-full p-5 rounded-xl text-left transition-all border ${
                     memoryMode === 'local'
                       ? 'border-brand-500 bg-brand-600/10'
-                      : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                      : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                   }`}
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <House size={22} className="text-emerald-300" />
+                    <House size={22} className="text-zinc-300" />
                     <div>
                       <div className="font-medium text-lg">{t('setup.memory.local')}</div>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-600/20 text-emerald-400">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-600/20 text-zinc-400">
                         {t('setup.memory.local.recommended')}
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-400 ml-11">
+                  <p className="text-sm text-zinc-400 ml-11">
                     {t('setup.memory.local.desc')}
                   </p>
                 </button>
@@ -773,16 +773,16 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                   className={`w-full p-5 rounded-xl text-left transition-all border ${
                     memoryMode === 'cloud'
                       ? 'border-brand-500 bg-brand-600/10'
-                      : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                      : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                   }`}
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <Cloud size={22} className="text-sky-300" />
+                    <Cloud size={22} className="text-zinc-300" />
                     <div>
                       <div className="font-medium text-lg">{t('setup.memory.cloud')}</div>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-400 ml-11">
+                  <p className="text-sm text-zinc-400 ml-11">
                     {t('setup.memory.cloud.desc')}
                   </p>
                 </button>
@@ -791,7 +791,7 @@ export default function SetupWizard({ onComplete }: SetupProps) {
               <div className="flex justify-between">
                 <button
                   onClick={() => setStep('workspace')}
-                  className="px-4 py-2 text-slate-400 hover:text-slate-200 flex items-center gap-1"
+                  className="px-4 py-2 text-zinc-400 hover:text-zinc-200 flex items-center gap-1"
                 >
                   <ChevronLeft size={16} />
                   {t('setup.back')}
@@ -837,50 +837,50 @@ export default function SetupWizard({ onComplete }: SetupProps) {
           {/* ===== DONE ===== */}
           {step === 'done' && (
             <div className="text-center space-y-8">
-              <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-600/15 text-emerald-300">
+              <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-600/15 text-zinc-300">
                 <CheckCircle2 size={44} />
               </div>
               <div>
                 <h2 className="text-3xl font-bold mb-3">
                   {t('setup.done.title')}
                 </h2>
-                <p className="text-lg text-slate-400">
+                <p className="text-lg text-zinc-400">
                   {t('setup.done.subtitle')}
                 </p>
               </div>
 
               {/* Setup summary checklist */}
               <div className="space-y-2 max-w-sm mx-auto text-left">
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-800/50">
-                  <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0" />
-                  <span className="text-sm text-slate-400">
-                    <span className="text-slate-300 font-medium">{t('setup.done.summary.installed', 'Installed')}</span>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50">
+                  <CheckCircle2 size={14} className="text-zinc-400 flex-shrink-0" />
+                  <span className="text-sm text-zinc-400">
+                    <span className="text-zinc-300 font-medium">{t('setup.done.summary.installed', 'Installed')}</span>
                     {' — OpenClaw + Memory plugin + daemon'}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-800/50">
-                  <CheckCircle2 size={14} className="text-emerald-400 flex-shrink-0" />
-                  <span className="text-sm text-slate-400">
-                    <span className="text-slate-300 font-medium">{t('setup.done.summary.model', 'Model')}</span>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50">
+                  <CheckCircle2 size={14} className="text-zinc-400 flex-shrink-0" />
+                  <span className="text-sm text-zinc-400">
+                    <span className="text-zinc-300 font-medium">{t('setup.done.summary.model', 'Model')}</span>
                     {config?.providerKey && PROVIDERS.find((p) => p.key === config.providerKey)?.name
                       ? ` — ${PROVIDERS.find((p) => p.key === config.providerKey)!.name}`
                       : ''}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-800/50">
-                  <FolderOpen size={14} className="text-sky-400 flex-shrink-0" />
-                  <span className="text-sm text-slate-400">
-                    <span className="text-slate-300 font-medium">{t('setup.done.summary.workspace', 'Workspace')}</span>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50">
+                  <FolderOpen size={14} className="text-zinc-400 flex-shrink-0" />
+                  <span className="text-sm text-zinc-400">
+                    <span className="text-zinc-300 font-medium">{t('setup.done.summary.workspace', 'Workspace')}</span>
                     {' — '}
                     {workspaceSkipped || !workspacePath
                       ? t('setup.done.summary.skipped', '~ (change in top-left picker)')
                       : workspacePath}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-slate-800/50">
-                  <Cloud size={14} className={cloudEmail ? 'text-sky-400 flex-shrink-0' : 'text-slate-600 flex-shrink-0'} />
-                  <span className="text-sm text-slate-400">
-                    <span className="text-slate-300 font-medium">{t('setup.done.summary.cloud', 'Cloud sync')}</span>
+                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50">
+                  <Cloud size={14} className={cloudEmail ? 'text-zinc-400 flex-shrink-0' : 'text-zinc-600 flex-shrink-0'} />
+                  <span className="text-sm text-zinc-400">
+                    <span className="text-zinc-300 font-medium">{t('setup.done.summary.cloud', 'Cloud sync')}</span>
                     {' — '}
                     {cloudEmail || cloudMemoryName
                       ? [cloudEmail, cloudMemoryName].filter(Boolean).join(' · ')
@@ -889,17 +889,17 @@ export default function SetupWizard({ onComplete }: SetupProps) {
                 </div>
               </div>
 
-              <div className="space-y-3 text-sm text-slate-400 max-w-sm mx-auto text-left">
-                <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/50">
-                  <MessageCircle size={16} className="text-sky-300 mt-0.5" />
+              <div className="space-y-3 text-sm text-zinc-400 max-w-sm mx-auto text-left">
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-zinc-800/50">
+                  <MessageCircle size={16} className="text-zinc-300 mt-0.5" />
                   <span>{t('setup.done.tip.chat')}</span>
                 </div>
-                <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/50">
-                  <Smartphone size={16} className="text-violet-300 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-zinc-800/50">
+                  <Smartphone size={16} className="text-zinc-300 mt-0.5" />
                   <span>{t('setup.done.tip.channels')}</span>
                 </div>
-                <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/50">
-                  <Brain size={16} className="text-cyan-300 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-zinc-800/50">
+                  <Brain size={16} className="text-zinc-300 mt-0.5" />
                   <span>{t('setup.done.tip.memory')}</span>
                 </div>
               </div>

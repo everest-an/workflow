@@ -48,8 +48,8 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
               flex flex-col items-center justify-center gap-[3px]
               transition-all duration-200 text-[10px] font-medium tracking-normal
               ${isActive
-                ? 'text-[#6D5DF6] dark:text-[#B87EFF]'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-black/[0.04] dark:hover:text-slate-200 dark:hover:bg-white/[0.05]'
+                ? 'text-[#6b6b6b] dark:text-[#949494]'
+                : 'text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.04] dark:hover:text-zinc-200 dark:hover:bg-white/[0.05]'
               }
             `}
             title={translatedLabel}
@@ -66,7 +66,7 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
         );
       })}
 
-      <div className="mt-auto pt-4 text-[10px] font-medium tracking-[0.08em] text-slate-400 dark:text-slate-500">
+      <div className="mt-auto pt-4 text-[10px] font-medium tracking-[0.08em] text-zinc-400 dark:text-zinc-500">
         Awareness
       </div>
     </aside>

@@ -99,15 +99,15 @@ export function FilePathChip({ path }: { path: string }) {
 
   const tone =
     state === 'missing' || state === 'error'
-      ? 'border-amber-500/40 text-amber-300 hover:border-amber-400'
-      : 'border-slate-700/60 text-slate-200 hover:border-brand-400 hover:text-brand-200';
+      ? 'border-zinc-500/40 text-zinc-300 hover:border-zinc-400'
+      : 'border-zinc-700/60 text-zinc-200 hover:border-brand-400 hover:text-brand-200';
 
   return (
     <button
       type="button"
       onClick={handleClick}
       title={tooltip}
-      className={`chat-file-path-chip inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[12px] border bg-slate-800/60 transition-colors cursor-pointer max-w-full align-middle ${tone}`}
+      className={`chat-file-path-chip inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[12px] border bg-zinc-800/60 transition-colors cursor-pointer max-w-full align-middle ${tone}`}
     >
       <FileText size={11} className="flex-shrink-0 opacity-70" />
       <span className="truncate font-mono text-[11px]">{display}</span>

@@ -121,18 +121,18 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
         <div className="text-center mb-8">
           <img src={logoUrl} alt="logo" className="w-16 h-16 mx-auto mb-4 rounded-2xl object-cover" />
           <h1 className="text-2xl font-bold text-white mb-2">{t('bootstrap.title')}</h1>
-          <p className="text-slate-400 text-sm">{t('bootstrap.subtitle')}</p>
+          <p className="text-zinc-400 text-sm">{t('bootstrap.subtitle')}</p>
         </div>
 
         {/* Progress dots */}
         <div className="flex justify-center gap-2 mb-8">
           {[0, 1, 2].map(i => (
-            <div key={i} className={`w-2 h-2 rounded-full transition-colors ${i === step ? 'bg-brand-500' : i < step ? 'bg-brand-500/50' : 'bg-slate-700'}`} />
+            <div key={i} className={`w-2 h-2 rounded-full transition-colors ${i === step ? 'bg-brand-500' : i < step ? 'bg-brand-500/50' : 'bg-zinc-700'}`} />
           ))}
         </div>
 
         {/* Step content */}
-        <div className="bg-slate-900/80 backdrop-blur-3xl rounded-3xl border border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.5)] p-6 min-h-[280px] flex flex-col">
+        <div className="bg-zinc-900/80 backdrop-blur-3xl rounded-3xl border border-white/[0.08] shadow-[0_24px_48px_rgba(0,0,0,0.5)] p-6 min-h-[280px] flex flex-col">
           {step === 0 && (
             <div className="flex-1 flex flex-col items-center justify-center gap-6">
               <div className="w-14 h-14 rounded-full bg-brand-500/10 flex items-center justify-center">
@@ -140,14 +140,14 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
               </div>
               <div className="text-center">
                 <h2 className="text-lg font-semibold text-white mb-1">{t('bootstrap.step1.title')}</h2>
-                <p className="text-xs text-slate-500">{t('bootstrap.step1.hint')}</p>
+                <p className="text-xs text-zinc-500">{t('bootstrap.step1.hint')}</p>
               </div>
               <input
                 type="text"
                 value={userName}
                 onChange={e => setUserName(e.target.value)}
                 placeholder={t('bootstrap.step1.placeholder')}
-                className="w-full max-w-xs px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-brand-500 text-center"
+                className="w-full max-w-xs px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 text-sm focus:outline-none focus:border-brand-500 text-center"
                 autoFocus
                 onKeyDown={e => e.key === 'Enter' && setStep(1)}
               />
@@ -166,16 +166,16 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
                     onClick={() => setStyle(s)}
                     className={`p-4 rounded-xl border text-left transition-all ${style === s
                       ? 'border-brand-500 bg-brand-500/10'
-                      : 'border-slate-700 bg-slate-800/50 hover:border-slate-600'
+                      : 'border-zinc-700 bg-zinc-800/50 hover:border-zinc-600'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className={style === s ? 'text-brand-400' : 'text-slate-500'}>{STYLE_ICONS[s]}</span>
-                      <span className={`text-sm font-medium ${style === s ? 'text-brand-300' : 'text-slate-300'}`}>
+                      <span className={style === s ? 'text-brand-400' : 'text-zinc-500'}>{STYLE_ICONS[s]}</span>
+                      <span className={`text-sm font-medium ${style === s ? 'text-brand-300' : 'text-zinc-300'}`}>
                         {t(`bootstrap.step2.${s}`)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 leading-snug">{t(`bootstrap.step2.${s}.desc`)}</p>
+                    <p className="text-[11px] text-zinc-500 leading-snug">{t(`bootstrap.step2.${s}.desc`)}</p>
                   </button>
                 ))}
               </div>
@@ -189,14 +189,14 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
               </div>
               <div className="text-center">
                 <h2 className="text-lg font-semibold text-white mb-1">{t('bootstrap.step3.title')}</h2>
-                <p className="text-xs text-slate-500">{t('bootstrap.step3.hint')}</p>
+                <p className="text-xs text-zinc-500">{t('bootstrap.step3.hint')}</p>
               </div>
               <input
                 type="text"
                 value={agentName}
                 onChange={e => setAgentName(e.target.value)}
                 placeholder={t('bootstrap.step3.placeholder')}
-                className="w-full max-w-xs px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 text-sm focus:outline-none focus:border-brand-500 text-center"
+                className="w-full max-w-xs px-4 py-2.5 bg-zinc-800 border border-zinc-700 rounded-xl text-zinc-100 text-sm focus:outline-none focus:border-brand-500 text-center"
                 autoFocus
                 onKeyDown={e => e.key === 'Enter' && handleFinish()}
               />
@@ -210,7 +210,7 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
             {step > 0 ? (
               <button
                 onClick={() => setStep(step - 1)}
-                className="flex items-center gap-1 text-sm text-slate-400 hover:text-white transition-colors"
+                className="flex items-center gap-1 text-sm text-zinc-400 hover:text-white transition-colors"
               >
                 <ChevronLeft size={16} />
                 {t('bootstrap.back')}
@@ -218,7 +218,7 @@ export default function BootstrapWizard({ onComplete, onSkip }: BootstrapWizardP
             ) : (
               <button
                 onClick={onSkip}
-                className="text-sm text-slate-500 hover:text-slate-300 transition-colors"
+                className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors"
               >
                 {t('bootstrap.skip')}
               </button>
