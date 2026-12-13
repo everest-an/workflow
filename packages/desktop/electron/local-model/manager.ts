@@ -1,4 +1,4 @@
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statfsSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import https from 'node:https';
@@ -38,9 +38,22 @@ export interface ManagerOptions {
 
 const HEALTH_TIMEOUT_MS = 120_000;
 const HEALTH_POLL_MS = 750;
+/** Abort a download that stops making progress (proxies often leave the socket open). */
+const DOWNLOAD_IDLE_TIMEOUT_MS = 60_000;
+const DOWNLOAD_ATTEMPTS = 5;
 
 function log(o: ManagerOptions, line: string) {
   o.logger?.(line);
+}
+
+/** Free space in GB for a path's volume, or null when it cannot be measured. */
+export function freeSpaceGb(dir: string): number | null {
+  try {
+    const stats = statfsSync(dir);
+    return (stats.bavail * stats.bsize) / 1024 ** 3;
+  } catch {
+    return null;
+  }
 }
 
 async function findFreePort(): Promise<number> {
@@ -102,10 +115,31 @@ function openStreamElectron(netModule: any, url: string, rangeStart: number): Pr
     const headers: Record<string, string> = { 'User-Agent': 'WorkFlow-LocalModel/1.0' };
     if (rangeStart > 0) headers.Range = `bytes=${rangeStart}-`;
     const request = netModule.request({ url, method: 'GET', redirect: 'follow', headers });
+    let settled = false;
+    let timer: NodeJS.Timeout | null = null;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      fn();
+    };
+    timer = setTimeout(() => {
+      try {
+        request.abort();
+      } catch {
+        // ignore
+      }
+      finish(() => reject(new Error(`electron net timeout: ${url}`)));
+    }, 30_000);
     request.on('response', (response: any) => {
-      resolve({ statusCode: response.statusCode ?? 0, headers: response.headers ?? {}, body: response });
+      // Attach a no-op error handler immediately: Electron emits response errors
+      // asynchronously, and an unhandled 'error' event terminates the process.
+      response.on('error', () => undefined);
+      finish(() =>
+        resolve({ statusCode: response.statusCode ?? 0, headers: response.headers ?? {}, body: response }),
+      );
     });
-    request.on('error', reject);
+    request.on('error', (err: Error) => finish(() => reject(err)));
     request.end();
   });
 }
@@ -155,22 +189,64 @@ export async function downloadFile(
   const total = contentLength + start;
   const out = createWriteStream(part, { flags: start > 0 ? 'a' : 'w' });
   let received = start;
+  let settled = false;
+  let idleTimer: NodeJS.Timeout | null = null;
 
   await new Promise<void>((resolve, reject) => {
+    const done = (err?: Error) => {
+      if (settled) return;
+      settled = true;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = null;
+      if (err) {
+        res.body.destroy();
+        out.destroy();
+        reject(err);
+      } else {
+        resolve();
+      }
+    };
+    const arm = () => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => done(new Error(`download stalled: ${url}`)), DOWNLOAD_IDLE_TIMEOUT_MS);
+    };
     res.body.on('data', (chunk: Buffer) => {
       received += chunk.length;
+      arm();
       onProgress?.(received, total);
     });
-    res.body.on('error', reject);
-    out.on('error', reject);
-    out.on('finish', resolve);
+    res.body.on('error', (err: Error) => done(err));
+    out.on('error', (err: Error) => done(err));
+    out.on('finish', () => done());
     res.body.pipe(out);
+    arm();
   });
 
   if (contentLength > 0 && received < total) {
     throw new Error(`incomplete download: ${received}/${total}`);
   }
   renameSync(part, dest);
+}
+
+/** Retry a download with resume, so a proxy dropping one socket cannot dead-end first-run setup. */
+export async function downloadWithRetry(
+  url: string,
+  dest: string,
+  onProgress?: (received: number, total: number) => void,
+): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt++) {
+    try {
+      await downloadFile(url, dest, onProgress);
+      return;
+    } catch (err) {
+      lastError = err;
+      if (attempt < DOWNLOAD_ATTEMPTS) {
+        await new Promise((r) => setTimeout(r, 1_000 * attempt));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
 }
 
 async function extractArchive(archivePath: string, destDir: string, kind: 'zip' | 'tar.gz'): Promise<void> {
@@ -252,6 +328,36 @@ export class LocalModelManager extends EventEmitter {
     return path.join(this.opts.dataDir, ...parts);
   }
 
+  /**
+   * Weights are large (2-35 GB). If the configured volume is too small, move the
+   * data directory to another fixed drive with enough space instead of failing
+   * halfway through a download.
+   */
+  private ensureCapacity(requiredGb: number): void {
+    const current = freeSpaceGb(this.opts.dataDir);
+    if (current === null || current >= requiredGb) return;
+
+    if (process.platform === 'win32') {
+      for (const letter of 'DEFGHIJKLMNOPQRSTUVWXYZ') {
+        const root = `${letter}:\\`;
+        if (!existsSync(root)) continue;
+        const free = freeSpaceGb(root);
+        if (free !== null && free >= requiredGb) {
+          const next = path.join(root, 'WorkFlowData', 'local-model');
+          mkdirSync(next, { recursive: true });
+          log(this.opts, `[local-model] data dir moved to ${next} (${free.toFixed(1)} GB free)`);
+          this.opts.dataDir = next;
+          return;
+        }
+      }
+    }
+
+    throw new Error(
+      `磁盘空间不足 / Not enough disk space: need ~${requiredGb.toFixed(1)} GB, ` +
+        `only ${current.toFixed(1)} GB free on ${this.opts.dataDir}`,
+    );
+  }
+
   private async ensureRuntime(hw: HardwareProfile, backend: ReturnType<typeof selectBackend>): Promise<string> {
     const bundle = resolveRuntime(hw, backend);
     const targetDir = this.dir('runtime', bundle.main.replace(/\.(zip|tar\.gz)$/, ''));
@@ -269,7 +375,7 @@ export class LocalModelManager extends EventEmitter {
     const archive = path.join(downloads, bundle.main);
     if (!existsSync(archive)) {
       log(this.opts, `[local-model] downloading runtime ${bundle.main}`);
-      await downloadFile(assetUrl(bundle.main), archive, (received, total) => {
+      await downloadWithRetry(assetUrl(bundle.main), archive, (received, total) => {
         this.setStatus({ state: 'downloading', message: 'Downloading llama.cpp runtime', progress: total ? received / total : 0 });
       });
     }
@@ -279,7 +385,7 @@ export class LocalModelManager extends EventEmitter {
       const extraArchive = path.join(downloads, extra);
       if (!existsSync(extraArchive)) {
         log(this.opts, `[local-model] downloading runtime extra ${extra}`);
-        await downloadFile(assetUrl(extra), extraArchive);
+        await downloadWithRetry(assetUrl(extra), extraArchive);
       }
       await extractArchive(extraArchive, targetDir, 'zip');
     }
@@ -307,7 +413,7 @@ export class LocalModelManager extends EventEmitter {
     const modelPath = path.join(modelDir, spec.ggufFile);
     if (!existsSync(modelPath)) {
       log(this.opts, `[local-model] downloading weights ${spec.hfRepo}/${spec.ggufFile}`);
-      await downloadFile(modelUrl(spec), modelPath, (received, total) => {
+      await downloadWithRetry(modelUrl(spec), modelPath, (received, total) => {
         this.setStatus({ state: 'downloading', message: `Downloading ${spec.label}`, progress: total ? received / total : 0 });
       });
     }
@@ -315,7 +421,7 @@ export class LocalModelManager extends EventEmitter {
     if (spec.multimodal && spec.mmprojFile) {
       mmprojPath = path.join(modelDir, spec.mmprojFile);
       if (!existsSync(mmprojPath)) {
-        await downloadFile(modelUrl(spec, spec.mmprojFile), mmprojPath);
+        await downloadWithRetry(modelUrl(spec, spec.mmprojFile), mmprojPath);
       }
     }
     return { modelPath, mmprojPath };
@@ -383,6 +489,10 @@ export class LocalModelManager extends EventEmitter {
         (overrideModelId
           ? LOCAL_MODEL_CATALOG.find((m) => m.id === overrideModelId)
           : selection.model) ?? selection.model;
+
+      // Weights + runtime + scratch space. Relocates to another drive when the
+      // default data directory has too little room.
+      this.ensureCapacity(spec.downloadSizeGb + 3);
 
       this.setStatus({
         state: 'downloading',
