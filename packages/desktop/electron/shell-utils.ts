@@ -654,6 +654,8 @@ export function createShellUtils(options: { home: string; app: any }) {
       ...opts,
       env: mergeSpawnEnv(),
     };
+    // Never let a caller re-enable a console window for OpenClaw child processes.
+    if (process.platform === 'win32') (spawnOptions as any).windowsHide = true;
 
     const tryBundledNpx = () => {
       const npxCli = getBundledNpmBin('npx');

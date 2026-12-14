@@ -21,6 +21,7 @@ function findPidsOnPort(port: number): number[] {
       const out = execFileSync('cmd.exe', ['/d', '/c', `netstat -ano -p TCP | findstr :${port}`], {
         encoding: 'utf-8',
         timeout: 3000,
+        windowsHide: true,
       });
       const pids = new Set<number>();
       for (const line of out.split(/\r?\n/)) {
@@ -48,7 +49,7 @@ function killPids(pids: number[]) {
   for (const pid of pids) {
     try {
       if (process.platform === 'win32') {
-        execFileSync('taskkill', ['/PID', String(pid), '/F', '/T'], { timeout: 3000 });
+        execFileSync('taskkill', ['/PID', String(pid), '/F', '/T'], { timeout: 3000, windowsHide: true });
       } else {
         process.kill(pid, 'SIGKILL');
       }
@@ -56,6 +57,27 @@ function killPids(pids: number[]) {
     } catch {
       // Process already gone or permission denied — best effort.
     }
+  }
+}
+
+/** Detect a daemon process that is still starting and has not bound the port yet. */
+function findDaemonProcessPids(): number[] {
+  try {
+    if (process.platform === 'win32') {
+      const out = execFileSync('powershell.exe', [
+        '-NoProfile',
+        '-Command',
+        "Get-CimInstance Win32_Process -Filter \"name = 'node.exe'\" | Where-Object { $_.CommandLine -like '*@awareness.market/local*start*' } | Select-Object -ExpandProperty ProcessId",
+      ], { encoding: 'utf-8', timeout: 5000, windowsHide: true });
+      return out.split(/\r?\n/).map((line) => Number(line.trim())).filter((pid) => pid > 0 && pid !== process.pid);
+    }
+    const out = execFileSync('bash', ['-c', "pgrep -f '@awareness.market/local.*start' 2>/dev/null || true"], {
+      encoding: 'utf-8',
+      timeout: 3000,
+    });
+    return out.split(/\s+/).map((line) => Number(line.trim())).filter((pid) => pid > 0 && pid !== process.pid);
+  } catch {
+    return [];
   }
 }
 
@@ -101,6 +123,13 @@ export function createDaemonWatchdog(options: {
       if (orphanPids.length > 0) {
         console.log(`[watchdog] found ${orphanPids.length} orphan(s) on port ${DAEMON_PORT}: ${orphanPids.join(',')}`);
         killPids(orphanPids);
+      }
+
+      const startingPids = findDaemonProcessPids();
+      if (startingPids.length > 0) {
+        console.log(`[watchdog] daemon is still starting (PIDs: ${startingPids.join(',')}); not spawning another`);
+        scheduleNext(BASE_INTERVAL_MS);
+        return;
       }
 
       const projectDir = `"${path.join(options.homedir, '.openclaw')}"`;

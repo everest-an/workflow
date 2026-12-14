@@ -228,7 +228,23 @@ function resolveInitialProjectDir(homedir: string): string {
   }
 }
 
+let daemonLaunchInFlight: Promise<void> | null = null;
+
 export async function startLocalDaemonDetached(options: {
+  homedir: string;
+  resolveBundledCache: (fileName: string) => string | null;
+  getBundledNpmBin: (binName: 'npx' | 'npm') => string | null;
+  runSpawn: (cmd: string, args: string[], opts?: Record<string, unknown>) => any;
+  getEnhancedPath: () => string;
+}) {
+  if (daemonLaunchInFlight) return daemonLaunchInFlight;
+  daemonLaunchInFlight = startLocalDaemonDetachedInner(options).finally(() => {
+    daemonLaunchInFlight = null;
+  });
+  return daemonLaunchInFlight;
+}
+
+async function startLocalDaemonDetachedInner(options: {
   homedir: string;
   resolveBundledCache: (fileName: string) => string | null;
   getBundledNpmBin: (binName: 'npx' | 'npm') => string | null;

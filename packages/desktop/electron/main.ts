@@ -100,17 +100,23 @@ let daemonStartupLastKickoff = 0;
 let gatewayWsClient: GatewayClient | null = null;
 let gatewayWsConnectPromise: Promise<GatewayClient> | null = null;
 let gatewayRepairPromise: Promise<{ ok: boolean; error?: string }> | null = null;
+let gatewayStartFailureCount = 0;
+let gatewayStartBlockedUntil = 0;
 let gatewayHealthTimer: ReturnType<typeof setTimeout> | null = null;
 let gatewayHealthTickInFlight = false;
 let gatewayHealthMonitorRunning = false;
 let gatewayUserSessionLastLaunchAt = 0;
+let gatewayUserSessionChild: any = null;
+let gatewayUserSessionStartPromise: Promise<{ ok: boolean; error?: string }> | null = null;
 let gatewayWarmupHandshakeFailures = 0;
 let gatewayLastRepairKickoffAt = 0;
 let openclawInstallInProgress = false;
 let upgradeInProgress = false;
 let legacyWindowsOpenClawSafeMode = false;
+let quitCleanupStarted = false;
+let quitCleanupDone = false;
 
-const GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS = 15000;
+const GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS = 60_000;
 const GATEWAY_REPAIR_KICKOFF_COOLDOWN_MS = 60000;
 const GATEWAY_WARMUP_REPAIR_FAILURE_THRESHOLD = 3;
 const GATEWAY_HEALTH_MONITOR_FAST_INTERVAL_MS = 30_000;
@@ -890,9 +896,27 @@ async function ensureLocalDaemonReadyForRuntime(send?: (ch: string, data: any) =
 
 function startGatewayRepairInBackground(send?: (ch: string, data: any) => void) {
   if (gatewayRepairPromise) return gatewayRepairPromise;
+  if (Date.now() < gatewayStartBlockedUntil) {
+    return Promise.resolve({ ok: false, error: 'Gateway startup is cooling down after repeated failures.' });
+  }
 
   gatewayRepairPromise = startGatewayWithRepair(send)
+    .then((result) => {
+      if (result.ok) {
+        gatewayStartFailureCount = 0;
+        gatewayStartBlockedUntil = 0;
+      } else {
+        gatewayStartFailureCount += 1;
+        const backoff = Math.min(60_000 * 2 ** Math.min(gatewayStartFailureCount, 4), 600_000);
+        gatewayStartBlockedUntil = Date.now() + backoff;
+        console.warn(`[gateway] startup failed ${gatewayStartFailureCount} time(s); next retry in ${Math.round(backoff / 1000)}s`);
+      }
+      return result;
+    })
     .catch((err) => {
+      gatewayStartFailureCount += 1;
+      const backoff = Math.min(60_000 * 2 ** Math.min(gatewayStartFailureCount, 4), 600_000);
+      gatewayStartBlockedUntil = Date.now() + backoff;
       console.warn('[gateway] Background repair failed:', err?.message || err);
       return { ok: false, error: err?.message || String(err) };
     })
@@ -999,6 +1023,14 @@ function stopGatewayHealthMonitor() {
 }
 
 async function startGatewayInUserSession(send?: (ch: string, data: any) => void): Promise<{ ok: boolean; error?: string }> {
+  if (gatewayUserSessionStartPromise) return gatewayUserSessionStartPromise;
+  gatewayUserSessionStartPromise = startGatewayInUserSessionImpl(send).finally(() => {
+    gatewayUserSessionStartPromise = null;
+  });
+  return gatewayUserSessionStartPromise;
+}
+
+async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => void): Promise<{ ok: boolean; error?: string }> {
   send?.('chat:status', { type: 'gateway', message: 'Starting temporary Gateway...' });
 
   const launchRecently = (Date.now() - gatewayUserSessionLastLaunchAt) < GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS;
@@ -1065,6 +1097,10 @@ async function startGatewayInUserSession(send?: (ch: string, data: any) => void)
           windowsHide: true,
           stdio: 'ignore',
         });
+        gatewayUserSessionChild = child;
+        child.once('exit', () => {
+          if (gatewayUserSessionChild === child) gatewayUserSessionChild = null;
+        });
         gatewayUserSessionLastLaunchAt = Date.now();
         child.unref();
       }
@@ -1075,6 +1111,10 @@ async function startGatewayInUserSession(send?: (ch: string, data: any) => void)
           detached: true,
           windowsHide: true,
           stdio: 'ignore',
+        });
+        gatewayUserSessionChild = child;
+        child.once('exit', () => {
+          if (gatewayUserSessionChild === child) gatewayUserSessionChild = null;
         });
         gatewayUserSessionLastLaunchAt = Date.now();
         child.unref();
@@ -2816,6 +2856,52 @@ app.on('second-instance', () => {
   createWindow();
 });
 
+async function cleanupForQuit(): Promise<void> {
+  stopLocalModel();
+  stopGatewayHealthMonitor();
+  daemonWatchdog.stopDaemonWatchdog();
+  shellUtils.killAllTrackedShellChildren();
+
+  const gatewayPid = gatewayUserSessionChild?.pid;
+  if (gatewayPid) {
+    try {
+      if (process.platform === 'win32') {
+        execFileSync('taskkill', ['/F', '/T', '/PID', String(gatewayPid)], { windowsHide: true, timeout: 5000 });
+      } else {
+        process.kill(-gatewayPid, 'SIGKILL');
+      }
+    } catch { /* already dead */ }
+    gatewayUserSessionChild = null;
+  }
+
+  // Synchronous last-resort sweep. The async helper below can be interrupted
+  // when Electron exits, which was how orphan gateways/channel workers survived.
+  if (process.platform === 'win32') {
+    try {
+      const out = execFileSync('powershell.exe', [
+        '-NoProfile',
+        '-Command',
+        `Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'node.exe' -or $_.Name -eq 'npx.exe') -and ($_.CommandLine -like '*openclaw.mjs*' -or $_.CommandLine -like '*@awareness.market/local*') -and $_.ProcessId -ne ${process.pid} } | Select-Object -ExpandProperty ProcessId`,
+      ], { encoding: 'utf8', windowsHide: true, timeout: 8000 });
+      for (const line of out.split(/\r?\n/)) {
+        const pid = Number(line.trim());
+        if (pid > 0) {
+          try { execFileSync('taskkill', ['/F', '/T', '/PID', String(pid)], { windowsHide: true, timeout: 5000 }); } catch { /* already dead */ }
+        }
+      }
+    } catch { /* best-effort */ }
+  }
+
+  const cleanupTasks = [
+    killAllActiveLogins().catch(() => undefined),
+    killAllOrphanProcesses(process.pid).catch(() => undefined),
+  ];
+  await Promise.race([
+    Promise.allSettled(cleanupTasks),
+    new Promise<void>((resolve) => setTimeout(resolve, 4000)),
+  ]);
+}
+
 app.on('before-quit', (e: Event) => {
   if (upgradeInProgress) {
     e.preventDefault();
@@ -2836,22 +2922,16 @@ app.on('before-quit', (e: Event) => {
     }
     return;
   }
+  if (quitCleanupDone) return;
+  e.preventDefault();
+  if (quitCleanupStarted) return;
+  quitCleanupStarted = true;
   isQuitting = true;
-  stopLocalModel();
-  stopGatewayHealthMonitor();
-  daemonWatchdog.stopDaemonWatchdog();
-  // Force-kill any shell children (e.g. hung `openclaw skills list --json`) that
-  // were spawned with detached:true. Without this they survive as orphan processes.
-  shellUtils.killAllTrackedShellChildren();
-  // Tree-kill any tracked channel login workers (cmd.exe wrapper + node openclaw.mjs
-  // grandchild). Without this, every app close leaves an 800 MB bot worker behind,
-  // and over a few app restarts the user accumulates 5-11 GB of zombies that compete
-  // with the new app's CLI calls. Fire-and-forget — Electron won't wait on it.
-  void killAllActiveLogins().catch(() => { /* best-effort */ });
-  // Last-resort sweep: kill any orphan node/npx processes related to
-  // @awareness.market/local or openclaw.mjs that escaped tracked-child cleanup
-  // (e.g. from a prior crashed session or detached daemon spawn).
-  void killAllOrphanProcesses(process.pid).catch(() => { /* best-effort */ });
+  void cleanupForQuit().finally(() => {
+    quitCleanupDone = true;
+    app.quit();
+  });
+
 });
 
 app.on('window-all-closed', () => {

@@ -365,7 +365,7 @@ export function killOrphanWorkerForChannel(openclawId: string): Promise<void> {
       `Get-CimInstance Win32_Process -Filter "name = 'node.exe'" | ` +
       `Where-Object { $_.CommandLine -like '*channels login*' -and ` +
       `$_.CommandLine -like '*--channel ${openclawId}*'${excludeClause} } | ` +
-      `ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`,
+      `ForEach-Object { taskkill /F /T /PID $_.ProcessId 2>$null | Out-Null }`,
     ]);
   }
 
@@ -404,7 +404,7 @@ export function killAllStaleChannelOps(): Promise<void> {
       "Where-Object { ($_.CommandLine -like '*openclaw.mjs*channels*' -and " +
       "$_.CommandLine -notlike '*channels login*') -or " +
       "$_.CommandLine -like '*openclaw.mjs*cron*' } | " +
-      "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }",
+      "ForEach-Object { taskkill /F /T /PID $_.ProcessId 2>$null | Out-Null }",
     ]);
   }
   // Unix: kill channels list/add/capabilities but not channels login
@@ -439,7 +439,7 @@ export function killAllOrphanProcesses(currentPid: number): Promise<void> {
       `($_.Name -eq 'node.exe' -or $_.Name -eq 'npx.exe') -and ` +
       `($_.CommandLine -like '*@awareness.market/local*' -or $_.CommandLine -like '*openclaw.mjs*') -and ` +
       `$_.ProcessId -ne ${currentPid} } | ` +
-      `ForEach-Object { Stop-Process -Id $_.ProcessId -Force }`,
+      `ForEach-Object { taskkill /F /T /PID $_.ProcessId 2>$null | Out-Null }`,
     ]);
   }
   return runKillCommand('bash', ['-c',

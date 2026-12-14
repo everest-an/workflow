@@ -6,9 +6,14 @@ const runtimeKey = () => `${process.platform}-${process.arch}`;
 function candidates(): string[] {
   const key = runtimeKey();
   const out: string[] = [];
+  // Only a packaged app has process.resourcesPath pointing at its own resources.
+  // Tests/dev must not accidentally pick up a runtime directory checked into the
+  // repo; set WORKFLOW_DEV_RUNTIME=1 when you intentionally test the fallback.
   if (process.resourcesPath) out.push(path.join(process.resourcesPath, 'runtime', key));
-  out.push(path.join(__dirname, '..', 'resources', 'runtime', key));
-  out.push(path.join(process.cwd(), 'resources', 'runtime', key));
+  if (process.env.WORKFLOW_DEV_RUNTIME === '1') {
+    out.push(path.join(__dirname, '..', 'resources', 'runtime', key));
+    out.push(path.join(process.cwd(), 'resources', 'runtime', key));
+  }
   return out;
 }
 
