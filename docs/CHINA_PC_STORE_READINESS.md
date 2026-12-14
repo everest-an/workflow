@@ -19,6 +19,26 @@
 
 ## 2. 技术阻断项（P0，必须先解决）
 
+### 2.0 自包含运行时进度（2026-12-14）
+
+已完成 Windows 自包含运行时：
+
+- 内置 Node **24.24.0**（`resources/runtime/win32-x64/node/node.exe`）
+- 内置 OpenClaw **2026.12.10** + 生产依赖
+- 内置 `@awareness-sdk/openclaw-memory` **0.6.16**
+- `shell-utils` / setup handlers 优先使用内置运行时；`setup:install-nodejs`、`setup:install-openclaw`、`setup:install-plugin` 命中内置时直接返回，不再下载/提权
+- 新安装包：`WorkFlow-0.5.0-x64.exe`，约 **298 MB**，已签名，`signtool verify /pa` 通过
+- 打包钩子：`scripts/after-pack.cjs`（`extraResources` 对大目录会漏拷，改为 afterPack 显式复制）
+- 构建脚本：`scripts/prepare-bundled-runtime.mjs`（构建期联网，运行期不联网）
+
+macOS 的 `workflow-package-macos-signed.yml` 已加入按 arch 准备 `darwin-arm64` / `darwin-x64` 运行时的步骤；下次签名构建会带上内置运行时。
+
+仍未完成：
+
+- 本地模型 llama.cpp 运行时/权重仍走 GitHub/HuggingFace；需要国内 CDN 或内置
+- 内容审核/uncensored 清理/隐私政策/备案/商店审核
+- 干净 Windows VM 的安装/启动/卸载实测
+
 ### 2.1 首次运行要安装 Node.js 和 OpenClaw
 
 当前 `setup:install-nodejs` 在 Windows 上会：

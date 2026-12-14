@@ -4,6 +4,7 @@ import path from 'path';
 import { ipcMain, shell } from 'electron';
 import { writeDesktopExecApprovalDefaults, isNodeVersionCompatibleWithOpenclaw } from '../openclaw-config';
 import { readJsonFileWithBom, safeWriteJsonFile } from '../json-file';
+import { getBundledNodePath, getBundledOpenClawDir, getBundledPluginDir } from '../bundled-runtime';
 
 const OPENCLAW_INSTALL_TIMEOUT_MS = 300000;
 const OPENCLAW_STATUS_PULSE_MS = 15000;
@@ -216,6 +217,7 @@ export function registerSetupHandlers(deps: {
       npmInstalled: false,
       openclawInstalled: false,
       openclawVersion: null,
+      bundledRuntime: Boolean(getBundledNodePath() && getBundledOpenClawDir()),
       hasExistingConfig: false,
     };
 
@@ -269,6 +271,11 @@ export function registerSetupHandlers(deps: {
   });
 
   ipcMain.handle('setup:install-nodejs', async () => {
+    const bundledNode = getBundledNodePath();
+    if (bundledNode) {
+      return { success: true, alreadyInstalled: true, method: 'bundled', version: deps.getNodeVersion() || 'bundled' };
+    }
+
     const currentVersion = deps.getNodeVersion();
     if (currentVersion) {
       // OpenClaw 2026.10.6+ needs a security-patched Node runtime:
@@ -369,6 +376,13 @@ export function registerSetupHandlers(deps: {
 
   ipcMain.handle('setup:install-openclaw', async () => {
     sendOpenClawStatus('setup.install.openclawStatus.checking');
+
+    const bundledOpenClaw = getBundledOpenClawDir();
+    if (bundledOpenClaw) {
+      const version = await deps.safeShellExecAsync('openclaw --version', 10000);
+      sendOpenClawStatus('setup.install.openclawStatus.ready');
+      return { success: true, alreadyInstalled: true, version: version || 'bundled', method: 'bundled' };
+    }
 
     // Check if already installed (PATH-based + npm root)
     const existing = await deps.safeShellExecAsync('openclaw --version');
@@ -562,6 +576,31 @@ export function registerSetupHandlers(deps: {
     };
 
     removeAwarenessPluginExtensionIfInvalid(deps.home);
+
+    const bundledPlugin = getBundledPluginDir();
+    if (bundledPlugin) {
+      try {
+        resetSetupStageDirs();
+        fs.mkdirSync(extensionsDir, { recursive: true });
+        const stagedExtDir = path.join(stageRoot, `bundled-${Date.now()}`);
+        fs.cpSync(bundledPlugin, stagedExtDir, { recursive: true });
+        if (!fs.existsSync(path.join(stagedExtDir, 'package.json'))) {
+          throw new Error('bundled awareness plugin package.json missing');
+        }
+        commitSetupStagePlugin(stagedExtDir);
+        if (!hasAwarenessPluginPackage(deps.home)) {
+          throw new Error('awareness plugin package.json missing after bundled commit');
+        }
+        patchAwarenessPluginWindowsNpx(deps.home);
+        deps.persistAwarenessPluginConfig({ enableSlot: true });
+        writeDesktopExecApprovalDefaults(deps.home);
+        return { success: true, method: 'bundled' };
+      } catch (err) {
+        recordInstallError('bundled', err);
+        removeAwarenessPluginExtensionIfInvalid(deps.home);
+      }
+    }
+
     for (const regFlag of setupRegistries) {
       try {
         resetSetupStageDirs();

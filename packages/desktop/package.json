@@ -17,8 +17,11 @@
     "verify:chat": "node scripts/verify-chat.mjs",
     "preview": "vite preview",
     "package:mac": "npm run build && electron-builder --mac",
-    "package:win": "npm run build && electron-builder --win",
-    "package:linux": "npm run build && electron-builder --linux",
+    "package:mac:arm64": "npm run build && npm run prepare:runtime -- --platform=darwin --arch=arm64 && electron-builder --mac --arm64",
+    "package:mac:x64": "npm run build && npm run prepare:runtime -- --platform=darwin --arch=x64 && electron-builder --mac --x64",
+    "package:win": "npm run build && npm run prepare:runtime -- --platform=win32 --arch=x64 && electron-builder --win",
+    "package:linux": "npm run build && npm run prepare:runtime -- --platform=linux --arch=x64 && electron-builder --linux",
+    "prepare:runtime": "node scripts/prepare-bundled-runtime.mjs",
     "fix-openclaw": "node ../../scripts/fix-openclaw-plugin.js"
   },
   "dependencies": {
@@ -73,6 +76,7 @@
     "asarUnpack": [
       "node_modules/npm/**/*"
     ],
+    "afterPack": "scripts/after-pack.cjs",
     "extraResources": [
       {
         "from": "workflows",

@@ -77,6 +77,12 @@ jobs:
           security find-identity -v -p codesigning "$KEYCHAIN"
           rm -f "$RUNNER_TEMP/cert.p12"
 
+      - name: Prepare bundled runtime
+        working-directory: packages/desktop
+        run: |
+          rm -rf resources/runtime
+          npm run prepare:runtime -- --platform=darwin --arch=${{ matrix.arch }}
+
       - name: Build macOS package
         working-directory: packages/desktop
         env:

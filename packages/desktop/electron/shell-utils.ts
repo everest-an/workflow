@@ -4,6 +4,12 @@ import path from 'path';
 import {
   getGatewayPort as getGatewayPortShared,
 } from './openclaw-config';
+import {
+  getBundledNodeDir,
+  getBundledNodePath,
+  getBundledOpenClawDir,
+  getBundledRuntimeRoot,
+} from './bundled-runtime';
 
 export function createShellUtils(options: { home: string; app: any }) {
   const { home, app } = options;
@@ -70,6 +76,12 @@ export function createShellUtils(options: { home: string; app: any }) {
     const base = process.env.PATH || '';
     const extras: string[] = [];
 
+    // Self-contained runtime wins over any system Node/OpenClaw install.
+    const bundledNodeDir = getBundledNodeDir();
+    if (bundledNodeDir) extras.push(bundledNodeDir);
+    const bundledRoot = getBundledRuntimeRoot();
+    if (bundledRoot) extras.push(path.join(bundledRoot, 'openclaw', 'node_modules', '.bin'));
+
     if (process.platform === 'darwin' || process.platform === 'linux') {
       extras.push(
         `${home}/.npm-global/bin`,
@@ -124,6 +136,9 @@ export function createShellUtils(options: { home: string; app: any }) {
   }
 
   function findNodeExecutable() {
+    const bundledNode = getBundledNodePath();
+    if (bundledNode) return bundledNode;
+
     const executableName = process.platform === 'win32' ? 'node.exe' : 'node';
     const pathEntries = (getEnhancedPath() || '').split(path.delimiter).filter(Boolean);
 
@@ -187,6 +202,8 @@ export function createShellUtils(options: { home: string; app: any }) {
     // (which on Windows frequently times out in the 5s budget, causing runSpawn to
     // fall back to the bare .cmd shim that lacks --stack-size → AJV stack overflow).
     const knownRoots: string[] = [];
+    const bundledOpenClaw = getBundledOpenClawDir();
+    if (bundledOpenClaw) knownRoots.push(bundledOpenClaw);
     if (process.platform === 'win32') {
       const appdata = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
       const localappdata = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
@@ -585,11 +602,14 @@ export function createShellUtils(options: { home: string; app: any }) {
   }
 
   function getBundledNpmBin(binName: 'npx' | 'npm') {
+    const bundledRoot = getBundledRuntimeRoot();
     const candidates = [
+      bundledRoot ? path.join(bundledRoot, 'node', 'node_modules', 'npm', 'bin', `${binName}-cli.js`) : '',
+      bundledRoot ? path.join(bundledRoot, 'node', 'lib', 'node_modules', 'npm', 'bin', `${binName}-cli.js`) : '',
       path.join(app.getPath('exe'), '..', '..', 'resources', 'app.asar.unpacked', 'node_modules', 'npm', 'bin', `${binName}-cli.js`),
       path.join(app.getAppPath(), 'node_modules', 'npm', 'bin', `${binName}-cli.js`),
       path.join(__dirname, '..', 'node_modules', 'npm', 'bin', `${binName}-cli.js`),
-    ];
+    ].filter(Boolean);
     return candidates.find(p => fs.existsSync(p)) || null;
   }
 
