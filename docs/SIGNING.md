@@ -4,19 +4,15 @@
 
 ## 0. 验证记录（2026-12-14）
 
-- **Windows**：`WorkFlow-0.5.0-x64.exe` 已用 Certum 证书签名，`signtool verify /pa` 通过；主程序 `WorkFlow.exe` 签名也通过。
-  - 安装包：`E:\workflow\packages\desktop\release\WorkFlow-0.5.0-x64.exe`
-  - 大小：91,952,448 bytes
-  - 复制件：`E:\workflow\deliverables\windows\WorkFlow-0.5.0-x64-signed.exe`
-  - 签名主体：`Shenzhen San Ti An Yuan Technology Co., Ltd.`
-- **macOS**：arm64 + x64 均已签名、公证、staple 校验通过。
-  - 构建 run：`everest-an/hypercode` #49177376531
-  - 证书身份：`Developer ID Application: Shenzhen Sansi Dark Source Technology Co., Ltd`
-  - 产物：`WorkFlow-0.5.0-arm64.dmg`、`WorkFlow-0.5.0-x64.dmg`（workflow artifact `workflow-macos-signed-157`）
-  - 本地副本：`E:\workflow\deliverables\mac-signed\files\`
-  - 注意：本次 `latest-mac.yml` 是 x64-only（第二次构建覆盖），自动更新前要合并 arm64/x64 两条；只做 DMG 直接分发不受影响。
-  - 本次 Mac 包从 `main` 构建，`package.json` 的 author 变更尚未提交；正式发布前提交后重打一次。
-- 两套签名都只解决“能安装、不被系统拦截”，**不解决首次运行还要装 Node/OpenClaw 的问题**；自包含运行时仍是 P0。
+- **Windows 自包含包**：`WorkFlow-0.5.0-x64.exe`，312,712,064 bytes，已签名；内置 Node 24.24.0 + OpenClaw 2026.12.10 + memory plugin 0.6.16。静默安装验证 runtime 文件齐全。
+  - 路径：`E:\workflow\packages\desktop\release\WorkFlow-0.5.0-x64.exe`
+  - 复制件：`E:\workflow\deliverables\windows\WorkFlow-0.5.0-x64-selfcontained-signed.exe`
+- **macOS 自包含包**：HyperCode CI run `49220478479`，arm64/x64 均签名、公证、staple 通过，且 `afterPack` 已把 runtime 复制进 app。
+  - Artifact：`workflow-macos-signed-161`（405,620,730 bytes）
+  - 下载：`gh run download 49220478479 -R everest-an/hypercode -n workflow-macos-signed-161`
+  - 说明：WorkFlow 仓库的 macOS workflow 当前会被 GitHub 立即取消（runner/账单限制），所以自包含 Mac 包走 HyperCode CI。
+- **Windows/macOS 签名**：Windows 用 Certum Certum Code Signing 2021 CA；macOS 用 Developer ID Application: Shenzhen Sansi Dark Source Technology Co., Ltd (YSVQQ3T73G)。
+- 两套签名都只解决“能安装、不被系统拦截”；自包含运行时已解决 Node/OpenClaw 首次安装问题，但本地模型 llama.cpp/权重仍走外网下载。
 
 ## 1. Windows（当前机器）
 
