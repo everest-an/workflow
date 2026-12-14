@@ -1265,6 +1265,15 @@ async function ensureNodeHostReady(send?: (ch: string, data: any) => void): Prom
 }
 
 async function startGatewayWithRepair(send?: (ch: string, data: any) => void): Promise<{ ok: boolean; error?: string }> {
+  // Migrate legacy exec approvals before OpenClaw starts its own state
+  // migrations; otherwise the two stores conflict and client-credential
+  // migration is blocked ("backed-up migration custody").
+  try {
+    migrateLegacyExecApprovals(HOME);
+  } catch (err: any) {
+    console.warn('[openclaw] exec approvals migration skipped:', err?.message || err);
+  }
+
   const isAuthGatedGatewayStatus = (output: string | null | undefined): boolean => {
     const lower = String(output || '').toLowerCase();
     return lower.includes('device-required')
