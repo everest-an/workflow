@@ -27,11 +27,12 @@
 - 内置 OpenClaw **2026.12.10** + 生产依赖
 - 内置 `@awareness-sdk/openclaw-memory` **0.6.16**
 - `shell-utils` / setup handlers 优先使用内置运行时；`setup:install-nodejs`、`setup:install-openclaw`、`setup:install-plugin` 命中内置时直接返回，不再下载/提权
-- 新安装包：`WorkFlow-0.5.0-x64.exe`，约 **298 MB**，已签名，`signtool verify /pa` 通过
+- 新安装包：`WorkFlow-0.5.0-x64.exe`，约 **312.7 MB**（298 MiB），已签名，`signtool verify /pa` 通过
+- 静默安装到 `E:\workflow\test-install` 验证：`node.exe`、`openclaw.mjs`、`openclaw-memory/package.json` 均在
 - 打包钩子：`scripts/after-pack.cjs`（`extraResources` 对大目录会漏拷，改为 afterPack 显式复制）
 - 构建脚本：`scripts/prepare-bundled-runtime.mjs`（构建期联网，运行期不联网）
 
-macOS 的 `workflow-package-macos-signed.yml` 已加入按 arch 准备 `darwin-arm64` / `darwin-x64` 运行时的步骤；下次签名构建会带上内置运行时。
+macOS 的 `workflow-package-macos-signed.yml` 已加入按 arch 准备 `darwin-arm64` / `darwin-x64` 运行时的步骤；2026-12-14 run `49220478479` 已成功产出带内置运行时的 arm64/x64 DMG（签名+公证+staple 通过）。
 
 仍未完成：
 
