@@ -26,5 +26,5 @@ packages/desktop/channel-login-flow.js
 packages/desktop/.tmp-source-map-index.json
 packages/desktop/resources/runtime/
 deliverables/
-release-test/
+release-test*/
 .mcp.json
