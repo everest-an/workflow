@@ -135,15 +135,14 @@ Zero LLM calls. Hybrid BM25+Vector retrieval. [Full benchmark details →](https
 
 ### Option 1: Desktop App (Recommended)
 
-Download from [awareness.market](https://awareness.market/) or [Releases](https://github.com/everest-an/workflow/releases):
+Download from [awareness.market/download](https://awareness.market/download) or [GitHub Releases v0.5.1](https://github.com/everest-an/workflow/releases/tag/v0.5.1):
 
 | Platform | Download |
 |---|---|
-| **macOS** | `WorkFlow.dmg` |
-| **Windows** | `WorkFlow.Setup.exe` |
-| **Linux** | `WorkFlow.AppImage` |
+| **Windows** | [WorkFlow-0.5.1-x64.exe](https://github.com/everest-an/workflow/releases/download/v0.5.1/WorkFlow-0.5.1-x64.exe) |
+| **macOS** | [Download page](https://awareness.market/download) (signed build) |
 
-Double-click to install. No terminal required.
+Windows 0.5.1 is self-contained (bundled Node + OpenClaw + memory plugin), includes the WorkFlow Recorder and the terminal/window lifecycle fixes. Double-click to install. No terminal required.
 
 ### Option 2: CLI (Advanced)
 
