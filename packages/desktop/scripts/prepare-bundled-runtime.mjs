@@ -138,14 +138,9 @@ async function main() {
   if (!fs.existsSync(path.join(pluginPrefix, 'package.json'))) {
     throw new Error('memory plugin package.json missing after extract');
   }
-  run(npm, [
-    'install',
-    '--prefix', pluginPrefix,
-    '--omit=dev',
-    '--no-audit',
-    '--no-fund',
-    '--no-progress',
-  ], { cwd: pluginPrefix });
+  // The plugin only imports Node built-ins (fs/path); its MCP SDK peer is
+  // provided by OpenClaw's own dependency tree. Installing it standalone
+  // triggers an npm arborist crash on macOS, so keep the packed package as-is.
 
   // 4. Manifest
   fs.writeFileSync(path.join(runtimeRoot, 'manifest.json'), JSON.stringify({
