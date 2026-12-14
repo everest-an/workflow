@@ -71,6 +71,8 @@ import {
   writeRuntimePreferences,
 } from './runtime-preferences';
 import { createShellUtils } from './shell-utils';
+import { getBundledNodePath, getBundledOpenClawDir } from './bundled-runtime';
+import { installHiddenConsolePatch } from './console-hide';
 import { isGatewayRunningOutput, getAgentWorkspaceDir, hasExplicitExecApprovalConfig, writeDesktopExecApprovalDefaults, migrateLegacyExecApprovals, patchGatewayCmdStackSize, migrateLegacyAgentDefaultModels } from './openclaw-config';
 import { dedupedChannelsList, killAllActiveLogins, killAllOrphanProcesses, killAllStaleChannelOps, detectRunningChannelLoginWorkers, getTrackedLoginPid, killOrphanWorkerForChannel } from './openclaw-process-guard';
 import { resolveDashboardUrl } from './openclaw-dashboard';
@@ -89,6 +91,23 @@ import {
   stripRedactedValues,
 } from './desktop-openclaw-config';
 import { readJsonFileWithBom, repairKnownInvalidOpenClawJsonText, restoreConfigFromBackupIfNeeded, restoreInvalidJsonFromBackupIfNeeded, safeWriteJsonFile } from './json-file';
+
+// Must run before any OpenClaw/npm/daemon child is spawned.
+try {
+  installHiddenConsolePatch();
+} catch (err: any) {
+  console.warn('[desktop] hidden-console patch failed (non-fatal):', err?.message || err);
+}
+
+// Never let a background failure pop a modal Electron error dialog over the
+// user's work. Log it and keep the app alive; the UI/health monitor reports
+// actionable state separately.
+process.on('uncaughtException', (err) => {
+  console.error('[desktop] uncaught exception (suppressed):', err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[desktop] unhandled rejection (suppressed):', reason);
+});
 
 const DESKTOP_LEGACY_HOST_EXEC_MIGRATION_ID = 'desktop-legacy-host-exec-defaults-2026-04-04';
 
@@ -115,6 +134,8 @@ let upgradeInProgress = false;
 let legacyWindowsOpenClawSafeMode = false;
 let quitCleanupStarted = false;
 let quitCleanupDone = false;
+let nodeHostRepairScheduled = false;
+let channelReconnectStarted = false;
 
 const GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS = 60_000;
 const GATEWAY_REPAIR_KICKOFF_COOLDOWN_MS = 60000;
@@ -581,17 +602,32 @@ async function isOpenClawGatewayPid(pid: number): Promise<boolean> {
  * These arise from crashed/interrupted upgrades or dual-start race conditions.
  *
  * Safety rails:
+ *   - Never kill a gateway younger than 3 minutes: OpenClaw 2026.12 performs
+ *     state migrations (60-120 s) before binding, and killing it mid-migration
+ *     leaves a stale gateway.state.lock that blocks the next start.
  *   - Never kill the PID currently owning port 18789 (that's the real gateway).
  *   - Double-check the PID's cmdline contains the openclaw path before SIGKILL.
  *   - Skip our own process.
  */
+function parsePsElapsedSeconds(raw: string): number | null {
+  const text = (raw || '').trim();
+  if (!text) return null;
+  const m = text.match(/^(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)$/);
+  if (!m) return null;
+  const days = Number(m[1] || 0);
+  const hours = Number(m[2] || 0);
+  const minutes = Number(m[3] || 0);
+  const seconds = Number(m[4] || 0);
+  return (((days * 24) + hours) * 60 + minutes) * 60 + seconds;
+}
+
 async function killZombieGatewayProcesses(): Promise<number[]> {
   const portOwner = await getGatewayPortOwnerPid();
   let pids: number[] = [];
   try {
     if (process.platform === 'win32') {
       const output = await readShellOutputAsync(
-        'powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match \'openclaw.*(dist[\\\\/]index\\.js|openclaw\\.mjs).*gateway\' } | Select-Object -ExpandProperty ProcessId" 2>NUL',
+        'powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match \'openclaw.*(dist[\\\\/]index\\.js|openclaw\\.mjs).*gateway\' -and $_.CreationDate -lt (Get-Date).AddMinutes(-3) } | Select-Object -ExpandProperty ProcessId" 2>NUL',
         8000,
       );
       pids = (output || '').split(/\r?\n/).map(s => parseInt(s.trim(), 10)).filter(n => Number.isFinite(n) && n > 0);
@@ -623,6 +659,14 @@ async function killZombieGatewayProcesses(): Promise<number[]> {
   for (const pid of zombies) {
     // Safety: confirm it really is an OpenClaw gateway process before SIGKILL.
     if (!(await isOpenClawGatewayPid(pid))) continue;
+    if (process.platform !== 'win32') {
+      const etime = await readShellOutputAsync(`ps -p ${pid} -o etime= 2>/dev/null || true`, 3000);
+      const elapsed = parsePsElapsedSeconds(etime || '');
+      if (elapsed !== null && elapsed < 180) {
+        console.log(`[gateway] Skipping young gateway pid=${pid} (${elapsed}s); it may still be migrating state`);
+        continue;
+      }
+    }
     try {
       if (process.platform === 'win32') {
         await readShellOutputAsync(`taskkill /F /PID ${pid} 2>NUL`, 5000);
@@ -894,6 +938,48 @@ async function ensureLocalDaemonReadyForRuntime(send?: (ch: string, data: any) =
   }
 }
 
+let memoryDaemonPostGatewayStarted = false;
+
+/**
+ * Start the memory daemon only after the Gateway is ready.
+ *
+ * Starting the daemon in parallel with the Gateway made them contend for the
+ * OpenClaw state database: the daemon's embedded agent took the state owner
+ * lease, and the Gateway waited minutes for it to clear. Gateway first, daemon
+ * second removes that conflict; the memory plugin retries localUrl until the
+ * daemon is up.
+ */
+async function startMemoryDaemonAfterGateway(send?: (ch: string, data: any) => void): Promise<void> {
+  if (memoryDaemonPostGatewayStarted) return;
+  memoryDaemonPostGatewayStarted = true;
+  try {
+    const ok = await ensureLocalDaemonReadyForRuntime(send);
+    if (!ok) {
+      console.warn('[startup] memory daemon did not become ready; memory tools may be limited');
+      if (!daemonWatchdog.isRunning()) daemonWatchdog.startDaemonWatchdog();
+      return;
+    }
+    const persisted = readActiveWorkspace(HOME);
+    const target = persisted && persisted.trim() ? persisted : path.join(HOME, '.openclaw');
+    const result = await switchDaemonWorkspace(target);
+    if (result.ok) {
+      setMemoryClientProjectDir(target);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('workspace:changed', {
+          path: persisted || null,
+          daemonProjectDir: target,
+          daemonSwitched: true,
+          daemonError: null,
+        });
+      }
+    }
+    if (!daemonWatchdog.isRunning()) daemonWatchdog.startDaemonWatchdog();
+  } catch (err: any) {
+    console.warn('[startup] memory daemon background start failed:', err?.message || err);
+    if (!daemonWatchdog.isRunning()) daemonWatchdog.startDaemonWatchdog();
+  }
+}
+
 function startGatewayRepairInBackground(send?: (ch: string, data: any) => void) {
   if (gatewayRepairPromise) return gatewayRepairPromise;
   if (Date.now() < gatewayStartBlockedUntil) {
@@ -936,7 +1022,7 @@ async function runGatewayHealthTick() {
     const reachable = await tcpProbeGatewayPort();
     const result = gatewayHealthMonitor.tick({
       gatewayReachable: reachable,
-      gatewayRepairActive: !!gatewayRepairPromise,
+      gatewayRepairActive: !!gatewayRepairPromise || !!gatewayUserSessionChild,
       now: Date.now(),
     });
 
@@ -1007,6 +1093,38 @@ function scheduleNextGatewayHealthTick(delayMs: number) {
   }, delayMs);
 }
 
+let gatewayReady = false;
+const gatewayReadyTasks: Array<{ label: string; run: () => void }> = [];
+
+/**
+ * Defer optional, CLI-heavy work until the Gateway is actually serving. Running
+ * version checks, node-host installs, channels list and schema prefetch while
+ * the Gateway loads 80+ plugins made first start take 2+ minutes and created
+ * the "many OpenClaw processes" effect.
+ */
+function onGatewayReady(label: string, run: () => void): void {
+  if (gatewayReady) {
+    try { run(); } catch (err: any) {
+      console.warn(`[startup] post-gateway task ${label} failed:`, err?.message || err);
+    }
+    return;
+  }
+  gatewayReadyTasks.push({ label, run });
+}
+
+function markGatewayReady(): void {
+  if (gatewayReady) return;
+  gatewayReady = true;
+  while (gatewayReadyTasks.length > 0) {
+    const task = gatewayReadyTasks.shift()!;
+    try {
+      task.run();
+    } catch (err: any) {
+      console.warn(`[startup] post-gateway task ${task.label} failed:`, err?.message || err);
+    }
+  }
+}
+
 function startGatewayHealthMonitor() {
   if (gatewayHealthMonitorRunning) return;
   gatewayHealthMonitorRunning = true;
@@ -1033,7 +1151,9 @@ async function startGatewayInUserSession(send?: (ch: string, data: any) => void)
 async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => void): Promise<{ ok: boolean; error?: string }> {
   send?.('chat:status', { type: 'gateway', message: 'Starting temporary Gateway...' });
 
-  const launchRecently = (Date.now() - gatewayUserSessionLastLaunchAt) < GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS;
+  const isTrackedChildAlive = () => !!gatewayUserSessionChild && gatewayUserSessionChild.exitCode === null;
+  const launchRecently = isTrackedChildAlive()
+    && (Date.now() - gatewayUserSessionLastLaunchAt) < GATEWAY_USER_SESSION_RELAUNCH_COOLDOWN_MS;
 
   // Before spawning, check if a gateway process is already running (e.g. from
   // Windows Scheduled Task, a previous app session, or Doctor auto-fix).
@@ -1054,8 +1174,16 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
     try {
       const gatewayPids = await findPrebindingGatewayPids(process.platform, readShellOutputAsync, process.pid);
       if (gatewayPids.length > 0) {
-        console.log(`[gateway] Found ${gatewayPids.length} gateway process(es) still loading plugins (PIDs: ${gatewayPids.join(',')}), waiting instead of spawning a new one`);
-        existingGateway = true;
+        // A gateway older than 3 minutes that still hasn't bound the port is
+        // stuck (e.g. an older build left it waiting on a stale state lease).
+        // killZombieGatewayProcesses only targets processes older than 3 min.
+        const stuckKilled = await killZombieGatewayProcesses();
+        if (stuckKilled.length === 0) {
+          console.log(`[gateway] Found ${gatewayPids.length} gateway process(es) still loading plugins (PIDs: ${gatewayPids.join(',')}), waiting instead of spawning a new one`);
+          existingGateway = true;
+        } else {
+          console.warn(`[gateway] Removed ${stuckKilled.length} stuck gateway process(es) older than 3 minutes`);
+        }
       }
     } catch {
       // Non-fatal: fall through to normal spawn logic
@@ -1077,6 +1205,7 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
     }
   }
 
+  let spawnedAChild = false;
   try {
     if (process.platform === 'win32') {
       // Guard against global OpenClaw removal: avoid `start ... openclaw` popup.
@@ -1093,10 +1222,13 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
         // Spawn OpenClaw directly to avoid creating visible cmd.exe /K windows on Windows.
         const child = runSpawn('openclaw', ['gateway', 'run', '--force', '--allow-unconfigured'], {
           cwd: HOME,
-          detached: true,
+          // On Windows detached:true creates a new console window; unref() is
+          // enough to let the Gateway outlive this handler.
+          detached: process.platform !== 'win32',
           windowsHide: true,
           stdio: 'ignore',
         });
+        spawnedAChild = true;
         gatewayUserSessionChild = child;
         child.once('exit', () => {
           if (gatewayUserSessionChild === child) gatewayUserSessionChild = null;
@@ -1112,6 +1244,7 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
           windowsHide: true,
           stdio: 'ignore',
         });
+        spawnedAChild = true;
         gatewayUserSessionChild = child;
         child.once('exit', () => {
           if (gatewayUserSessionChild === child) gatewayUserSessionChild = null;
@@ -1136,21 +1269,28 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
     req.on('timeout', () => { req.destroy(); resolve(false); });
   });
 
-  // Wait up to 90 seconds for Gateway to become ready (plugin loading takes 30-60s on Windows).
-  // Use fast HTTP probe instead of CLI snapshot to avoid double plugin-load delay.
+  // Wait up to 120 seconds for Gateway to become ready. OpenClaw 2026.12 runs
+  // state migrations and loads 80+ plugins before binding the port; measured
+  // 65 s on this machine, so an early "port closed" bail can kill a healthy
+  // gateway mid-migration and leave a stale gateway.state.lock.
   let consecutivePortClosed = 0;
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 60; i++) {
     await sleep(2000);
     send?.('chat:status', { type: 'gateway', message: `Waiting for Gateway to load plugins... (${i * 2}s)` });
+    // If the child we spawned exited, stop waiting immediately.
+    if (spawnedAChild && !isTrackedChildAlive()) {
+      console.warn('[gateway] Gateway process exited during plugin load');
+      send?.('chat:status', { type: 'gateway', message: 'Gateway process exited unexpectedly, retrying...' });
+      break;
+    }
     // Fast pre-filter: skip HTTP probe when port isn't listening yet (~10ms check)
     if (!(await tcpProbeGatewayPort())) {
       consecutivePortClosed++;
-      // If port has been closed for 45+ seconds after we spawned, the process
-      // likely crashed during plugin loading.  Bail early instead of waiting
-      // the full 90 s, so the caller can attempt a different recovery strategy.
-      // OpenClaw 2026.10+ can need 20-40 s of plugin loading on slower machines.
-      if (consecutivePortClosed >= 23 && !launchRecently) {
-        console.warn('[gateway] Port closed for 20s after spawn — Gateway likely crashed during plugin load');
+      // An external gateway (not spawned by us) has stayed in the prebinding
+      // state for 90 s: stop waiting so the caller can run its recovery path.
+      // Never bail while our own child is alive and still migrating.
+      if (!spawnedAChild && consecutivePortClosed >= 45) {
+        console.warn('[gateway] No Gateway listener after 90s (external process)');
         send?.('chat:status', { type: 'gateway', message: 'Gateway process exited unexpectedly, retrying...' });
         break;
       }
@@ -1169,6 +1309,19 @@ async function startGatewayInUserSessionImpl(send?: (ch: string, data: any) => v
         return { ok: true };
       }
     }
+  }
+
+  if (spawnedAChild && isTrackedChildAlive()) {
+    // The Gateway is alive but still migrating/loading after 120 s. Do not
+    // fall through to the service-install path: that would spawn a second
+    // Gateway against the same state database. Let the health monitor keep
+    // observing it instead.
+    console.warn('[gateway] Gateway process is still starting after 120s; keeping it alive');
+    send?.('chat:status', { type: 'gateway', message: 'Gateway is still starting; first message may take longer...' });
+    if (process.platform === 'win32') {
+      writeRuntimePreferences({ ...readRuntimePreferences(), preferUserSessionGateway: true, gatewayHasStackSize: true });
+    }
+    return { ok: true };
   }
 
   if (process.platform === 'win32') {
@@ -1240,7 +1393,7 @@ async function ensureNodeHostReady(send?: (ch: string, data: any) => void): Prom
           // Start node host in background (fire-and-forget)
           const child = runSpawn('openclaw', ['node', 'run'], {
             cwd: HOME,
-            detached: true,
+            detached: process.platform !== 'win32',
             windowsHide: true,
             stdio: 'ignore',
           });
@@ -1264,7 +1417,44 @@ async function ensureNodeHostReady(send?: (ch: string, data: any) => void): Prom
   }
 }
 
+function getRuntimeResourcePath(name: string): string | null {
+  const candidates = [
+    process.resourcesPath ? path.join(process.resourcesPath, 'runtime', name) : '',
+    path.join(__dirname, '..', 'resources', name),
+  ].filter(Boolean);
+  return candidates.find((candidate) => {
+    try { return fs.existsSync(candidate); } catch { return false; }
+  }) || null;
+}
+
+/**
+ * Remove a stale Gateway state lease left by a force-killed Gateway. Without
+ * this, OpenClaw's next Gateway waits for the lease TTL (measured ~146 s in
+ * process.bootstrap) before it can even start loading plugins.
+ */
+async function recoverStaleGatewayLock(): Promise<void> {
+  const node = getBundledNodePath();
+  const openclawDir = getBundledOpenClawDir();
+  const helper = getRuntimeResourcePath('recover-gateway-lock.mjs');
+  if (!node || !openclawDir || !helper) return;
+  const dist = path.join(openclawDir, 'dist');
+  if (!fs.existsSync(dist)) return;
+  try {
+    const output = await runSpawnAsync(node, [helper, dist], 20000);
+    const text = String(output || '').trim();
+    if (text && !text.includes('no-lock') && !text.includes('no-recovery-module')
+      && !text.includes('recovery-skipped') && !text.includes('no-recovery-exports')) {
+      console.log('[gateway] stale lock recovered:', text);
+    }
+  } catch (err: any) {
+    console.warn('[gateway] stale lock recovery skipped:', err?.message || err);
+  }
+}
+
 async function startGatewayWithRepair(send?: (ch: string, data: any) => void): Promise<{ ok: boolean; error?: string }> {
+  // Clear a dead Gateway lease before taking the slow state-migration path.
+  await recoverStaleGatewayLock();
+
   // Migrate legacy exec approvals before OpenClaw starts its own state
   // migrations; otherwise the two stores conflict and client-credential
   // migration is blocked ("backed-up migration custody").
@@ -1286,15 +1476,6 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
     'Local Gateway is running, but this device needs local authorization. Please open Settings → Gateway and approve local access, then retry.';
 
   repairOpenClawConfigFile();
-
-  // Windows: ensure node host is ready before Gateway startup.
-  // This fixes "local helper runtime" errors on fresh installations.
-  if (process.platform === 'win32') {
-    const nodeHostResult = await ensureNodeHostReady(send);
-    if (nodeHostResult.repaired) {
-      console.log('[gateway] Node host was repaired before Gateway startup');
-    }
-  }
 
   // Fast path: HTTP probe avoids the 15-30s CLI plugin preload when the
   // gateway is already up. OpenClaw loads all plugins on every CLI call.
@@ -1345,28 +1526,29 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
     statusOutput = await readShellOutputAsync('openclaw gateway status 2>&1', 15000);
     if (isGatewayRunningOutput(statusOutput)) return { ok: true };
   } else {
-    // Windows: extra HTTP probes to compensate for skipped CLI check.
-    // Gateway plugin loading can take 15-30s; probe every 3s up to 5 times.
-    for (let i = 0; i < 5; i++) {
-      await sleep(3000);
-      if (await httpProbe()) return { ok: true };
+    // Windows: only wait when something actually owns the port. A cold start
+    // has no listener, so probing for 15 s just delays the spawn.
+    const ownerPid = await getGatewayPortOwnerPid();
+    if (ownerPid) {
+      for (let i = 0; i < 5; i++) {
+        await sleep(3000);
+        if (await httpProbe()) return { ok: true };
+      }
     }
   }
 
   const emit = (message: string) => send?.('chat:status', { type: 'gateway', message });
 
-  // Windows stale-listener recovery: port may stay occupied by a dead/half-ready
-  // gateway process (busy port + runtime stopped + rpc timeout). Clear it before
-  // normal start/install attempts so auto-start does not enter a retry loop.
+  // Windows stale-listener recovery: a port owner that did not answer any of
+  // the HTTP probes above is stale. Use netstat + taskkill instead of
+  // `openclaw gateway status` (that CLI loads every plugin and was adding
+  // 15-25 s + a 500 MB process to every launch).
   if (process.platform === 'win32') {
-    const snapshot = await readGatewayStatusSnapshot();
-    const looksStaleBusy = snapshot?.service?.runtime?.status !== 'running'
-      && snapshot?.port?.status === 'busy'
-      && !snapshot?.rpc?.ok;
-    if (looksStaleBusy) {
+    const ownerPid = await getGatewayPortOwnerPid();
+    if (ownerPid) {
       emit('Clearing stale Gateway listener...');
       try {
-        await runAsync('openclaw gateway stop 2>&1', 15000);
+        await readShellOutputAsync(`taskkill /F /T /PID ${ownerPid} 2>NUL`, 5000);
       } catch {
         // Best-effort only; start/install logic below still runs.
       }
@@ -1374,18 +1556,14 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
     }
   }
 
-  if (process.platform === 'win32') {
-    await ensureLocalDaemonReadyForRuntime(send);
-  }
-
   // On Windows, always prefer user-session gateway. The scheduled task path
   // spawns a child process we can't control (no --stack-size flag), causing
   // AJV stack overflow on plugin load. User session mode uses runSpawn which
   // now includes --stack-size=8192.
   if (process.platform === 'win32') {
-    // Re-probe: the previous CLI check + stale recovery + daemon bootstrap took
-    // 15-45s — long enough for a scheduled-task gateway to finish plugin loading.
-    // A quick HTTP probe here avoids spawning a redundant second instance.
+    // Re-probe: the daemon bootstrap now runs in parallel, but a scheduled-task
+    // gateway may still be finishing plugin loading. A quick HTTP probe avoids
+    // spawning a redundant second instance.
     if (await httpProbe()) return { ok: true };
 
     emit('Starting Gateway in your Windows session...');
@@ -1509,9 +1687,8 @@ async function startGatewayWithRepair(send?: (ch: string, data: any) => void): P
 
   // Poll with HTTP probe instead of CLI (each CLI call loads all plugins = ~500 MB).
   // Backoff: 2s×3, 3s×3 = ~15s max — enough for gateway to finish plugin loading.
-  for (let i = 0; i < 6; i++) {
-    const delay = i < 3 ? 2000 : 3000;
-    await sleep(delay);
+  for (let i = 0; i < 30; i++) {
+    await sleep(2000);
     if (await httpProbe()) {
       emit('Gateway started');
       return { ok: true };
@@ -2497,6 +2674,8 @@ const CHANNELS_NEEDING_LOGIN_WORKER: Set<string> = new Set([
 ]);
 
 async function autoReconnectChannelWorkers(): Promise<void> {
+  if (channelReconnectStarted) return;
+  channelReconnectStarted = true;
   try {
     const configPath = path.join(HOME, '.openclaw', 'openclaw.json');
     if (!fs.existsSync(configPath)) return;
@@ -2611,9 +2790,25 @@ app.whenReady().then(async () => {
   // 2026.3.8, openclaw#58620). Fire-and-forget so we don't block startup.
   // Non-blocking: typically <200ms for the detection, repair (if needed)
   // runs asynchronously and completes in 5-15s.
-  maybeRepairGatewayVersionMismatch().catch((err) => {
-    console.warn('[gateway-version] Auto-repair skipped:', err?.message || err);
+  // These tasks load the OpenClaw CLI (all plugins, ~500 MB each). Running
+  // them while the Gateway is still loading made first start take minutes.
+  onGatewayReady('gateway-version-check', () => {
+    maybeRepairGatewayVersionMismatch().catch((err) => {
+      console.warn('[gateway-version] Auto-repair skipped:', err?.message || err);
+    });
   });
+
+  if (process.platform === 'win32') {
+    onGatewayReady('node-host-repair', () => {
+      if (nodeHostRepairScheduled) return;
+      nodeHostRepairScheduled = true;
+      void ensureNodeHostReady()
+        .then((nodeHostResult) => {
+          if (nodeHostResult.repaired) console.log('[gateway] Node host repaired after Gateway ready');
+        })
+        .catch((err: any) => console.warn('[node-host] background repair failed:', err?.message || err));
+    });
+  }
 
   // Self-heal the OpenClaw `main` agent if it has degraded into a skeleton entry
   // (no workspace / agentDir). This is the default agent that every channel binding
@@ -2670,17 +2865,6 @@ app.whenReady().then(async () => {
   // have the AJV stack overflow fix.  Must run before any gateway start attempt.
   if (process.platform === 'win32') {
     patchGatewayCmdStackSize(HOME);
-  }
-
-  // Reset the gatewayHasStackSize flag on every app launch.  The Windows
-  // scheduled task may have started a new gateway (without --stack-size)
-  // since we last ran.  Clearing the flag forces startGatewayWithRepair to
-  // verify once per session and restart the gateway if needed.
-  if (process.platform === 'win32') {
-    const prefs = readRuntimePreferences();
-    if (prefs.gatewayHasStackSize) {
-      writeRuntimePreferences({ ...prefs, gatewayHasStackSize: false });
-    }
   }
 
   createWindow();
@@ -2771,9 +2955,14 @@ app.whenReady().then(async () => {
         }, 8000);
       }
 
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 24; attempt++) {
         try {
           if (await tcpProbeGatewayPort()) {
+            // Port is bound: the Gateway owns the OpenClaw state now. Safe to
+            // start the memory daemon without state-lock contention.
+            void startMemoryDaemonAfterGateway((ch, data) => {
+              if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(ch, data);
+            });
             await getGatewayWs();
             if (gatewayWsClient?.isConnected) {
               console.log('[startup] Gateway WS pre-warm connected on attempt', attempt + 1);
@@ -2781,6 +2970,19 @@ app.whenReady().then(async () => {
               if (mainWindow?.webContents) {
                 mainWindow.webContents.send('gateway:status-update', { running: true });
               }
+              // Only spawn persistent channel workers once the Gateway has had
+              // time to finish plugin loading. Starting them immediately after
+              // WS connect still hit OpenClaw's "plugin loading in progress"
+              // guard; 30 s lets the runtime settle.
+              setTimeout(() => {
+                void autoReconnectChannelWorkers().catch((err: any) => {
+                  console.warn('[startup] auto-reconnect failed (non-fatal):', err?.message || err);
+                });
+              }, 30_000);
+              void startMemoryDaemonAfterGateway((ch, data) => {
+                if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(ch, data);
+              });
+              markGatewayReady();
               return;
             }
           }
@@ -2797,12 +2999,15 @@ app.whenReady().then(async () => {
     })
     .catch((err) => {
       console.warn('[startup] Gateway pre-start failed (will retry on first chat):', err?.message || err);
+      void startMemoryDaemonAfterGateway((ch, data) => {
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(ch, data);
+      });
     });
 
-  // Start watchdog after a delay (give startup flow time to connect daemon first)
-  setTimeout(() => {
-    if (!daemonWatchdog.isRunning()) daemonWatchdog.startDaemonWatchdog();
-  }, 30_000);
+  // Start watchdog only after the memory daemon has been given its turn. The
+  // old 30 s timer could restart the daemon while the Gateway was still
+  // migrating state, recreating the state-lock contention.
+  // (started in startMemoryDaemonAfterGateway)
 
   // Run a lightweight gateway health monitor every 30s with staged self-healing.
   // This is complementary to chat-triggered repair: it catches idle-time failures.
@@ -2811,9 +3016,11 @@ app.whenReady().then(async () => {
   // Warm up the OpenClaw config schema cache in the background.
   // Runs after a 60 s delay so it doesn't compete with gateway / daemon startup.
   // By the time the user opens Settings → Web & Browser, the schema is usually ready.
-  setTimeout(() => {
-    prefetchSchema().catch(() => {});
-  }, 60_000);
+  onGatewayReady('schema-prefetch', () => {
+    setTimeout(() => {
+      prefetchSchema().catch(() => {});
+    }, 30_000);
+  });
 
   // Startup zombie cleanup — fire-and-forget. Kills any orphan
   // `openclaw.mjs channels|cron` processes left over from a previous app session
@@ -2829,20 +3036,17 @@ app.whenReady().then(async () => {
     console.warn('[startup] zombie cleanup failed (non-fatal):', err?.message || err);
   });
 
-  // Restart the bundled local model if the user enabled it previously. Delayed so
-  // it does not compete with Gateway startup for CPU/disk.
-  setTimeout(() => {
-    autoStartLocalModelIfConfigured();
-  }, 20_000);
+  // Restart the bundled local model only after the Gateway is ready; loading a
+  // local model during plugin init starves both.
+  onGatewayReady('local-model-autostart', () => {
+    setTimeout(() => {
+      autoStartLocalModelIfConfigured();
+    }, 30_000);
+  });
 
-  // Auto-reconnect channel workers for enabled channels (WeChat, WhatsApp, Signal)
-  // that need persistent `channels login` processes. Runs 45s after startup so
-  // the gateway has time to finish loading plugins and the zombie cleanup is done.
-  setTimeout(() => {
-    autoReconnectChannelWorkers().catch((err) => {
-      console.warn('[startup] auto-reconnect failed (non-fatal):', err?.message || err);
-    });
-  }, 45_000);
+  // Channel workers are started by the Gateway-ready branch above. Do not use
+  // a fixed 45 s timer: it ran while plugins were still loading and spawned
+  // workers that immediately exited with ECONNREFUSED.
 
   // Background pre-warm of `openclaw channels list`. This serves three purposes:
   //   1. Loads the 50MB+ OpenClaw JS bundle into the OS file cache so any
@@ -2855,13 +3059,15 @@ app.whenReady().then(async () => {
   // early enough that it usually finishes before the user clicks Channels.
   // Routed through dedupedChannelsList so any concurrent IPC call to channels list
   // (e.g. user opens Channels page during the warm-up) shares this same process.
-  setTimeout(() => {
-    dedupedChannelsList(async (cmd, timeoutMs) => {
-      try { return await runAsync(cmd, timeoutMs); } catch { return null; }
-    }, 60_000).catch((err) => {
-      console.warn('[startup] channels list pre-warm failed (non-fatal):', err?.message || err);
-    });
-  }, 25_000);
+  onGatewayReady('channels-list-prewarm', () => {
+    setTimeout(() => {
+      dedupedChannelsList(async (cmd, timeoutMs) => {
+        try { return await runAsync(cmd, timeoutMs); } catch { return null; }
+      }, 60_000).catch((err) => {
+        console.warn('[startup] channels list pre-warm failed (non-fatal):', err?.message || err);
+      });
+    }, 10_000);
+  });
 });
 
 app.on('second-instance', () => {

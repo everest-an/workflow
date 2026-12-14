@@ -10,6 +10,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { readJsonFileWithBom } from './json-file';
 import { getBundledNodePath, getBundledOpenClawDir } from './bundled-runtime';
+import { getHideConsolePreloadPath } from './console-hide';
 
 // --- Constants ---
 
@@ -269,7 +270,7 @@ function runOpenClawApprovalsSet(homedir: string, config: Record<string, unknown
       encoding: 'utf8',
       cwd: homedir,
       windowsHide: true,
-      timeout: 20_000,
+      timeout: 45_000,
     });
     return true;
   } catch {
@@ -722,16 +723,33 @@ export function patchGatewayCmdStackSize(homedir: string): void {
   try {
     const cmdPath = path.join(homedir, '.openclaw', 'gateway.cmd');
     if (!fs.existsSync(cmdPath)) return;
-    let content = fs.readFileSync(cmdPath, 'utf-8');
-    if (content.includes('--stack-size=')) return; // already patched
-    // Inject --stack-size=8192 right after the node.exe path
-    const patched = content.replace(
-      /("?[^"]*node\.exe"?)\s+((?:C:|%)[^\r\n]+)/gm,
-      '$1 --stack-size=8192 $2',
-    );
-    if (patched !== content) {
-      fs.writeFileSync(cmdPath, patched, 'utf-8');
-      console.log('[gateway] Patched gateway.cmd with --stack-size=8192');
+    const original = fs.readFileSync(cmdPath, 'utf-8');
+    let content = original;
+
+    // Inject --stack-size=8192 right after the node.exe path.
+    if (!content.includes('--stack-size=')) {
+      content = content.replace(
+        /("?[^"]*node\.exe"?)\s+((?:C:|%)[^\r\n]+)/gm,
+        '$1 --stack-size=8192 $2',
+      );
+    }
+
+    // The scheduled-task Gateway is launched outside WorkFlow's process tree,
+    // so it does not inherit NODE_OPTIONS. Persist the hidden-console preload
+    // in gateway.cmd so this gateway's npm/cmd children never flash either.
+    const preload = getHideConsolePreloadPath();
+    if (preload && !content.includes('hide-console.cjs')) {
+      const setLine = `set "NODE_OPTIONS=--require ""${preload}"" %NODE_OPTIONS%"\r\n`;
+      if (/^@echo off[^\r\n]*\r?\n/im.test(content)) {
+        content = content.replace(/^(@echo off[^\r\n]*\r?\n)/im, `$1${setLine}`);
+      } else {
+        content = setLine + content;
+      }
+    }
+
+    if (content !== original) {
+      fs.writeFileSync(cmdPath, content, 'utf-8');
+      console.log('[gateway] Patched gateway.cmd with --stack-size and hidden-console preload');
     }
   } catch (err: any) {
     console.warn('[gateway] Failed to patch gateway.cmd:', err?.message || err);

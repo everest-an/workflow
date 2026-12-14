@@ -27,4 +27,6 @@ packages/desktop/.tmp-source-map-index.json
 packages/desktop/resources/runtime/
 deliverables/
 release-test*/
+release-fast/
+release-latest/
 .mcp.json

@@ -129,8 +129,12 @@ export class GatewayClient extends EventEmitter {
   /** Mutex: if a connect() is already in-flight, new callers await the same promise. */
   private _connectInFlightPromise: Promise<void> | null = null;
 
-  private static readonly CLIENT_ID = 'openclaw-control-ui';
-  private static readonly CLIENT_MODE = 'ui';
+  // WorkFlow is a native backend operator, not the browser Control UI. Using
+  // the Control UI identity forces OpenClaw 2026.12's device-identity pairing,
+  // which the desktop app does not have; `gateway-client` + `backend` is the
+  // supported local-backend path and still gets operator scopes.
+  private static readonly CLIENT_ID = 'gateway-client';
+  private static readonly CLIENT_MODE = 'backend';
   private static readonly ROLE = 'operator';
   private static readonly READ_SCOPES = ['operator.read'];
   private static readonly WRITE_SCOPES = ['operator.admin', 'operator.write', 'operator.read'];
@@ -156,12 +160,14 @@ export class GatewayClient extends EventEmitter {
     const identity = loadDeviceIdentity();
     // OpenClaw local auth is stricter about loopback identity than hostname aliases.
     const url = `ws://${LOOPBACK_HOST}:${this.config.port}`;
-    const origin = `http://${LOOPBACK_HOST}:${this.config.port}`;
 
     return new Promise((resolve, reject) => {
       let handshakeSettled = false;
       try {
-        this.ws = new WebSocket(url, { headers: { Origin: origin } });
+        // No Origin header: the Gateway treats Origin-bearing clients as browser
+        // Control UI and requires device identity. A native backend client over
+        // loopback may use the shared token without pairing.
+        this.ws = new WebSocket(url);
       } catch (err) {
         return reject(new Error(`WebSocket creation failed: ${err}`));
       }
@@ -215,8 +221,11 @@ export class GatewayClient extends EventEmitter {
         // Wait briefly for challenge nonce, then send connect with device identity
         const sendConnect = () => {
           const connectParams: any = {
+            // OpenClaw 2026.12 requires protocol 4 for operator clients; older
+            // gateways (2026.9-2026.11) speak 3. Declare the full range so the
+            // gateway negotiates the highest supported version.
             minProtocol: 3,
-            maxProtocol: 3,
+            maxProtocol: 4,
             client: {
               id: GatewayClient.CLIENT_ID,
               version: '1.0.0',

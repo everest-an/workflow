@@ -10,6 +10,7 @@ import {
   getBundledOpenClawDir,
   getBundledRuntimeRoot,
 } from './bundled-runtime';
+import { withHiddenConsoleEnv } from './console-hide';
 
 export function createShellUtils(options: { home: string; app: any }) {
   const { home, app } = options;
@@ -63,13 +64,13 @@ export function createShellUtils(options: { home: string; app: any }) {
     if (process.platform !== 'win32') {
       return { ...process.env, PATH: resolvedPath, ...extra };
     }
-    return {
+    return withHiddenConsoleEnv({
       ...process.env,
       PATH: resolvedPath,
       PATHEXT: getWindowsPathext(),
       ComSpec: process.env.ComSpec || 'C:\\Windows\\System32\\cmd.exe',
       ...extra,
-    };
+    });
   }
 
   function getEnhancedPath(): string {

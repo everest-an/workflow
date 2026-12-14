@@ -7,16 +7,28 @@ const path = require('node:path');
  * exists, before signing and installer creation.
  */
 module.exports = async function afterPack(context) {
+  const resources = context.electronPlatformName === 'darwin'
+    ? path.join(context.appOutDir, 'Contents', 'Resources')
+    : path.join(context.appOutDir, 'resources');
+  const target = path.join(resources, 'runtime');
+  const preload = path.join(__dirname, '..', 'resources', 'hide-console.cjs');
+  const lockRecovery = path.join(__dirname, '..', 'resources', 'recover-gateway-lock.mjs');
+
+  if (process.env.WORKFLOW_SKIP_BUNDLED_RUNTIME === '1') {
+    console.log('[afterPack] WORKFLOW_SKIP_BUNDLED_RUNTIME=1; reusing existing runtime');
+    fs.mkdirSync(target, { recursive: true });
+    if (fs.existsSync(preload)) fs.copyFileSync(preload, path.join(target, 'hide-console.cjs'));
+    if (fs.existsSync(lockRecovery)) fs.copyFileSync(lockRecovery, path.join(target, 'recover-gateway-lock.mjs'));
+    return;
+  }
   const source = path.join(__dirname, '..', 'resources', 'runtime');
   if (!fs.existsSync(source)) {
     console.warn('[afterPack] no resources/runtime directory; skipping bundled runtime');
     return;
   }
-  const resources = context.electronPlatformName === 'darwin'
-    ? path.join(context.appOutDir, 'Contents', 'Resources')
-    : path.join(context.appOutDir, 'resources');
-  const target = path.join(resources, 'runtime');
   fs.rmSync(target, { recursive: true, force: true });
   fs.cpSync(source, target, { recursive: true, force: true });
+  if (fs.existsSync(preload)) fs.copyFileSync(preload, path.join(target, 'hide-console.cjs'));
+  if (fs.existsSync(lockRecovery)) fs.copyFileSync(lockRecovery, path.join(target, 'recover-gateway-lock.mjs'));
   console.log(`[afterPack] bundled runtime copied to ${target}`);
 };

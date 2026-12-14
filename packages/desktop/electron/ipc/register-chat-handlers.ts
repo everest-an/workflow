@@ -5,6 +5,7 @@ import path from 'path';
 import { ipcMain } from 'electron';
 import type { GatewayClient } from '../gateway-ws';
 import { getExecApprovalSettings, readAgentList } from '../openclaw-config';
+import { withHiddenConsoleEnv } from '../console-hide';
 
 // Extracted modules — pure copy/paste, no logic changes
 import type { ChatSendOptions, MemoryCapturePolicy } from './chat-types';
@@ -310,16 +311,16 @@ function maybeSelfHealGateway1006(
         env,
         stdio: 'ignore',
         windowsHide: true,
-        detached: true,
+        detached: process.platform !== 'win32',
       });
       // Detach so a slow restart does not keep the chat handler alive
       try { child.unref?.(); } catch { /* ignore */ }
     } else {
       const child = spawn('openclaw', ['gateway', 'restart'], {
-        env,
+        env: withHiddenConsoleEnv(env),
         stdio: 'ignore',
         windowsHide: true,
-        detached: true,
+        detached: process.platform !== 'win32',
         shell: process.platform === 'win32',
       });
       try { child.unref(); } catch { /* ignore */ }

@@ -270,7 +270,9 @@ async function startLocalDaemonDetachedInner(options: {
         };
 
     const child = options.runSpawn(command, args, {
-      detached: true,
+      // Windows: detached creates a console window and is not needed because
+      // unref() lets the daemon outlive the launcher.
+      detached: process.platform !== 'win32',
       stdio: 'ignore',
       cwd: homedir,
       env,

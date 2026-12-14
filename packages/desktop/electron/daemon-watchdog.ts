@@ -1,5 +1,6 @@
 import { spawn, execFileSync } from 'child_process';
 import path from 'path';
+import { withHiddenConsoleEnv } from './console-hide';
 
 const DAEMON_PORT = 37800;
 const BASE_INTERVAL_MS = 60_000;
@@ -136,15 +137,15 @@ export function createDaemonWatchdog(options: {
       const startCmd = `npx -y @awareness.market/local start --port ${DAEMON_PORT} --project ${projectDir} --background`;
       if (process.platform === 'win32') {
         spawn('cmd.exe', ['/d', '/c', startCmd], {
-          detached: true,
+          detached: false,
           stdio: 'ignore',
           windowsHide: true,
-          env: {
+          env: withHiddenConsoleEnv({
             ...process.env,
             PATH: options.getEnhancedPath(),
             PATHEXT: process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC',
             ComSpec: process.env.ComSpec || 'C:\\Windows\\System32\\cmd.exe',
-          },
+          }),
         }).unref();
       } else {
         spawn('/bin/bash', ['--norc', '--noprofile', '-c', `export PATH="${options.getEnhancedPath()}"; ${startCmd}`], { detached: true, stdio: 'ignore' }).unref();
