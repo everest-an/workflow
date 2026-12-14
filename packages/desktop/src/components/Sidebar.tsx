@@ -30,8 +30,8 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
         <img src={logoUrl} alt="WorkFlow" className="h-full w-full rounded-[0.8rem] object-cover" />
       </div>
 
-      <div className="mb-5 flex flex-col items-center gap-0.5">
-        <span className="text-[13px] font-semibold tracking-[0.12em] uppercase workflow-brand-text leading-none">WorkFlow</span>
+      <div className="mb-5 flex w-full flex-col items-center gap-0.5 px-1 text-center">
+        <span className="whitespace-nowrap text-[10px] font-semibold uppercase leading-none tracking-[0.06em] workflow-brand-text">WorkFlow</span>
       </div>
 
       {navItems.map(({ id, icon: Icon, i18nKey, englishLabel }) => {
