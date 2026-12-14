@@ -42,9 +42,9 @@ OpenClaw 的 CLI 每次启动都会加载全部插件，`node openclaw.mjs ...` 
 
 ## 3. 实测
 
-- 启动自包含包，观察 90 秒：
-  - 新出现 8 个 OpenClaw 相关进程（启动 CLI + WhatsApp worker + 1 个 daemon）
-  - 没有重复 npx daemon
+- 启动自包含包，观察 60 秒：
+  - 新出现 4 个 OpenClaw 相关进程（`channels list`、WhatsApp worker、2 个 worker 子进程）
+  - 没有重复 gateway，没有重复 npx daemon
   - 所有进程 `MainWindowTitle` 为空
 - 通过主进程 inspector 执行 `app.quit()`：
   - App 退出后 `openclaw` / `@awareness.market/local` 进程数为 **0**
