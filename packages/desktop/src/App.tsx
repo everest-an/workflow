@@ -5,6 +5,7 @@ import Memory from './pages/Memory';
 import Channels from './pages/Channels';
 import Models from './pages/Models';
 import Skills from './pages/Skills';
+import Recorder from './pages/Recorder';
 import Automation from './pages/Automation';
 import Agents from './pages/Agents';
 import Settings from './pages/Settings';
@@ -335,6 +336,7 @@ export default function App() {
             onOpenChannelChat={(channelId) => { setPendingChannelId(channelId); setCurrentPage('chat'); }} /></div>}
           {currentPage === 'models' && <div className="h-full overflow-y-auto"><Models /></div>}
           {currentPage === 'skills' && <div className="h-full overflow-y-auto"><Skills /></div>}
+          {currentPage === 'recorder' && <div className="h-full overflow-y-auto"><Recorder /></div>}
           {currentPage === 'automation' && <div className="h-full overflow-y-auto"><Automation /></div>}
           {currentPage === 'agents' && <div className="h-full overflow-y-auto"><Agents onNavigate={setCurrentPage} /></div>}
           {currentPage === 'settings' && <div className="h-full overflow-y-auto"><Settings /></div>}

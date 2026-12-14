@@ -1,8 +1,8 @@
-import { MessageCircle, Database, Cable, Puzzle, Settings, Workflow, Bot, Cpu } from 'lucide-react';
+import { MessageCircle, Database, Cable, Puzzle, Settings, Workflow, Bot, Cpu, Video } from 'lucide-react';
 import logoUrl from '../assets/svg.png';
 import { useI18n } from '../lib/i18n';
 
-export type Page = 'chat' | 'memory' | 'channels' | 'models' | 'skills' | 'automation' | 'agents' | 'settings';
+export type Page = 'chat' | 'memory' | 'channels' | 'models' | 'skills' | 'recorder' | 'automation' | 'agents' | 'settings';
 
 interface SidebarProps {
   currentPage: Page;
@@ -15,6 +15,7 @@ const navItems: { id: Page; icon: typeof MessageCircle; i18nKey: string; english
   { id: 'channels', icon: Cable, i18nKey: 'nav.channels', englishLabel: 'Connect' },
   { id: 'models', icon: Cpu, i18nKey: 'nav.models' },
   { id: 'skills', icon: Puzzle, i18nKey: 'nav.skills' },
+  { id: 'recorder', icon: Video, i18nKey: 'nav.recorder' },
   { id: 'automation', icon: Workflow, i18nKey: 'nav.automation', englishLabel: 'Auto' },
   { id: 'agents', icon: Bot, i18nKey: 'nav.agents' },
   { id: 'settings', icon: Settings, i18nKey: 'nav.settings' },

@@ -29,4 +29,5 @@ deliverables/
 release-test*/
 release-fast/
 release-latest/
+release-recorder/
 .mcp.json

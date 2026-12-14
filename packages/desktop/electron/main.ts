@@ -58,6 +58,7 @@ import { registerGatewayHandlers } from './ipc/register-gateway-handlers';
 import { registerLocalModelHandlers, stopLocalModel, autoStartLocalModelIfConfigured } from './ipc/register-local-model-handlers';
 import { registerMemoryHandlers } from './ipc/register-memory-handlers';
 import { registerOpenClawConfigHandlers } from './ipc/register-openclaw-config-handlers';
+import { registerWorkflowRecorderHandlers } from './ipc/register-workflow-recorder-handlers';
 import { registerRuntimeHealthHandlers } from './ipc/register-runtime-health-handlers';
 import { registerSetupHandlers } from './ipc/register-setup-handlers';
 import { registerShellHandlers } from './ipc/register-shell-handlers';
@@ -2581,6 +2582,15 @@ registerFixOpenClawHandlers({
   homedir: HOME,
   getLocalDaemonHealth,
 });
+
+const workflowRecorder = registerWorkflowRecorderHandlers({
+  home: HOME,
+  storageRoot: path.join(app.getPath('userData'), 'workflow-recorder'),
+});
+app.on('before-quit', () => {
+  void workflowRecorder.shutdown();
+});
+
 const { prefetchSchema } = registerOpenClawConfigHandlers({
   home: HOME,
   safeShellExecAsync,

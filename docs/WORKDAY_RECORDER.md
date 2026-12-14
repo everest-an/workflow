@@ -269,3 +269,21 @@ Action 示例：
 3. 用人工方式标注 2–3 天数据，验证 episode 分割准确率。
 4. 再接入 LLM 蒸馏和 Playwright 生成。
 5. 用“建议模式”跑两周，收集修正数据后再开放自动执行。
+
+## 14. 已实现 MVP（2026-12-14）
+
+WorkFlow 桌面端已经接入第一版 Recorder：
+
+- 左侧导航新增 **录制 / Record** 页面。
+- Windows 采集器：全局鼠标点击、快捷键、文本输入事件（脱敏）、前台窗口切换、UIA 控件信息、点击截图。
+- 隐私：密码框不采集 target 名称/截图；默认黑名单包含密码管理器、支付、银行；支持自定义黑名单。
+- 本地存储：会话、事件 JSONL、截图、episodes、蒸馏产物。
+- 自动切分：空闲、窗口切换、动作密度；内置常见流程模板（电商退款、发票、对账、商品上架、日报、CRM、IT 工单、入职）。
+- 生成物：`sop.md`、`workflow.json`、`SKILL.md`；一键安装到 `~/.openclaw/skills/<slug>`。
+- 所有 Skill 默认 `humanApproval: true`，不自动执行退款/付款等高风险动作。
+
+当前限制：
+
+- macOS 采集适配器未实现（UI/数据模型已通用）。
+- 尚未接入 LLM 语义命名和 Playwright/UIA 回放；先生成可编辑草稿。
+- 选择器以 UIA role/name/automationId 为主，后续需要多选择器和视觉回退。

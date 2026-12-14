@@ -66,6 +66,65 @@ export interface CronJobRecord {
 // preview.6: Mission Flow types removed — AI spawns subagents inline in chat
 // via OpenClaw's native sessions_spawn (no separate mission/workflow surface).
 
+export interface RecorderTargetDto {
+  role?: string;
+  name?: string;
+  automationId?: string;
+  bounds?: [number, number, number, number];
+  isPassword?: boolean;
+}
+
+export interface RecorderSessionDto {
+  id: string;
+  name: string;
+  startedAt: string;
+  endedAt?: string;
+  status: 'recording' | 'stopped' | 'analyzed' | 'error';
+  platform: string;
+  eventCount: number;
+  screenshotCount: number;
+  blocklist: string[];
+  error?: string;
+}
+
+export interface RecorderStepDto {
+  index: number;
+  ts: string;
+  action: 'click' | 'key' | 'text' | 'scroll' | 'window';
+  description: string;
+  app?: string;
+  window?: string;
+  target?: RecorderTargetDto;
+  value?: string | null;
+  screenshot?: string;
+}
+
+export interface RecorderEpisodeDto {
+  id: string;
+  title: string;
+  startTs: string;
+  endTs: string;
+  durationMs: number;
+  app?: string;
+  window?: string;
+  steps: RecorderStepDto[];
+  templateId?: string;
+  templateName?: string;
+  confidence: number;
+  apps: string[];
+}
+
+export interface RecorderArtifactsDto {
+  sessionId: string;
+  episodeId: string;
+  title: string;
+  sopMarkdown: string;
+  workflow: Record<string, unknown>;
+  skillMarkdown: string;
+  skillSlug: string;
+  artifactDir: string;
+}
+
 export interface ElectronAPI {
   getPlatform: () => Promise<string>;
   openExternal: (url: string) => Promise<void>;
@@ -161,6 +220,18 @@ export interface ElectronAPI {
   openclawConfigWrite?: (dotPath: string, value: unknown) => Promise<{ success: boolean; error?: string }>;
   openclawConfigSchema?: () => Promise<{ success: boolean; schema?: Record<string, unknown>; error?: string }>;
   
+  // Workflow Recorder
+  workflowRecorderStart?: (options?: { name?: string; blocklist?: string[] }) => Promise<{ success: boolean; session?: RecorderSessionDto; error?: string }>;
+  workflowRecorderStop?: () => Promise<{ success: boolean; session?: RecorderSessionDto; error?: string }>;
+  workflowRecorderStatus?: () => Promise<{ recording: boolean; session: RecorderSessionDto | null; elapsedMs: number; eventCount: number }>;
+  workflowRecorderList?: () => Promise<{ success: boolean; sessions: RecorderSessionDto[] }>;
+  workflowRecorderGet?: (id: string) => Promise<{ success: boolean; session?: RecorderSessionDto; episodes?: RecorderEpisodeDto[]; error?: string }>;
+  workflowRecorderAnalyze?: (id: string) => Promise<{ success: boolean; session?: RecorderSessionDto; episodes?: RecorderEpisodeDto[]; error?: string }>;
+  workflowRecorderDistill?: (id: string, episodeId: string) => Promise<{ success: boolean; artifacts?: RecorderArtifactsDto; error?: string }>;
+  workflowRecorderInstallSkill?: (id: string, episodeId: string) => Promise<{ success: boolean; path?: string; error?: string }>;
+  workflowRecorderDelete?: (id: string) => Promise<{ success: boolean; error?: string }>;
+  workflowRecorderOpen?: (id: string, episodeId?: string) => Promise<{ success: boolean; path?: string; error?: string }>;
+
   // OpenClaw plugin fix
   openclawFixPlugin?: () => Promise<{ success: boolean; message?: string; result?: string; error?: string }>;
   openclawFixPluginDirect?: () => Promise<{ success: boolean; message?: string; result?: string; error?: string }>;

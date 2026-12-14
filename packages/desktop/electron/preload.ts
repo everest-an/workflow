@@ -445,6 +445,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // handlers were removed. AI auto-spawns subagents inline in chat via
   // OpenClaw's native sessions_spawn tool — no dedicated mission APIs needed.
 
+  // Workflow Recorder (record real work -> SOP / workflow JSON / Skill)
+  workflowRecorderStart: (options?: { name?: string; blocklist?: string[] }) => ipcRenderer.invoke('workflow-recorder:start', options),
+  workflowRecorderStop: () => ipcRenderer.invoke('workflow-recorder:stop'),
+  workflowRecorderStatus: () => ipcRenderer.invoke('workflow-recorder:status'),
+  workflowRecorderList: () => ipcRenderer.invoke('workflow-recorder:list'),
+  workflowRecorderGet: (id: string) => ipcRenderer.invoke('workflow-recorder:get', id),
+  workflowRecorderAnalyze: (id: string) => ipcRenderer.invoke('workflow-recorder:analyze', id),
+  workflowRecorderDistill: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:distill', id, episodeId),
+  workflowRecorderInstallSkill: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:install-skill', id, episodeId),
+  workflowRecorderDelete: (id: string) => ipcRenderer.invoke('workflow-recorder:delete', id),
+  workflowRecorderOpen: (id: string, episodeId?: string) => ipcRenderer.invoke('workflow-recorder:open', id, episodeId),
+
   // OpenClaw plugin fix
   openclawFixPlugin: () => ipcRenderer.invoke('openclaw:fix-plugin'),
   openclawFixPluginDirect: () => ipcRenderer.invoke('openclaw:fix-plugin-direct'),
