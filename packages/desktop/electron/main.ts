@@ -71,7 +71,7 @@ import {
   writeRuntimePreferences,
 } from './runtime-preferences';
 import { createShellUtils } from './shell-utils';
-import { isGatewayRunningOutput, getAgentWorkspaceDir, hasExplicitExecApprovalConfig, writeDesktopExecApprovalDefaults, patchGatewayCmdStackSize, migrateLegacyAgentDefaultModels } from './openclaw-config';
+import { isGatewayRunningOutput, getAgentWorkspaceDir, hasExplicitExecApprovalConfig, writeDesktopExecApprovalDefaults, migrateLegacyExecApprovals, patchGatewayCmdStackSize, migrateLegacyAgentDefaultModels } from './openclaw-config';
 import { dedupedChannelsList, killAllActiveLogins, killAllOrphanProcesses, killAllStaleChannelOps, detectRunningChannelLoginWorkers, getTrackedLoginPid, killOrphanWorkerForChannel } from './openclaw-process-guard';
 import { resolveDashboardUrl } from './openclaw-dashboard';
 import {
@@ -2583,6 +2583,16 @@ async function autoReconnectChannelWorkers(): Promise<void> {
 
 app.whenReady().then(async () => {
   await refreshLegacyWindowsOpenClawSafeMode();
+
+  // OpenClaw 2026.12 persists exec approvals in SQLite. A legacy
+  // exec-approvals.json conflicts with that store and blocks client-credential
+  // migration (users see "backed-up migration custody"). Migrate it once, keep
+  // a WorkFlow mirror for the permissions UI, then retire the legacy file.
+  try {
+    migrateLegacyExecApprovals(HOME);
+  } catch (err: any) {
+    console.warn('[openclaw] legacy exec approvals migration failed:', err?.message || err);
+  }
 
   // Deploy internal hook for awareness memory backup (idempotent, version-gated)
   ensureInternalHook(HOME);

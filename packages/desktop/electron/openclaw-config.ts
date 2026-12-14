@@ -7,7 +7,9 @@
 
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { readJsonFileWithBom } from './json-file';
+import { getBundledNodePath, getBundledOpenClawDir } from './bundled-runtime';
 
 // --- Constants ---
 
@@ -245,8 +247,76 @@ export function getExecApprovalsPath(homedir: string): string {
   return path.join(homedir, '.openclaw', 'exec-approvals.json');
 }
 
+/** WorkFlow-owned mirror; OpenClaw 2026.12+ persists policy in SQLite instead. */
+export function getExecApprovalsMirrorPath(homedir: string): string {
+  return path.join(homedir, '.openclaw', 'workflow-exec-approvals.json');
+}
+
+function hasCanonicalOpenClawState(homedir: string): boolean {
+  return fs.existsSync(path.join(homedir, '.openclaw', 'state', 'openclaw.sqlite'));
+}
+
+const approvalsWriteCache = new Map<string, string>();
+
+function runOpenClawApprovalsSet(homedir: string, config: Record<string, unknown>): boolean {
+  const node = getBundledNodePath();
+  const openclawDir = getBundledOpenClawDir();
+  const entry = openclawDir ? path.join(openclawDir, 'openclaw.mjs') : null;
+  if (!node || !entry) return false;
+  try {
+    execFileSync(node, ['--stack-size=8192', entry, 'approvals', 'set', '--stdin', '--json'], {
+      input: JSON.stringify(config),
+      encoding: 'utf8',
+      cwd: homedir,
+      windowsHide: true,
+      timeout: 20_000,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One-time migration for OpenClaw 2026.12+:
+ * legacy exec-approvals.json conflicts with canonical SQLite approvals and
+ * blocks client-credential migration (the "backed-up migration custody" warning).
+ * Copy the old policy into SQLite, keep a WorkFlow mirror for the UI, then retire
+ * the legacy file so OpenClaw can finish its own migrations.
+ */
+export function migrateLegacyExecApprovals(homedir: string): void {
+  if (!hasCanonicalOpenClawState(homedir)) return;
+  const legacyPath = getExecApprovalsPath(homedir);
+  const mirrorPath = getExecApprovalsMirrorPath(homedir);
+  if (!fs.existsSync(legacyPath)) return;
+
+  let legacy: Record<string, any> | null = null;
+  try {
+    legacy = JSON.parse(fs.readFileSync(legacyPath, 'utf8'));
+  } catch {
+    return;
+  }
+  if (!legacy || typeof legacy !== 'object') return;
+
+  try {
+    fs.writeFileSync(mirrorPath, JSON.stringify(legacy, null, 2));
+  } catch { /* best-effort */ }
+
+  if (runOpenClawApprovalsSet(homedir, legacy)) {
+    try {
+      const backup = `${legacyPath}.legacy-bak-${Date.now()}`;
+      fs.renameSync(legacyPath, backup);
+      console.log(`[openclaw] migrated legacy exec approvals to canonical SQLite; backup=${backup}`);
+    } catch { /* leave file if rename fails */ }
+  } else {
+    console.warn('[openclaw] could not migrate legacy exec approvals to canonical SQLite');
+  }
+}
+
 export function readExecApprovalsConfig(homedir: string): ExecApprovalsConfig {
-  const configPath = getExecApprovalsPath(homedir);
+  const mirrorPath = getExecApprovalsMirrorPath(homedir);
+  const legacyPath = getExecApprovalsPath(homedir);
+  const configPath = fs.existsSync(mirrorPath) ? mirrorPath : legacyPath;
 
   try {
     const parsed = readJsonFileWithBom<ExecApprovalsConfig>(configPath);
@@ -321,7 +391,8 @@ export function getExecApprovalSettings(homedir: string, agentId = 'main'): Exec
 
 export function hasExplicitExecApprovalConfig(homedir: string): boolean {
   const configPath = getExecApprovalsPath(homedir);
-  if (!fs.existsSync(configPath)) return false;
+  const mirrorPath = getExecApprovalsMirrorPath(homedir);
+  if (!fs.existsSync(configPath) && !fs.existsSync(mirrorPath)) return false;
 
   const config = readExecApprovalsConfig(homedir);
   const defaults = config.defaults || {};
@@ -350,6 +421,9 @@ export function writeExecApprovalSettings(
   updates: Partial<ExecApprovalSettings>,
   agentId = 'main',
 ): void {
+  if (hasCanonicalOpenClawState(homedir)) {
+    migrateLegacyExecApprovals(homedir);
+  }
   const configPath = getExecApprovalsPath(homedir);
   const config = readExecApprovalsConfig(homedir);
   const defaults = config.defaults || {};
@@ -357,7 +431,7 @@ export function writeExecApprovalSettings(
   const agent = agents[agentId] || {};
 
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
-  fs.writeFileSync(configPath, JSON.stringify({
+  const nextConfig = {
     ...config,
     version: typeof config.version === 'number' ? config.version : 1,
     defaults: {
@@ -374,7 +448,21 @@ export function writeExecApprovalSettings(
         ...(updates.allowlist !== undefined ? { allowlist: updates.allowlist } : {}),
       },
     },
-  }, null, 2));
+  };
+  const canonical = hasCanonicalOpenClawState(homedir);
+  const writePath = canonical ? getExecApprovalsMirrorPath(homedir) : configPath;
+  fs.writeFileSync(writePath, JSON.stringify(nextConfig, null, 2));
+
+  if (canonical) {
+    const serialized = JSON.stringify(nextConfig);
+    if (approvalsWriteCache.get(homedir) !== serialized) {
+      if (runOpenClawApprovalsSet(homedir, nextConfig)) {
+        approvalsWriteCache.set(homedir, serialized);
+      } else {
+        console.warn('[openclaw] approvals set failed; keeping WorkFlow mirror only');
+      }
+    }
+  }
 }
 
 export function migrateLegacyChannelConfig(config: Record<string, any>): boolean {
