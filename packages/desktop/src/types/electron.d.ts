@@ -123,6 +123,41 @@ export interface RecorderArtifactsDto {
   skillMarkdown: string;
   skillSlug: string;
   artifactDir: string;
+  distillEngine?: 'deepseek-flash' | 'rules';
+  distillNote?: string;
+  humanReplacementScore?: number;
+  goal?: string;
+  canAutomate?: string[];
+  needsHuman?: string[];
+  automation?: { preferred: string; risk: string; variables: string[] };
+}
+
+export interface ReplayStepResultDto {
+  index: number;
+  action: string;
+  description: string;
+  status: 'pass' | 'fail' | 'skipped' | 'awaiting_approval';
+  detail: string;
+  selector?: string;
+  durationMs?: number;
+  humanApproval?: boolean;
+}
+
+export interface ReplayReportDto {
+  mode: 'dry-run' | 'run';
+  status: 'success' | 'failed' | 'awaiting_approval' | 'stopped' | 'error';
+  total: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  readyPercent: number;
+  awaitingIndex: number | null;
+  awaitingDescription: string | null;
+  steps: ReplayStepResultDto[];
+  engine: 'uia';
+  platform: string;
+  error?: string;
+  updatedAt: string;
 }
 
 export interface LiveControlDto {
@@ -289,6 +324,10 @@ export interface ElectronAPI {
   workflowRecorderAnalyze?: (id: string) => Promise<{ success: boolean; session?: RecorderSessionDto; episodes?: RecorderEpisodeDto[]; error?: string }>;
   workflowRecorderDistill?: (id: string, episodeId: string) => Promise<{ success: boolean; artifacts?: RecorderArtifactsDto; error?: string }>;
   workflowRecorderInstallSkill?: (id: string, episodeId: string) => Promise<{ success: boolean; path?: string; error?: string }>;
+  workflowRecorderReplay?: (id: string, episodeId: string, options: { mode: 'dry-run' | 'run'; variables?: Record<string, string>; approvals?: number[] }) => Promise<{ success: boolean; report?: ReplayReportDto; error?: string }>;
+  workflowRecorderReplayApprove?: (id: string, episodeId: string, variables?: Record<string, string>) => Promise<{ success: boolean; report?: ReplayReportDto; error?: string }>;
+  workflowRecorderReplayStop?: (id: string, episodeId: string) => Promise<{ success: boolean; error?: string }>;
+  workflowRecorderReplayReport?: (id: string, episodeId: string) => Promise<{ success: boolean; report?: ReplayReportDto; error?: string }>;
   workflowRecorderDelete?: (id: string) => Promise<{ success: boolean; error?: string }>;
   workflowRecorderOpen?: (id: string, episodeId?: string) => Promise<{ success: boolean; path?: string; error?: string }>;
 
@@ -326,6 +365,7 @@ export interface ElectronAPI {
   localModelStop?: () => Promise<LocalModelStatusPayload>;
   localModelRetune?: () => Promise<LocalModelStatusPayload>;
   onLocalModelStatus?: (callback: (status: LocalModelStatusPayload) => void) => (() => void);
+  onLocalModelProviderReady?: (callback: (info: { provider: string; modelId: string; baseUrl: string }) => void) => (() => void);
   memoryLearningStatus?: (opts?: { agentId?: string; workspacePath?: string }) => Promise<{
     success: boolean;
     rootDir?: string;

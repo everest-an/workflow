@@ -322,6 +322,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('local-model:status', listener);
     return () => ipcRenderer.removeListener('local-model:status', listener);
   },
+  onLocalModelProviderReady: (callback: (info: { provider: string; modelId: string; baseUrl: string }) => void) => {
+    const listener = (_e: any, info: any) => callback(info);
+    ipcRenderer.on('local-model:provider-ready', listener);
+    return () => ipcRenderer.removeListener('local-model:provider-ready', listener);
+  },
 
   // Security audit
   securityCheck: () => ipcRenderer.invoke('security:check'),
@@ -463,6 +468,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   workflowRecorderAnalyze: (id: string) => ipcRenderer.invoke('workflow-recorder:analyze', id),
   workflowRecorderDistill: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:distill', id, episodeId),
   workflowRecorderInstallSkill: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:install-skill', id, episodeId),
+  workflowRecorderReplay: (id: string, episodeId: string, options: { mode: 'dry-run' | 'run'; variables?: Record<string, string>; approvals?: number[] }) => ipcRenderer.invoke('workflow-recorder:replay', id, episodeId, options),
+  workflowRecorderReplayApprove: (id: string, episodeId: string, variables?: Record<string, string>) => ipcRenderer.invoke('workflow-recorder:replay-approve', id, episodeId, variables),
+  workflowRecorderReplayStop: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:replay-stop', id, episodeId),
+  workflowRecorderReplayReport: (id: string, episodeId: string) => ipcRenderer.invoke('workflow-recorder:replay-report', id, episodeId),
   workflowRecorderDelete: (id: string) => ipcRenderer.invoke('workflow-recorder:delete', id),
   workflowRecorderOpen: (id: string, episodeId?: string) => ipcRenderer.invoke('workflow-recorder:open', id, episodeId),
 

@@ -1,6 +1,7 @@
 import path from 'path';
 import { ipcMain, shell } from 'electron';
 import { WorkflowRecorderService } from '../workflow-recorder/recorder-service';
+import { WorkflowReplayService, ReplayOptions } from '../workflow-recorder/replay-service';
 import { RecorderStartOptions } from '../workflow-recorder/types';
 
 export interface WorkflowRecorderHandlerOptions {
@@ -8,10 +9,20 @@ export interface WorkflowRecorderHandlerOptions {
   storageRoot: string;
 }
 
-export function registerWorkflowRecorderHandlers(options: WorkflowRecorderHandlerOptions): WorkflowRecorderService {
+export interface WorkflowRecorderHandlers {
+  service: WorkflowRecorderService;
+  replay: WorkflowReplayService;
+  shutdown: () => Promise<void>;
+}
+
+export function registerWorkflowRecorderHandlers(options: WorkflowRecorderHandlerOptions): WorkflowRecorderHandlers {
   const service = new WorkflowRecorderService({
     storageRoot: options.storageRoot,
     skillsRoot: path.join(options.home, '.openclaw', 'skills'),
+    home: options.home,
+  });
+  const replay = new WorkflowReplayService({
+    sessionDir: (id) => service.sessionPath(id),
   });
 
   ipcMain.handle('workflow-recorder:start', async (_event, startOptions?: RecorderStartOptions) => {
@@ -46,6 +57,22 @@ export function registerWorkflowRecorderHandlers(options: WorkflowRecorderHandle
     return service.installSkill(id, episodeId);
   });
 
+  ipcMain.handle('workflow-recorder:replay', async (_event, id: string, episodeId: string, replayOptions?: ReplayOptions) => {
+    return replay.start(id, episodeId, replayOptions || { mode: 'dry-run' });
+  });
+
+  ipcMain.handle('workflow-recorder:replay-approve', async (_event, id: string, episodeId: string, variables?: Record<string, string>) => {
+    return replay.approve(id, episodeId, variables);
+  });
+
+  ipcMain.handle('workflow-recorder:replay-stop', (_event, id: string, episodeId: string) => {
+    return replay.stop(id, episodeId);
+  });
+
+  ipcMain.handle('workflow-recorder:replay-report', (_event, id: string, episodeId: string) => {
+    return replay.getReport(id, episodeId);
+  });
+
   ipcMain.handle('workflow-recorder:delete', (_event, id: string) => {
     return service.deleteSession(id);
   });
@@ -63,5 +90,12 @@ export function registerWorkflowRecorderHandlers(options: WorkflowRecorderHandle
     }
   });
 
-  return service;
+  return {
+    service,
+    replay,
+    shutdown: async () => {
+      await replay.shutdown();
+      await service.shutdown();
+    },
+  };
 }

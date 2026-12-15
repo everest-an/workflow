@@ -282,8 +282,59 @@ WorkFlow 桌面端已经接入第一版 Recorder：
 - 生成物：`sop.md`、`workflow.json`、`SKILL.md`；一键安装到 `~/.openclaw/skills/<slug>`。
 - 所有 Skill 默认 `humanApproval: true`，不自动执行退款/付款等高风险动作。
 
-当前限制：
+当前限制（截至 0.6.0）：
 
-- macOS 采集适配器未实现（UI/数据模型已通用）。
-- 尚未接入 LLM 语义命名和 Playwright/UIA 回放；先生成可编辑草稿。
-- 选择器以 UIA role/name/automationId 为主，后续需要多选择器和视觉回退。
+- macOS 采集与回放适配器未实现（UI/数据模型已通用）。
+- 选择器以 UIA role/name/automationId 为主，首次定位失败会在 2.5 秒内重试，尚无视觉回退。
+- 浏览器流程的 Playwright 脚本生成仍在路线中；当前先用 UIA 回放覆盖可访问的桌面与浏览器控件。
+
+## 15. DeepSeek Flash 语义蒸馏 + UIA 回放（2026-12-15，v0.6.1 开发中）
+
+### 15.1 语义蒸馏（替代人评估）
+
+- 点击「录制」→ 选中流程片段 →「生成」时，先调用 **DeepSeek Flash**（`deepseek-flash`，`thinking.disabled`）对 episode 做语义蒸馏；约 2–4 秒。
+- 输入只包含脱敏后的步骤（action、description、app、window、控件 role/name/automationId），不含截图、不含输入原文。
+- 输出并写入 `semantic.json`，同时生成：
+  - `sop.md`：目标、前置条件、合并后的步骤、判断点、异常处理、验收标准、替代人评估。
+  - `workflow.json`：结构化步骤（`click/type/key/scroll/wait/verify/branch`）、`target`、`value` 变量占位（如 `{{退款备注}}`）、`verifyText`、`humanApproval`、`automation { preferred, risk, variables }`、`humanReplacement { score, canAutomate, needsHuman, reason }`、`distillEngine: "deepseek-flash"`。
+  - `SKILL.md`：更完整的 Skill 草稿，带输入变量、判断点、异常、验收与替代人评分。
+- **防编造**：模型输出的 `target` 必须与原始录制步骤的 `automationId` 或 `name` 完全匹配，否则被丢弃为 `null`。
+- **保守评分**：评分仅为“替代人评估”，规则稳定、低风险、控件明确才可能 ≥80；资金/审批/沟通类流程会显著降低。它不是实测准确率。
+- 未配置 DeepSeek Key 或调用失败时，自动回退到本地规则蒸馏（`distillEngine: "rules"`），界面明确标注回退原因。
+- API Key 解析顺序：环境变量 `DEEPSEEK_API_KEY` → `~/.openclaw/openclaw.json` 的 deepseek provider → opencode `auth.json` → WorkFlow Live 设置（「实时」页填写的 Key）→ 录制器设置。
+
+### 15.2 UIA 回放执行器
+
+- 脚本：`resources/workflow-recorder/replay-windows.ps1`（嵌入 C# + UIAutomation，Windows PowerShell 5.1 可直接运行，无额外依赖）。
+- 服务：`electron/workflow-recorder/replay-service.ts`； IPC：`workflow-recorder:replay` / `replay-approve` / `replay-stop` / `replay-report`。
+- 两种模式：
+  - **影子检查（dry-run）**：只读取 UIA 控件树、定位每一步的目标控件，**不点击、不输入、不按键**；报告每一步是否可定位、缺少哪些变量。
+  - **回放执行（run）**：真实操作当前电脑；按 `index` 逐条执行并持久化 `replay-report.json`。
+- 步骤支持：
+  - `click`：优先 automationId → name+role → name；支持 `ScrollItemPattern.ScrollIntoView`，取 `BoundingRectangle` 中心发送真实鼠标点击（左键/右键）。
+  - `type`：拒绝密码框；优先 `ValuePattern.SetValue`，否则点击聚焦 + 剪贴板粘贴（支持中文）；值支持 `{{变量}}`，变量缺失时该步失败并提示。
+  - `key`：`SendKeys` 映射 Enter/Tab/Esc/方向键/F1–F12 及 Ctrl/Alt/Shift 组合。
+  - `scroll`：滚轮；`wait`：最多 10 秒；`verify`：按 `target` 或 `verifyText` 核对界面文字；`branch`：暂停交给人工判断。
+- 安全边界：
+  - **人工确认门**：`humanApproval=true` 的步骤在 run 模式下必须暂停（状态 `awaiting_approval`），界面点「批准并继续」后才执行该步；`branch` 同样暂停。
+  - **密码框永不自动填写**（`IsPassword` 检查 → 失败）。
+  - **停止开关**：`replay-stop.flag` 在步骤间检查，「停止回放」后剩余步骤标记为跳过。
+  - 写死的本地执行，不发网络请求；报告写在本地 `distilled/<episodeId>/replay-report.json`。
+  - 执行前 UI 二次确认，说明回放会真实操作电脑。
+- 错误诊断在服务层本地化成中文（未找到目标控件、缺少变量、已拒绝填写密码框、等待人工确认等）。
+
+### 15.3 实测结果（2026-12-15）
+
+- 真实 WinForms 测试窗口（Button `agreeBtn` / Edit `refundNote` / Label `statusLabel`）：
+  - 影子检查 3/3 步定位，耗时约 1.6 秒；
+  - 回放执行：点击「同意退款」→ 在备注框填写「已核对物流，同意退款」→ 再次点击 → 核对「退款成功」出现，4/4 通过；
+  - 人工确认门：命中 `humanApproval` 返回 `awaiting_approval`，批准后从该步继续，4/4 通过。
+- 演示退款会话（`rec-demo-refund-051`）DeepSeek 蒸馏约 3 秒，输出 7 步、1 个判断点、替代人评分 45/100，`type` 步骤自动带上 `{{退款备注}}`。
+
+### 15.4 离“真正替代人”还差什么
+
+1. **Playwright 浏览器适配器**：当前浏览器流程走 UIA，遇到不暴露可访问性树的页面会定位失败；下一步从录制 URL/DOM 生成 Playwright 脚本并影子回放。
+2. **多选择器 + 视觉回退**：name 变化（例如订单号）时用相对/模糊匹配、截图模板匹配兜底。
+3. **验证更多是“检查文本”**：还没有结构化输出对比（下载文件、数据库状态、接口返回）。
+4. **无人值守的异常恢复**：目前失败即停并转人工，没有自动重试/回滚。
+5. **用真实岗位数据做基准**：录 10–20 个真实任务，统计定位成功率、回放成功率、人工修正次数，而不是用演示分数下结论。

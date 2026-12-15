@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { spawn, ChildProcess } from 'child_process';
 import {
@@ -10,6 +11,8 @@ import {
   RecorderStatus,
 } from './types';
 import { buildArtifacts, parseEvents, segmentEpisodes } from './distiller';
+import { distillEpisodeWithDeepSeek } from './ai-distiller';
+import { buildSemanticArtifacts } from './semantic-artifacts';
 
 const DEFAULT_BLOCKLIST = [
   '1password',
@@ -28,6 +31,7 @@ const DEFAULT_BLOCKLIST = [
 interface RecorderServiceOptions {
   storageRoot: string;
   skillsRoot: string;
+  home?: string;
   platform?: NodeJS.Platform;
 }
 
@@ -61,6 +65,7 @@ function writeJson(file: string, value: unknown): void {
 export class WorkflowRecorderService {
   private readonly storageRoot: string;
   private readonly skillsRoot: string;
+  private readonly home: string;
   private readonly platform: NodeJS.Platform;
   private child: ChildProcess | null = null;
   private current: RecorderSession | null = null;
@@ -71,6 +76,7 @@ export class WorkflowRecorderService {
   constructor(options: RecorderServiceOptions) {
     this.storageRoot = options.storageRoot;
     this.skillsRoot = options.skillsRoot;
+    this.home = options.home || os.homedir();
     this.platform = options.platform || process.platform;
     ensureDir(this.sessionsRoot());
   }
@@ -340,7 +346,7 @@ export class WorkflowRecorderService {
     return { success: true, session, episodes };
   }
 
-  distill(id: string, episodeId: string): { success: boolean; artifacts?: RecorderArtifacts; error?: string } {
+  async distill(id: string, episodeId: string, options: { useAI?: boolean } = {}): Promise<{ success: boolean; artifacts?: RecorderArtifacts; error?: string }> {
     const dir = this.sessionDir(id);
     const session = readJson<RecorderSession | null>(path.join(dir, 'session.json'), null);
     if (!session) return { success: false, error: 'Session not found.' };
@@ -349,20 +355,37 @@ export class WorkflowRecorderService {
     if (!episode) return { success: false, error: 'Episode not found. Re-analyze the session first.' };
     const artifactDir = path.join(dir, 'distilled', episodeId);
     ensureDir(artifactDir);
-    const artifacts = buildArtifacts(session, episode, artifactDir);
+
+    let artifacts: RecorderArtifacts;
+    if (options.useAI === false) {
+      artifacts = buildArtifacts(session, episode, artifactDir);
+    } else {
+      const ai = await distillEpisodeWithDeepSeek(this.home, this.storageRoot, session.name, episode);
+      if (ai.semantic) {
+        artifacts = buildSemanticArtifacts(session, episode, artifactDir, ai.semantic);
+        writeJson(path.join(artifactDir, 'semantic.json'), ai.semantic);
+      } else {
+        artifacts = buildArtifacts(session, episode, artifactDir);
+        artifacts.distillNote = ai.skipped
+          ? '未配置 DeepSeek Key，已回退到本地规则蒸馏（可在「实时」页填写 DeepSeek Key 后重新生成）'
+          : `DeepSeek 蒸馏失败（${ai.error || '未知错误'}），已回退到本地规则蒸馏`;
+      }
+    }
+
     fs.writeFileSync(path.join(artifactDir, 'sop.md'), artifacts.sopMarkdown, 'utf8');
     fs.writeFileSync(path.join(artifactDir, 'workflow.json'), JSON.stringify(artifacts.workflow, null, 2), 'utf8');
     fs.writeFileSync(path.join(artifactDir, 'SKILL.md'), artifacts.skillMarkdown, 'utf8');
     return { success: true, artifacts };
   }
 
-  installSkill(id: string, episodeId: string): { success: boolean; path?: string; error?: string } {
-    const result = this.distill(id, episodeId);
+  async installSkill(id: string, episodeId: string): Promise<{ success: boolean; path?: string; error?: string }> {
+    const result = await this.distill(id, episodeId);
     if (!result.success || !result.artifacts) return { success: false, error: result.error };
     const slug = result.artifacts.skillSlug;
     const targetDir = path.join(this.skillsRoot, slug);
     ensureDir(targetDir);
     fs.writeFileSync(path.join(targetDir, 'SKILL.md'), result.artifacts.skillMarkdown, 'utf8');
+    fs.writeFileSync(path.join(targetDir, 'sop.md'), result.artifacts.sopMarkdown, 'utf8');
     fs.writeFileSync(path.join(targetDir, 'workflow.json'), JSON.stringify(result.artifacts.workflow, null, 2), 'utf8');
     return { success: true, path: targetDir };
   }

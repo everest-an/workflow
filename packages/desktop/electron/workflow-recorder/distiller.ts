@@ -455,5 +455,7 @@ ${template.acceptance}
     skillMarkdown,
     skillSlug,
     artifactDir,
+    distillEngine: 'rules',
+    distillNote: '本地规则蒸馏（未使用 AI）',
   };
 }

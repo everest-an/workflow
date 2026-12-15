@@ -82,19 +82,25 @@ export interface RecorderEpisode {
 }
 
 export interface RecorderWorkflowStep {
-  action: 'click' | 'key' | 'text' | 'scroll' | 'window';
+  action: 'click' | 'key' | 'text' | 'scroll' | 'window' | 'type' | 'wait' | 'verify' | 'branch';
+  description?: string;
   app?: string;
   window?: string;
   target?: RecorderTarget;
   key?: string;
   modifiers?: string[];
   value?: string | null;
+  humanApproval?: boolean;
+  waitMs?: number;
+  verifyText?: string | null;
 }
 
 export interface RecorderWorkflow {
   version: 1;
   name: string;
   templateId: string;
+  goal?: string;
+  preconditions?: string[];
   source: {
     sessionId: string;
     episodeId: string;
@@ -102,6 +108,21 @@ export interface RecorderWorkflow {
     confidence: number;
   };
   steps: RecorderWorkflowStep[];
+  decisions?: Array<{ question: string; branches: string[] }>;
+  exceptions?: string[];
+  acceptance?: string[];
+  automation?: {
+    preferred: string;
+    risk: string;
+    variables: string[];
+  };
+  humanReplacement?: {
+    score: number;
+    canAutomate: string[];
+    needsHuman: string[];
+    reason: string;
+  };
+  distillEngine?: 'deepseek-flash' | 'rules';
   guardrails: {
     humanApproval: boolean;
     redactPasswords: boolean;
@@ -118,6 +139,17 @@ export interface RecorderArtifacts {
   skillMarkdown: string;
   skillSlug: string;
   artifactDir: string;
+  distillEngine: 'deepseek-flash' | 'rules';
+  distillNote?: string;
+  humanReplacementScore?: number;
+  goal?: string;
+  canAutomate?: string[];
+  needsHuman?: string[];
+  automation?: {
+    preferred: string;
+    risk: string;
+    variables: string[];
+  };
 }
 
 export interface RecorderStatus {

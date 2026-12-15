@@ -3,19 +3,27 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Eye,
   FolderOpen,
   ListChecks,
   Loader2,
+  MinusCircle,
+  Play,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Square,
   Trash2,
   Wand2,
+  XCircle,
 } from 'lucide-react';
 import type {
   RecorderArtifactsDto,
   RecorderEpisodeDto,
   RecorderSessionDto,
+  ReplayReportDto,
+  ReplayStepResultDto,
 } from '../types/electron';
 
 type StatusPayload = {
@@ -54,6 +62,108 @@ function statusBadge(status: RecorderSessionDto['status']): string {
   }
 }
 
+function preferredLabel(value?: string): string {
+  switch (value) {
+    case 'playwright':
+      return '浏览器脚本（Playwright）';
+    case 'uia':
+      return '桌面 UIA 回放';
+    case 'api':
+      return '系统 API';
+    case 'human':
+      return '以人工处理为主';
+    default:
+      return '待评估';
+  }
+}
+
+function riskLabel(value?: string): string {
+  switch (value) {
+    case 'low':
+      return '低风险';
+    case 'medium':
+      return '中风险';
+    case 'high':
+      return '高风险';
+    default:
+      return '风险未评估';
+  }
+}
+
+function riskBadge(value?: string): string {
+  switch (value) {
+    case 'low':
+      return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+    case 'medium':
+      return 'border-amber-500/30 bg-amber-500/10 text-amber-300';
+    case 'high':
+      return 'border-red-500/30 bg-red-500/10 text-red-300';
+    default:
+      return 'border-white/10 bg-white/[0.04] text-zinc-400';
+  }
+}
+
+function scoreColor(score: number): string {
+  if (score >= 80) return 'text-emerald-300';
+  if (score >= 50) return 'text-amber-300';
+  return 'text-red-300';
+}
+
+function scoreBar(score: number): string {
+  if (score >= 80) return 'bg-emerald-400';
+  if (score >= 50) return 'bg-amber-400';
+  return 'bg-red-400';
+}
+
+function reportStatusLabel(status: ReplayReportDto['status']): string {
+  switch (status) {
+    case 'success':
+      return '全部通过';
+    case 'awaiting_approval':
+      return '等待人工确认';
+    case 'stopped':
+      return '已停止';
+    case 'error':
+      return '执行错误';
+    default:
+      return '有步骤失败';
+  }
+}
+
+function reportStatusBadge(status: ReplayReportDto['status']): string {
+  switch (status) {
+    case 'success':
+      return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
+    case 'awaiting_approval':
+      return 'border-amber-500/30 bg-amber-500/10 text-amber-300';
+    case 'error':
+    case 'failed':
+      return 'border-red-500/30 bg-red-500/10 text-red-300';
+    default:
+      return 'border-white/10 bg-white/[0.04] text-zinc-400';
+  }
+}
+
+function StepStatusIcon({ status }: { status: ReplayStepResultDto['status'] }) {
+  if (status === 'pass') return <CheckCircle2 size={14} className="mt-0.5 flex-shrink-0 text-emerald-400" />;
+  if (status === 'fail') return <XCircle size={14} className="mt-0.5 flex-shrink-0 text-red-400" />;
+  if (status === 'awaiting_approval') return <ShieldAlert size={14} className="mt-0.5 flex-shrink-0 text-amber-400" />;
+  return <MinusCircle size={14} className="mt-0.5 flex-shrink-0 text-zinc-600" />;
+}
+
+function stepStatusLabel(status: ReplayStepResultDto['status']): string {
+  switch (status) {
+    case 'pass':
+      return '通过';
+    case 'fail':
+      return '失败';
+    case 'awaiting_approval':
+      return '待确认';
+    default:
+      return '跳过';
+  }
+}
+
 export default function Recorder() {
   const api = window.electronAPI;
   const [status, setStatus] = useState<StatusPayload>({ recording: false, session: null, elapsedMs: 0, eventCount: 0 });
@@ -67,11 +177,28 @@ export default function Recorder() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [tab, setTab] = useState<'sop' | 'workflow' | 'skill'>('sop');
+  const [replayReport, setReplayReport] = useState<ReplayReportDto | null>(null);
+  const [replayBusy, setReplayBusy] = useState<'dry-run' | 'run' | 'approve' | 'stop' | null>(null);
+  const [variables, setVariables] = useState<Record<string, string>>({});
 
   const selected = useMemo(
     () => sessions.find((session) => session.id === selectedId) || null,
     [sessions, selectedId],
   );
+
+  const requiredVariables = useMemo(() => {
+    if (!artifacts) return [] as string[];
+    const names = new Set<string>(artifacts.automation?.variables || []);
+    const steps = ((artifacts.workflow as any)?.steps || []) as Array<{ value?: unknown }>;
+    for (const step of steps) {
+      if (typeof step?.value !== 'string') continue;
+      for (const match of step.value.matchAll(/\{\{([^}]+)\}\}/g)) {
+        const name = match[1].trim();
+        if (name) names.add(name);
+      }
+    }
+    return Array.from(names);
+  }, [artifacts]);
 
   const loadSessions = async () => {
     if (!api?.workflowRecorderList) return;
@@ -83,6 +210,8 @@ export default function Recorder() {
     if (!api?.workflowRecorderGet) return;
     setSelectedId(id);
     setArtifacts(null);
+    setReplayReport(null);
+    setVariables({});
     const result = await api.workflowRecorderGet(id);
     if (result?.success) {
       setEpisodes(result.episodes || []);
@@ -179,9 +308,82 @@ export default function Recorder() {
       else {
         setArtifacts(result.artifacts);
         setTab('sop');
+        setReplayReport(null);
+        const existing = await api.workflowRecorderReplayReport?.(selectedId, episode.id);
+        if (existing?.success && existing.report) setReplayReport(existing.report);
       }
     } finally {
       setBusy(null);
+    }
+  };
+
+  const runReplay = async (mode: 'dry-run' | 'run') => {
+    if (!api?.workflowRecorderReplay || !selectedId || !artifacts) return;
+    if (mode === 'run') {
+      const ok = window.confirm(
+        '回放执行会真实操作当前电脑的窗口和控件（点击、输入、按键）。\n建议先在测试环境或测试数据上运行；遇到高风险步骤会暂停等待你确认。\n\n确认开始回放？',
+      );
+      if (!ok) return;
+    }
+    setError('');
+    setNotice('');
+    setReplayBusy(mode);
+    try {
+      const result = await api.workflowRecorderReplay(selectedId, artifacts.episodeId, { mode, variables });
+      if (result.report) setReplayReport(result.report);
+      if (!result.success && result.error) {
+        setError(result.error);
+        return;
+      }
+      const report = result.report;
+      if (!report) return;
+      if (report.status === 'awaiting_approval') {
+        setNotice(`回放已暂停：第 ${(report.awaitingIndex ?? 0) + 1} 步需要人工确认。`);
+      } else if (mode === 'dry-run') {
+        setNotice(`影子检查完成：${report.passed}/${report.total} 步可定位${report.failed > 0 ? `，${report.failed} 步缺失或需补充变量` : ''}。`);
+      } else if (report.status === 'success') {
+        setNotice(`回放完成：${report.passed}/${report.total} 步通过。`);
+      } else {
+        setNotice(`回放结束：${report.passed} 步通过，${report.failed} 步失败。`);
+      }
+    } finally {
+      setReplayBusy(null);
+    }
+  };
+
+  const approveReplay = async () => {
+    if (!api?.workflowRecorderReplayApprove || !selectedId || !artifacts) return;
+    setError('');
+    setNotice('');
+    setReplayBusy('approve');
+    try {
+      const result = await api.workflowRecorderReplayApprove(selectedId, artifacts.episodeId, variables);
+      if (result.report) setReplayReport(result.report);
+      if (!result.success && result.error) {
+        setError(result.error);
+        return;
+      }
+      const report = result.report;
+      if (report?.status === 'awaiting_approval') {
+        setNotice(`已确认上一步，回放暂停在第 ${(report.awaitingIndex ?? 0) + 1} 步等待确认。`);
+      } else if (report?.status === 'success') {
+        setNotice(`回放完成：${report.passed}/${report.total} 步通过。`);
+      } else if (report) {
+        setNotice(`回放结束：${report.passed} 步通过，${report.failed} 步失败。`);
+      }
+    } finally {
+      setReplayBusy(null);
+    }
+  };
+
+  const stopReplay = async () => {
+    if (!api?.workflowRecorderReplayStop || !selectedId || !artifacts) return;
+    setReplayBusy('stop');
+    try {
+      await api.workflowRecorderReplayStop(selectedId, artifacts.episodeId);
+      setNotice('已请求停止回放，正在结束当前步骤。');
+    } finally {
+      setReplayBusy(null);
     }
   };
 
@@ -230,7 +432,8 @@ export default function Recorder() {
         <div>
           <h1 className="text-2xl font-semibold text-zinc-100">Workflow Recorder</h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
-            录一段真实工作，自动拆成流程片段，生成 SOP、流程 JSON 和可安装的 Skill。
+            录一段真实工作，自动拆成流程片段，用 DeepSeek Flash 语义蒸馏生成 SOP、流程 JSON 和可安装的 Skill，
+            并可通过影子检查 + UIA 回放把重复操作交给电脑执行；高风险步骤始终需要人工确认。
             默认不采集密码框、支付和黑名单应用；文本输入只记录“发生过输入”，不保存原文。
           </p>
         </div>
@@ -480,12 +683,25 @@ export default function Recorder() {
         </section>
       )}
 
-      {artifacts && (
+      {artifacts && (() => {
+        const score = artifacts.humanReplacementScore;
+        const hasInsights = score != null || !!artifacts.goal || (artifacts.canAutomate?.length || 0) > 0
+          || (artifacts.needsHuman?.length || 0) > 0 || !!artifacts.automation;
+        return (
         <section className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-200">{artifacts.title}</h2>
-              <p className="mt-1 text-xs text-zinc-500">已生成 SOP、流程 JSON 和 Skill 草稿；安装后可在 Skills 页看到。</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-zinc-200">{artifacts.title}</h2>
+                {artifacts.distillEngine === 'deepseek-flash' ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] text-sky-300">
+                    <Sparkles size={11} /> DeepSeek Flash 语义蒸馏
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-400">本地规则蒸馏</span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-zinc-500">已生成 SOP、流程 JSON 和 Skill 草稿；可先做影子检查，再回放执行。</p>
             </div>
             <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1">
               {[
@@ -503,11 +719,221 @@ export default function Recorder() {
               ))}
             </div>
           </div>
+
+          {artifacts.distillNote && artifacts.distillEngine !== 'deepseek-flash' && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-3 py-2 text-xs text-amber-200">
+              <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
+              <span>{artifacts.distillNote}</span>
+            </div>
+          )}
+
+          {hasInsights && (
+            <div className="mt-4 grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
+              <div className="rounded-xl border border-white/10 bg-black/20 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-zinc-400">替代人评分（保守估计）</span>
+                  {artifacts.automation?.risk && (
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] ${riskBadge(artifacts.automation.risk)}`}>
+                      {riskLabel(artifacts.automation.risk)}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 flex items-end gap-2">
+                  <span className={`font-mono text-4xl font-semibold ${score != null ? scoreColor(score) : 'text-zinc-500'}`}>
+                    {score != null ? score : '—'}
+                  </span>
+                  <span className="pb-1 text-xs text-zinc-500">/ 100</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div className={`h-full rounded-full ${score != null ? scoreBar(score) : 'bg-zinc-700'}`} style={{ width: `${Math.max(0, Math.min(100, score ?? 0))}%` }} />
+                </div>
+                {artifacts.goal && (
+                  <p className="mt-3 text-xs leading-relaxed text-zinc-400">{artifacts.goal}</p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-zinc-400">
+                  <span className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1">
+                    推荐方式：{preferredLabel(artifacts.automation?.preferred)}
+                  </span>
+                  {artifacts.automation?.variables && artifacts.automation.variables.length > 0 && (
+                    <span className="rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1">
+                      运行时变量：{artifacts.automation.variables.join('、')}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
+                  <div className="text-xs font-medium text-emerald-300">可自动化</div>
+                  <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
+                    {(artifacts.canAutomate || []).length > 0 ? artifacts.canAutomate!.map((item, idx) => (
+                      <li key={idx} className="flex gap-1.5"><span className="text-emerald-500/70">·</span><span>{item}</span></li>
+                    )) : <li className="text-zinc-600">待评估</li>}
+                  </ul>
+                </div>
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4">
+                  <div className="text-xs font-medium text-amber-300">需要人判断 / 担责</div>
+                  <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
+                    {(artifacts.needsHuman || []).length > 0 ? artifacts.needsHuman!.map((item, idx) => (
+                      <li key={idx} className="flex gap-1.5"><span className="text-amber-500/70">·</span><span>{item}</span></li>
+                    )) : <li className="text-zinc-600">无</li>}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-zinc-200">回放执行（Windows UIA）</h3>
+                <p className="mt-1 max-w-2xl text-xs text-zinc-500">
+                  影子检查只定位控件、不点击不输入；回放执行会真实操作当前电脑，遇到标记为需人工确认的步骤会暂停，等你批准后继续。
+                  仅用于你拥有授权的应用与数据。
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => void runReplay('dry-run')}
+                  disabled={replayBusy !== null}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-200 transition hover:bg-white/[0.06] disabled:opacity-50"
+                >
+                  {replayBusy === 'dry-run' ? <Loader2 size={13} className="animate-spin" /> : <Eye size={13} />}
+                  影子检查
+                </button>
+                <button
+                  onClick={() => void runReplay('run')}
+                  disabled={replayBusy !== null}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-medium text-black transition hover:bg-emerald-400 disabled:opacity-50"
+                >
+                  {replayBusy === 'run' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
+                  回放执行
+                </button>
+              </div>
+            </div>
+
+            {requiredVariables.length > 0 && (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {requiredVariables.map((name) => (
+                  <label key={name} className="block">
+                    <span className="text-[11px] text-zinc-500">运行时填写：{name}</span>
+                    <input
+                      value={variables[name] || ''}
+                      onChange={(event) => setVariables((prev) => ({ ...prev, [name]: event.target.value }))}
+                      placeholder={`输入${name}`}
+                      disabled={replayBusy !== null}
+                      className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-white/20 focus:outline-none disabled:opacity-50"
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {replayBusy && (
+              <div className="mt-3 flex items-center gap-2 text-xs text-zinc-400">
+                <Loader2 size={14} className="animate-spin" />
+                {replayBusy === 'dry-run'
+                  ? '正在做影子检查（只读取 UIA 控件树，不点击、不输入）…'
+                  : replayBusy === 'approve'
+                    ? '正在继续回放…'
+                    : replayBusy === 'stop'
+                      ? '正在停止…'
+                      : '正在回放执行…'}
+              </div>
+            )}
+
+            {replayReport && (
+              <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-zinc-200">
+                      {replayReport.mode === 'dry-run' ? '影子检查结果' : '回放执行结果'}
+                    </span>
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] ${reportStatusBadge(replayReport.status)}`}>
+                      {reportStatusLabel(replayReport.status)}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-x-3 text-[11px] text-zinc-500">
+                    <span>通过 <span className="text-emerald-300">{replayReport.passed}</span></span>
+                    <span>失败 <span className={replayReport.failed > 0 ? 'text-red-300' : 'text-zinc-400'}>{replayReport.failed}</span></span>
+                    <span>跳过 <span className="text-zinc-400">{replayReport.skipped}</span></span>
+                    <span>共 {replayReport.total} 步</span>
+                  </div>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className={`h-full rounded-full ${replayReport.failed > 0 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                    style={{ width: `${Math.max(0, Math.min(100, replayReport.readyPercent))}%` }}
+                  />
+                </div>
+                {replayReport.error && (
+                  <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+                    {replayReport.error}
+                  </div>
+                )}
+
+                {replayReport.status === 'awaiting_approval' && (
+                  <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                    <div className="flex items-start gap-2">
+                      <ShieldAlert size={14} className="mt-0.5 flex-shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium">第 {(replayReport.awaitingIndex ?? 0) + 1} 步需要人工确认</div>
+                        <div className="mt-1 break-words text-amber-200/80">{replayReport.awaitingDescription || '高风险步骤'}</div>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        onClick={() => void approveReplay()}
+                        disabled={replayBusy !== null}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-medium text-black transition hover:bg-amber-300 disabled:opacity-50"
+                      >
+                        {replayBusy === 'approve' ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
+                        批准并继续
+                      </button>
+                      <button
+                        onClick={() => void stopReplay()}
+                        disabled={replayBusy !== null}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-white/[0.06] disabled:opacity-50"
+                      >
+                        <Square size={12} /> 停止回放
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <ol className="mt-3 space-y-2">
+                  {replayReport.steps.map((step) => (
+                    <li key={step.index} className="flex gap-2 text-xs">
+                      <StepStatusIcon status={step.status} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="font-mono text-zinc-600">{step.index + 1}.</span>
+                          <span className={step.status === 'fail' ? 'text-red-300' : step.status === 'awaiting_approval' ? 'text-amber-200' : 'text-zinc-300'}>
+                            {step.description || step.action}
+                          </span>
+                          {step.humanApproval && (
+                            <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">需人工确认</span>
+                          )}
+                          <span className="text-[10px] text-zinc-600">
+                            {stepStatusLabel(step.status)}{step.durationMs ? ` · ${step.durationMs}ms` : ''}
+                          </span>
+                        </div>
+                        {step.detail && (
+                          <div className="mt-0.5 break-words text-[11px] text-zinc-500">{step.detail}</div>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+
           <pre className="mt-4 max-h-[520px] overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/30 p-4 text-xs leading-relaxed text-zinc-300">
             {tab === 'sop' ? artifacts.sopMarkdown : tab === 'workflow' ? JSON.stringify(artifacts.workflow, null, 2) : artifacts.skillMarkdown}
           </pre>
         </section>
-      )}
+        );
+      })()}
     </div>
   );
 }
