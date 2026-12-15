@@ -1181,4 +1181,31 @@ describe('Dashboard (Chat)', () => {
     expect(config.apiKey).toBe('openai-key');
     expect(config.baseUrl).toBe('https://api.openai.com/v1');
   });
+
+  it('windows very long conversations and expands earlier messages on demand', async () => {
+    const messages = Array.from({ length: 70 }, (_, index) => ({
+      id: `msg-${index}`,
+      role: index % 2 === 0 ? 'user' : 'assistant',
+      content: `message number ${index}`,
+      timestamp: 1700000000000 + index * 1000,
+    }));
+    const session = {
+      id: 'session-long',
+      title: 'Long conversation',
+      messages,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+    localStorage.setItem('awareness-claw-sessions', JSON.stringify([session]));
+    localStorage.setItem('awareness-claw-active-session', 'session-long');
+
+    await act(async () => { render(<Dashboard />); });
+
+    expect(screen.queryByText('message number 0')).not.toBeInTheDocument();
+    expect(screen.getByText('message number 69')).toBeInTheDocument();
+    const expand = screen.getByRole('button', { name: /Show earlier messages|显示更早的消息/ });
+    expect(expand.textContent).toMatch(/\(\d+\)/);
+    await act(async () => { fireEvent.click(expand); });
+    expect(screen.getByText('message number 0')).toBeInTheDocument();
+  });
 });

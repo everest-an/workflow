@@ -225,6 +225,8 @@ describe('local model launch planning', () => {
     expect(plan.ctx).toBe(32_768);
     expect(plan.args.join(' ')).toContain('--chat-template-kwargs');
     expect(plan.args.join(' ')).toContain('enable_thinking');
+    expect(plan.args).toContain('-fa');
+    expect(plan.args).toContain('q8_0');
   });
 
   it('passes the vision projector for multimodal builds', () => {

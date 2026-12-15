@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Copy, File, FolderOpen, Loader2 } from 'lucide-react';
 import { ChatTracePanel, type ChatTraceEvent } from './ChatTracePanel';
 import AgentAvatar from '../AgentAvatar';
@@ -313,6 +313,21 @@ function ChatMessagesPaneInner({
         ? t('chat.status.error')
         : null;
 
+  // Windowing: long conversations (hundreds of Markdown messages) become heavy to
+  // diff and lay out. Render the latest 60 messages and expand earlier ones in
+  // batches; the window resets when switching conversations.
+  const MESSAGE_WINDOW = 60;
+  const [visibleCount, setVisibleCount] = useState(MESSAGE_WINDOW);
+  const conversationKeyRef = useRef<string | null>(null);
+  const conversationKey = messages[0]?.id || null;
+  useEffect(() => {
+    if (conversationKeyRef.current === conversationKey) return;
+    conversationKeyRef.current = conversationKey;
+    setVisibleCount(MESSAGE_WINDOW);
+  }, [conversationKey]);
+  const hiddenCount = Math.max(0, messages.length - visibleCount);
+  const visibleMessages = hiddenCount > 0 ? messages.slice(-visibleCount) : messages;
+
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
       <div className="max-w-3xl mx-auto space-y-6 w-full">
@@ -359,7 +374,19 @@ function ChatMessagesPaneInner({
           </div>
         )}
 
-        {messages.map((message) => (
+        {hiddenCount > 0 && (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + MESSAGE_WINDOW)}
+              className="px-3 py-1.5 text-xs rounded-lg bg-zinc-800/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-700/40 transition-colors"
+            >
+              {t('chat.showEarlier', 'Show earlier messages')} ({hiddenCount})
+            </button>
+          </div>
+        )}
+
+        {visibleMessages.map((message) => (
           message.role === 'user' ? (
             <UserMessageRow key={message.id} message={message} />
           ) : (

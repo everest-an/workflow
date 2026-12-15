@@ -104,6 +104,11 @@ export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: Pl
     String(threads),
     '-ngl',
     String(gpuLayers),
+    // Flash attention + q8 KV cache keep a 32k context inside 8 GB VRAM. With f16
+    // KV, a 32k Nanbeige context filled the whole card, spilled to shared memory
+    // and dropped prompt eval to ~90 tok/s; q8 KV + FA measured ~1650 tok/s and
+    // ~2 GB less VRAM.
+    ...(gpuAvailable ? ['-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0'] : []),
     // Keep the HTTP layer predictable for OpenAI-compatible clients.
     '--jinja',
     '--no-webui',

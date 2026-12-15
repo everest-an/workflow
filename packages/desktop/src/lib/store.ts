@@ -312,16 +312,36 @@ function saveProviderSelection(
   return selectProviderModel(merged, input.providerKey, input.modelId, providers);
 }
 
+let cachedConfigRaw: string | null | undefined;
+let cachedConfig: AppConfig | null = null;
+
 function loadConfig(): AppConfig {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeConfig(JSON.parse(raw));
+    // Cache the normalized snapshot by raw string: config broadcasts fan out to
+    // every useAppConfig/useDynamicProviders instance, and each used to re-parse
+    // localStorage + deep-clone providerProfiles. Now the parse happens once per
+    // actual change and every hook receives the same immutable reference.
+    if (cachedConfig && raw === cachedConfigRaw) return cachedConfig;
+    if (raw) {
+      cachedConfig = normalizeConfig(JSON.parse(raw));
+      cachedConfigRaw = raw;
+      return cachedConfig;
+    }
   } catch { /* ignore */ }
-  return { ...DEFAULT_CONFIG };
+  if (!cachedConfig || cachedConfigRaw !== null) {
+    cachedConfig = normalizeConfig({});
+  }
+  cachedConfigRaw = null;
+  return cachedConfig;
 }
 
 function saveConfig(config: AppConfig) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  const raw = JSON.stringify(config);
+  localStorage.setItem(STORAGE_KEY, raw);
+  // Refresh the cache eagerly for the config we just wrote, then notify instances.
+  cachedConfigRaw = raw;
+  cachedConfig = config;
   // Notify all useAppConfig instances to re-read (fixes language switch not updating Sidebar)
   window.dispatchEvent(new CustomEvent('awareness-config-changed'));
 }
