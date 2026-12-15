@@ -214,6 +214,17 @@ describe('local model launch planning', () => {
       modelPath: 'n.gguf',
     });
     expect(plan.gpuLayers).toBe(0);
+    expect(plan.ctx).toBe(32_768);
+  });
+
+  it('gives light models a context large enough for OpenClaw agent prompts', () => {
+    const plan = planLaunch(hw({ vramGb: 8, ramGb: 15.4, cpuCores: 20 }), nanbeige, {
+      port: 47804,
+      modelPath: 'n.gguf',
+    });
+    expect(plan.ctx).toBe(32_768);
+    expect(plan.args.join(' ')).toContain('--chat-template-kwargs');
+    expect(plan.args.join(' ')).toContain('enable_thinking');
   });
 
   it('passes the vision projector for multimodal builds', () => {

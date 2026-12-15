@@ -29,8 +29,25 @@ function baseContextFor(hw: HardwareProfile): number {
   if (hw.ramGb >= 96) return 131_072;
   if (hw.ramGb >= 64) return 65_536;
   if (hw.ramGb >= 32) return 32_768;
-  if (hw.ramGb >= 16) return 16_384;
+  if (hw.ramGb >= 12) return 16_384;
   return 8_192;
+}
+
+/**
+ * OpenClaw's coding agent prompt + tool schemas already take several thousand
+ * tokens, so an 8k window overflows before the first reply. Small models are
+ * cheap to cache, so give them a floor that can hold an agent turn when the
+ * machine has room for the KV cache.
+ */
+function contextFloorFor(hw: HardwareProfile, model: LocalModelSpec, base: number): number {
+  if (model.downloadSizeGb > 6) return base;
+  const gpuRoom = hw.unifiedMemory ? hw.ramGb : hw.vramGb;
+  // OpenClaw's baseline agent prompt (tools + skills + memory recall) is ~14–19k
+  // tokens even with the minimal tool profile, and its prompt budget is 75% of
+  // the context window, so 16k overflows before the first reply. 32k fits the
+  // budget on machines with room for the KV cache.
+  if (gpuRoom >= 6 || hw.ramGb >= 12) return 32_768;
+  return base;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -61,7 +78,8 @@ export function planMoeOffload(model: LocalModelSpec, hw: HardwareProfile): numb
  */
 export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: PlanInput): LaunchPlan {
   const step = Math.max(0, Math.min(3, input.step ?? 0));
-  const wanted = Math.min(model.contextTokens, baseContextFor(hw));
+  const base = baseContextFor(hw);
+  const wanted = Math.min(model.contextTokens, Math.max(base, contextFloorFor(hw, model, base)));
   const ctx = Math.max(MIN_CTX, Math.floor(wanted / 2 ** step));
 
   const cpuThreads = clamp(hw.cpuCores - 1, 4, 16);

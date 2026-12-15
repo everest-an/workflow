@@ -342,9 +342,12 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
         memory: 'openclaw-memory',
       },
     },
-    // Ensure coding profile (includes browser, file ops, exec, web tools) and Awareness tools
+    // Ensure coding profile (includes browser, file ops, exec, web tools) and Awareness tools.
+    // The bundled local model runs on small VRAM budgets: the coding tool catalog
+    // alone can exceed 20k prompt tokens and overflow an 8–16k local context, so
+    // keep the lean profile (plus exec + Awareness tools) when it is selected.
     tools: {
-      profile: 'coding',
+      profile: config.providerKey === 'workflow-local' ? 'minimal' : 'coding',
       alsoAllow: DEFAULT_ALLOWED_TOOLS,
     },
   };
@@ -436,7 +439,7 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
       defaults: {
         model: { primary: normalizedModelId },
         verboseDefault: 'full',
-        thinkingDefault: config.thinkingLevel || 'low',
+        thinkingDefault: (normalizedModelId.startsWith('workflow-local/') ? 'off' : null) || config.thinkingLevel || 'low',
       },
       list: [
         { id: 'main', reasoningDefault },

@@ -1502,7 +1502,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     if (window.electronAPI) {
       try {
       const requestOptions = {
-        thinkingLevel: config.thinkingLevel || 'low',
+        // OpenClaw rejects 'low' for the local workflow-local model (only off / ultra).
+        thinkingLevel: config.providerKey === 'workflow-local' ? 'off' : (config.thinkingLevel || 'low'),
         reasoningDisplay: config.reasoningDisplay || 'on',
         model: `${config.providerKey}/${config.modelId}`,
         files: filePaths,

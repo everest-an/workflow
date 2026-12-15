@@ -31,6 +31,22 @@ function writeLocalProvider(patch: Record<string, any>): void {
     merged.agents.defaults = merged.agents.defaults || {};
     merged.agents.defaults.model = merged.agents.defaults.model || {};
     merged.agents.defaults.model.primary = `workflow-local/${localId}`;
+    // Small local models run with an 8–16k context. The full coding tool
+    // catalog (~25k prompt tokens with memory recall) overflows before the first
+    // reply, so give the local agent the lean profile plus exec + Awareness.
+    merged.agents.defaults.thinkingDefault = 'off';
+    merged.tools = {
+      ...(merged.tools || {}),
+      profile: 'minimal',
+      alsoAllow: [
+        'exec',
+        'awareness_init',
+        'awareness_recall',
+        'awareness_lookup',
+        'awareness_record',
+        'awareness_get_agent_prompt',
+      ],
+    };
   }
 
   safeWriteJsonFile(configPath, merged);
