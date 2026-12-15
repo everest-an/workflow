@@ -89,6 +89,13 @@ export function planLaunch(hw: HardwareProfile, model: LocalModelSpec, input: Pl
     // Keep the HTTP layer predictable for OpenAI-compatible clients.
     '--jinja',
     '--no-webui',
+    // The provider entry is declared with reasoning:false. Many chat templates
+    // (Nanbeige, Qwen3.x) otherwise open a <think> block and return everything in
+    // reasoning_content with an empty content field, which looks like an empty
+    // answer to OpenAI-compatible clients. Closing the thinking block by default
+    // makes the model answer in `content`; templates without this variable ignore it.
+    '--chat-template-kwargs',
+    '{"enable_thinking":false}',
     // One slot: desktop use is single-conversation; this keeps the KV cache at
     // the requested context size instead of 4x it.
     '--parallel',

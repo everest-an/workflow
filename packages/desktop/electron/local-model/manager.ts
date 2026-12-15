@@ -1,4 +1,5 @@
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statfsSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statfsSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import https from 'node:https';
@@ -54,6 +55,26 @@ export function freeSpaceGb(dir: string): number | null {
   } catch {
     return null;
   }
+}
+
+/** Preferred port range so the provider URL stays stable across app launches. */
+const LOCAL_MODEL_PORT_BASE = 51888;
+
+function isPortFree(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.once('error', () => resolve(false));
+    srv.listen(port, '127.0.0.1', () => srv.close(() => resolve(true)));
+  });
+}
+
+async function findLocalModelPort(offset = 0): Promise<number> {
+  for (let i = offset; i < offset + 20; i++) {
+    const port = LOCAL_MODEL_PORT_BASE + i;
+    if (await isPortFree(port)) return port;
+  }
+  return findFreePort();
 }
 
 async function findFreePort(): Promise<number> {
@@ -169,6 +190,14 @@ async function openStream(url: string, rangeStart = 0): Promise<FetchResponse> {
   return { statusCode: res.statusCode ?? 0, headers: res.headers, body: res };
 }
 
+/** A 206 response must start exactly at the byte offset we already have on disk. */
+function contentRangeMatches(headers: Record<string, string | string[] | undefined>, start: number): boolean {
+  const raw = headers['content-range'];
+  if (raw == null) return false;
+  const match = /bytes\s+(\d+)-/i.exec(String(raw));
+  return match !== null && Number(match[1]) === start;
+}
+
 /** Resumable download: keeps a .part file and continues from its size. */
 export async function downloadFile(
   url: string,
@@ -185,8 +214,9 @@ export async function downloadFile(
     renameSync(part, dest);
     return;
   }
-  if (start > 0 && res.statusCode === 200) {
-    // Server ignored the Range header → restart from zero.
+  if (start > 0 && (res.statusCode === 200 || (res.statusCode === 206 && !contentRangeMatches(res.headers, start)))) {
+    // Server ignored or mangled the Range header → restart from zero instead of
+    // appending mismatched bytes onto an existing partial file.
     res.body.resume();
     rmSync(part, { force: true });
     start = 0;
@@ -205,31 +235,57 @@ export async function downloadFile(
   let idleTimer: NodeJS.Timeout | null = null;
 
   await new Promise<void>((resolve, reject) => {
-    const done = (err?: Error) => {
-      if (settled) return;
-      settled = true;
+    const clearIdle = () => {
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = null;
-      if (err) {
-        res.body.destroy();
-        out.destroy();
+    };
+    const fail = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      clearIdle();
+      try { res.body.unpipe(out); } catch { /* ignore */ }
+      res.body.destroy();
+      if (out.destroyed) {
         reject(err);
-      } else {
-        resolve();
+        return;
       }
+      let rejected = false;
+      const finishReject = () => {
+        if (rejected) return;
+        rejected = true;
+        reject(err);
+      };
+      out.once('close', finishReject);
+      out.destroy();
+      // Never leave the retry loop running while the fd is still open.
+      setTimeout(finishReject, 1000).unref?.();
+    };
+    const succeed = () => {
+      if (settled) return;
+      settled = true;
+      clearIdle();
+      resolve();
     };
     const arm = () => {
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => done(new Error(`download stalled: ${url}`)), DOWNLOAD_IDLE_TIMEOUT_MS);
+      clearIdle();
+      idleTimer = setTimeout(() => fail(new Error(`download stalled: ${url}`)), DOWNLOAD_IDLE_TIMEOUT_MS);
     };
+    let finished = false;
     res.body.on('data', (chunk: Buffer) => {
       received += chunk.length;
       arm();
       onProgress?.(received, total);
     });
-    res.body.on('error', (err: Error) => done(err));
-    out.on('error', (err: Error) => done(err));
-    out.on('finish', () => done());
+    res.body.on('error', (err: Error) => fail(err));
+    res.body.on('aborted', () => fail(new Error(`download aborted: ${url}`)));
+    out.on('error', (err: Error) => fail(err));
+    out.on('finish', () => {
+      finished = true;
+    });
+    out.on('close', () => {
+      if (finished) succeed();
+      else fail(new Error(`write stream closed early: ${part}`));
+    });
     res.body.pipe(out);
     arm();
   });
@@ -240,16 +296,66 @@ export async function downloadFile(
   renameSync(part, dest);
 }
 
+export function sha256File(file: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash('sha256');
+    const stream = createReadStream(file);
+    stream.on('error', reject);
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+/**
+ * Resolve the LFS sha256 that Hugging Face publishes for a repo file.
+ * Returns null when the API is unreachable (e.g. offline) so downloads can
+ * still proceed; the GGUF header check remains as a fallback guard.
+ */
+export async function fetchHfFileSha256(hfRepo: string, file: string): Promise<string | null> {
+  try {
+    const url = `https://huggingface.co/api/models/${hfRepo}/tree/main`;
+    const res = await requestUrl(url, { 'User-Agent': 'WorkFlow-LocalModel/1.0' }, resolveProxyUrl());
+    if ((res.statusCode ?? 0) !== 200) {
+      res.resume();
+      return null;
+    }
+    const chunks: Buffer[] = [];
+    for await (const chunk of res) chunks.push(Buffer.from(chunk));
+    const list = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Array<{ path?: string; lfs?: { oid?: string } }>;
+    if (!Array.isArray(list)) return null;
+    const oid = list.find((item) => item?.path === file)?.lfs?.oid;
+    return typeof oid === 'string' && /^[a-f0-9]{64}$/i.test(oid) ? oid.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Retry a download with resume, so a proxy dropping one socket cannot dead-end first-run setup. */
 export async function downloadWithRetry(
   url: string,
   dest: string,
   onProgress?: (received: number, total: number) => void,
+  verify?: { sha256?: string | null; requireGguf?: boolean },
 ): Promise<void> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= DOWNLOAD_ATTEMPTS; attempt++) {
     try {
       await downloadFile(url, dest, onProgress);
+      if (verify?.sha256) {
+        const actual = await sha256File(dest);
+        if (actual.toLowerCase() !== verify.sha256.toLowerCase()) {
+          // The bytes on disk are not the bytes upstream published (a proxy or
+          // a dropped/resumed socket can silently corrupt a large file). Start
+          // over cleanly instead of handing a broken GGUF to llama-server.
+          rmSync(dest, { force: true });
+          rmSync(`${dest}.part`, { force: true });
+          throw new Error(`checksum mismatch for ${path.basename(dest)} (got ${actual.slice(0, 12)}…, expected ${verify.sha256.slice(0, 12)}…)`);
+        }
+      }
+      if (verify?.requireGguf && !(await hasGgufHeader(dest))) {
+        rmSync(dest, { force: true });
+        throw new Error(`${path.basename(dest)} is not a valid GGUF file`);
+      }
       return;
     } catch (err) {
       lastError = err;
@@ -259,6 +365,22 @@ export async function downloadWithRetry(
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+async function hasGgufHeader(file: string): Promise<boolean> {
+  try {
+    if (!existsSync(file) || statSync(file).size < 8) return false;
+    const handle = await fs.open(file, 'r');
+    try {
+      const buffer = Buffer.alloc(4);
+      const { bytesRead } = await handle.read(buffer, 0, 4, 0);
+      return bytesRead === 4 && buffer.toString('ascii') === 'GGUF';
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return false;
+  }
 }
 
 async function extractArchive(archivePath: string, destDir: string, kind: 'zip' | 'tar.gz'): Promise<void> {
@@ -321,6 +443,7 @@ export class LocalModelManager extends EventEmitter {
   private plan: LaunchPlan | null = null;
   private currentModel: LocalModelSpec | null = null;
   private perfWindow: PerfSample[] = [];
+  private ensurePromise: Promise<LocalModelStatus> | null = null;
 
   constructor(opts: ManagerOptions) {
     super();
@@ -392,11 +515,13 @@ export class LocalModelManager extends EventEmitter {
       });
     }
     await extractArchive(archive, targetDir, bundle.archive);
+    this.setStatus({ state: 'downloading', message: 'Installing llama.cpp runtime', progress: 0.99 });
 
     for (const extra of bundle.extras) {
       const extraArchive = path.join(downloads, extra);
       if (!existsSync(extraArchive)) {
         log(this.opts, `[local-model] downloading runtime extra ${extra}`);
+        this.setStatus({ state: 'downloading', message: 'Downloading CUDA runtime', progress: 0 });
         await downloadWithRetry(assetUrl(extra), extraArchive);
       }
       await extractArchive(extraArchive, targetDir, 'zip');
@@ -419,21 +544,54 @@ export class LocalModelManager extends EventEmitter {
     return found;
   }
 
+  /**
+   * A GGUF left by an interrupted or concurrently-corrupted download still has
+   * the right size, so size alone cannot prove it is intact. Once per file we
+   * compare the upstream LFS sha256 (when Hugging Face is reachable) and drop
+   * the file if it does not match; a sidecar marker makes later launches fast.
+   */
+  private async verifyExistingModel(spec: LocalModelSpec, modelPath: string, marker: string, expectedSha: string | null): Promise<boolean> {
+    if (existsSync(marker) && existsSync(modelPath) && await hasGgufHeader(modelPath)) return true;
+    if (!(await hasGgufHeader(modelPath))) return false;
+    if (!expectedSha) return true;
+    const actual = await sha256File(modelPath);
+    if (actual.toLowerCase() !== expectedSha.toLowerCase()) {
+      log(this.opts, `[local-model] existing ${spec.ggufFile} failed checksum (${actual.slice(0, 12)}… != ${expectedSha.slice(0, 12)}…); re-downloading`);
+      return false;
+    }
+    await fs.writeFile(marker, actual, 'utf8').catch(() => undefined);
+    return true;
+  }
+
   private async ensureModel(spec: LocalModelSpec): Promise<{ modelPath: string; mmprojPath: string | null }> {
     const modelDir = this.dir('models');
     mkdirSync(modelDir, { recursive: true });
     const modelPath = path.join(modelDir, spec.ggufFile);
-    if (!existsSync(modelPath)) {
-      log(this.opts, `[local-model] downloading weights ${spec.hfRepo}/${spec.ggufFile}`);
-      await downloadWithRetry(modelUrl(spec), modelPath, (received, total) => {
-        this.setStatus({ state: 'downloading', message: `Downloading ${spec.label}`, progress: total ? received / total : 0 });
-      });
+    const marker = `${modelPath}.verified`;
+    const expectedSha = await fetchHfFileSha256(spec.hfRepo, spec.ggufFile);
+    let intact = existsSync(modelPath) ? await this.verifyExistingModel(spec, modelPath, marker, expectedSha) : false;
+    if (!intact) {
+      rmSync(modelPath, { force: true });
+      rmSync(marker, { force: true });
+      log(this.opts, `[local-model] downloading weights ${spec.hfRepo}/${spec.ggufFile}${expectedSha ? ` (sha256 ${expectedSha.slice(0, 12)}…)` : ''}`);
+      await downloadWithRetry(
+        modelUrl(spec),
+        modelPath,
+        (received, total) => {
+          this.setStatus({ state: 'downloading', message: `Downloading ${spec.label}`, progress: total ? received / total : 0 });
+        },
+        { sha256: expectedSha, requireGguf: true },
+      );
+      await fs.writeFile(marker, expectedSha || 'gguf-header-ok', 'utf8').catch(() => undefined);
     }
     let mmprojPath: string | null = null;
     if (spec.multimodal && spec.mmprojFile) {
       mmprojPath = path.join(modelDir, spec.mmprojFile);
       if (!existsSync(mmprojPath)) {
-        await downloadWithRetry(modelUrl(spec, spec.mmprojFile), mmprojPath);
+        await downloadWithRetry(modelUrl(spec, spec.mmprojFile), mmprojPath, undefined, {
+          sha256: await fetchHfFileSha256(spec.hfRepo, spec.mmprojFile),
+          requireGguf: true,
+        });
       }
     }
     return { modelPath, mmprojPath };
@@ -451,8 +609,9 @@ export class LocalModelManager extends EventEmitter {
 
     for (let step = Math.max(0, Math.min(3, startStep)); step <= 3; step++) {
       // A fresh port per attempt: the previous llama-server needs a moment to
-      // release its socket after being killed.
-      const port = await findFreePort();
+      // release its socket after being killed. Prefer the stable port range so
+      // the provider URL written to openclaw.json survives restarts.
+      const port = await findLocalModelPort(step * 2);
       const plan = planLaunch(hw, spec, { port, modelPath, mmprojPath, step });
       log(this.opts, `[local-model] starting ${spec.id} step ${step} ctx ${plan.ctx} port ${port}`);
       const child = spawn(binary, plan.args, {
@@ -491,8 +650,30 @@ export class LocalModelManager extends EventEmitter {
   }
 
   /** Ensure the local model is downloaded, running and wired into openclaw.json. */
-  async ensure(overrideModelId?: string): Promise<LocalModelStatus> {
+  ensure(overrideModelId?: string): Promise<LocalModelStatus> {
+    // Concurrent callers (app auto-start, setup wizard, the "start" button) must
+    // share one run: two parallel downloads write to the same .part file and
+    // silently corrupt the weights.
+    if (this.ensurePromise) return this.ensurePromise;
+    this.ensurePromise = this.ensureInner(overrideModelId).finally(() => {
+      this.ensurePromise = null;
+    });
+    return this.ensurePromise;
+  }
+
+  private async ensureInner(overrideModelId?: string): Promise<LocalModelStatus> {
     try {
+      if (
+        !overrideModelId
+        && this.status.state === 'ready'
+        && this.child
+        && !this.child.killed
+        && this.plan
+        && this.status.port
+      ) {
+        const code = await httpGetStatus(`http://127.0.0.1:${this.status.port}/health`, 1500);
+        if (code === 200) return this.getStatus();
+      }
       this.setStatus({ state: 'checking', message: 'Detecting hardware', progress: 0, error: undefined });
       const hw = detectHardware();
       const backend = selectBackend(hw);
@@ -544,7 +725,7 @@ export class LocalModelManager extends EventEmitter {
       const { modelPath, mmprojPath } = paths;
       spec = resolved;
 
-      this.setStatus({ state: 'starting', message: `Starting ${spec.label}`, progress: 1 });
+      this.setStatus({ state: 'starting', message: 'Starting llama-server', progress: 1 });
       const plan = await this.startServer(binary, hw, spec, modelPath, mmprojPath);
 
       const patch = buildOpenClawPatch(plan.port, spec, plan.ctx);
@@ -552,7 +733,7 @@ export class LocalModelManager extends EventEmitter {
 
       this.setStatus({
         state: 'ready',
-        message: `${spec.label} ready (${plan.ctx} ctx, ${backend})`,
+        message: `Ready (${plan.ctx} ctx, ${backend})`,
         progress: 1,
         port: plan.port,
         baseUrl: localBaseUrl(plan.port),
@@ -595,6 +776,9 @@ export class LocalModelManager extends EventEmitter {
     const binary = await this.ensureRuntime(hw, selectBackend(hw));
     // Start at the next step down so "retune" actually reduces load.
     const plan = await this.startServer(binary, hw, model, modelPath, mmprojPath, Math.min(3, step + 1));
+    // The retuned server listens on a different port; keep openclaw.json in sync.
+    const patch = buildOpenClawPatch(plan.port, model, plan.ctx);
+    await this.opts.onProviderReady?.(patch, plan.port);
     this.setStatus({
       state: 'ready',
       message: `${model.label} retuned (ctx ${plan.ctx}, step ${plan.step})`,

@@ -34,6 +34,15 @@ function writeLocalProvider(patch: Record<string, any>): void {
   }
 
   safeWriteJsonFile(configPath, merged);
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) {
+      win.webContents.send('local-model:provider-ready', {
+        provider: 'workflow-local',
+        modelId: localId || '',
+        baseUrl: patch?.models?.providers?.['workflow-local']?.baseUrl || '',
+      });
+    }
+  }
 }
 
 /** Restart the local model on app launch when it was configured previously. */

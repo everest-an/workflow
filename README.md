@@ -135,14 +135,14 @@ Zero LLM calls. Hybrid BM25+Vector retrieval. [Full benchmark details 鈫抅(htt
 
 ### Option 1: Desktop App (Recommended)
 
-Download from [awareness.market/download](https://awareness.market/download) or [GitHub Releases v0.6.0](https://github.com/everest-an/workflow/releases/tag/v0.6.0):
+Download from [awareness.market/download](https://awareness.market/download) or [GitHub Releases v0.6.1](https://github.com/everest-an/workflow/releases/tag/v0.6.1):
 
 | Platform | Download |
 |---|---|
-| **Windows** | [WorkFlow-0.6.0-x64.exe](https://github.com/everest-an/workflow/releases/download/v0.6.0/WorkFlow-0.6.0-x64.exe) |
+| **Windows** | [WorkFlow-0.6.1-x64.exe](https://github.com/everest-an/workflow/releases/download/v0.6.1/WorkFlow-0.6.1-x64.exe) |
 | **macOS** | [Download page](https://awareness.market/download) (signed build) |
 
-Windows 0.6.0 is self-contained (bundled Node + OpenClaw + memory plugin), includes the WorkFlow Recorder, WorkFlow Live (read-only screen assistant with DeepSeek Flash + Qwen3-TTS voice), the terminal/window lifecycle fixes, and the sidebar wordmark fix. Double-click to install. No terminal required.
+Windows 0.6.1 is self-contained (bundled Node + OpenClaw + memory plugin), includes the WorkFlow Recorder with DeepSeek Flash semantic distillation + UIA replay (shadow check, human approval gate), WorkFlow Live (read-only screen assistant with DeepSeek Flash + Qwen3-TTS voice), the local-model download integrity fix, the terminal/window lifecycle fixes, and the sidebar wordmark fix. Double-click to install. No terminal required.
 
 ### Option 2: CLI (Advanced)
 

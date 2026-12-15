@@ -254,6 +254,10 @@ function getFallbackModels(providerKey: string, providers: ModelProviderDef[]): 
     id: model.id,
     label: model.label,
     name: model.label,
+    ...(typeof model.reasoning === 'boolean' ? { reasoning: model.reasoning } : {}),
+    ...(typeof model.contextWindow === 'number' ? { contextWindow: model.contextWindow } : {}),
+    ...(typeof model.maxTokens === 'number' ? { maxTokens: model.maxTokens } : {}),
+    ...(Array.isArray(model.input) ? { input: model.input } : {}),
   }));
 }
 
@@ -390,14 +394,18 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
 
     // Skip providers that have no API key configured — writing empty-key providers
     // pollutes openclaw.json and confuses users (e.g. DeepSeek appearing without a key).
-    // Exception: ollama (local) doesn't need an API key.
-    if (!effectiveApiKey && providerKey !== 'ollama') continue;
+    // Exceptions: ollama (local) and the bundled workflow-local llama-server, whose
+    // key is the fixed local bearer token and must survive every model switch.
+    const isWorkflowLocal = providerKey === 'workflow-local';
+    if (!effectiveApiKey && providerKey !== 'ollama' && !isWorkflowLocal) continue;
     if (!effectiveBaseUrl && effectiveModels.length === 0 && !effectiveApiKey) continue;
 
+    const apiKeyToWrite = effectiveApiKey || (isWorkflowLocal ? 'local' : '');
+    const apiTypeToWrite = profile.apiType || provider?.apiType || (isWorkflowLocal ? 'openai-completions' : '');
     syncedProviders[providerKey] = {
       ...(effectiveBaseUrl ? { baseUrl: effectiveBaseUrl } : {}),
-      ...(effectiveApiKey ? { apiKey: effectiveApiKey } : {}),
-      ...(profile.apiType || provider?.apiType ? { api: profile.apiType || provider?.apiType } : {}),
+      ...(apiKeyToWrite ? { apiKey: apiKeyToWrite } : {}),
+      ...(apiTypeToWrite ? { api: apiTypeToWrite } : {}),
       ...(effectiveModels.length > 0 ? { models: effectiveModels } : {}),
     };
   }
@@ -501,7 +509,14 @@ export interface ModelProviderDef {
   desc: string;
   baseUrl: string;
   apiType?: string;
-  models: { id: string; label: string }[];
+  models: {
+    id: string;
+    label: string;
+    reasoning?: boolean;
+    contextWindow?: number;
+    maxTokens?: number;
+    input?: string[];
+  }[];
   needsKey: boolean;
 }
 
@@ -659,7 +674,11 @@ export function useDynamicProviders(): { providers: ModelProviderDef[]; loading:
   useEffect(() => {
     const handler = () => setRefreshKey((value) => value + 1);
     window.addEventListener('awareness-config-changed', handler);
-    return () => window.removeEventListener('awareness-config-changed', handler);
+    const unsubscribe = window.electronAPI?.onLocalModelProviderReady?.(() => handler());
+    return () => {
+      window.removeEventListener('awareness-config-changed', handler);
+      unsubscribe?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -717,6 +736,10 @@ export function useDynamicProviders(): { providers: ModelProviderDef[]; loading:
         const mergedModels = (dynamicProvider.models || []).map((model: any) => ({
           id: model.id,
           label: hardcodedModelMap.get(model.id) || model.label || model.name || model.id,
+          ...(typeof model.reasoning === 'boolean' ? { reasoning: model.reasoning } : {}),
+          ...(typeof model.contextWindow === 'number' ? { contextWindow: model.contextWindow } : {}),
+          ...(typeof model.maxTokens === 'number' ? { maxTokens: model.maxTokens } : {}),
+          ...(Array.isArray(model.input) ? { input: model.input } : {}),
         }));
 
         for (const hardcodedModel of hardcodedProvider.models) {
@@ -738,19 +761,26 @@ export function useDynamicProviders(): { providers: ModelProviderDef[]; loading:
 
       for (const [key, dynamicProvider] of dynamicMap.entries()) {
         if (!hardcodedKeys.has(key)) {
+          const isWorkflowLocal = key === 'workflow-local';
           result.push({
             key,
-            name: dynamicProvider.name || key,
-            emoji: dynamicProvider.emoji || '🔌',
-            tag: dynamicProvider.tag || 'Custom',
-            desc: dynamicProvider.desc || dynamicProvider.baseUrl || 'Custom provider',
+            name: dynamicProvider.name || (isWorkflowLocal ? '本地模型 · WorkFlow Local' : key),
+            emoji: dynamicProvider.emoji || (isWorkflowLocal ? '🧠' : '🔌'),
+            tag: dynamicProvider.tag || (isWorkflowLocal ? '本地' : 'Custom'),
+            desc: dynamicProvider.desc || (isWorkflowLocal ? '本机 llama.cpp 运行，无需 API Key' : dynamicProvider.baseUrl || 'Custom provider'),
             baseUrl: dynamicProvider.baseUrl || '',
             apiType: dynamicProvider.apiType,
             models: (dynamicProvider.models || []).map((model: any) => ({
               id: model.id,
               label: model.label || model.name || model.id,
+              ...(typeof model.reasoning === 'boolean' ? { reasoning: model.reasoning } : {}),
+              ...(typeof model.contextWindow === 'number' ? { contextWindow: model.contextWindow } : {}),
+              ...(typeof model.maxTokens === 'number' ? { maxTokens: model.maxTokens } : {}),
+              ...(Array.isArray(model.input) ? { input: model.input } : {}),
             })),
-            needsKey: typeof dynamicProvider.needsKey === 'boolean' ? dynamicProvider.needsKey : true,
+            // The bundled llama-server uses a fixed local bearer token, so it is
+            // always "configured" and selectable without visiting Models first.
+            needsKey: isWorkflowLocal ? false : typeof dynamicProvider.needsKey === 'boolean' ? dynamicProvider.needsKey : true,
           });
         }
       }

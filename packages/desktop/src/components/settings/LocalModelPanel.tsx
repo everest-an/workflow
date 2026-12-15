@@ -89,11 +89,20 @@ export default function LocalModelPanel() {
       </div>
 
       {(state === 'downloading' || state === 'starting') && (
-        <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
-          <div
-            className="h-full bg-white/70 transition-all"
-            style={{ width: `${Math.max(4, Math.round((status?.progress ?? 0) * 100))}%` }}
-          />
+        <div className="space-y-1">
+          <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+            <div
+              className="h-full bg-white/70 transition-all"
+              style={{ width: `${Math.max(4, Math.round((status?.progress ?? 0) * 100))}%` }}
+            />
+          </div>
+          <div className="text-[11px] text-zinc-500">{Math.round((status?.progress ?? 0) * 100)}%</div>
+        </div>
+      )}
+
+      {ready && status?.modelId && (
+        <div className="text-[12px] text-zinc-500">
+          已接入 WorkFlow：在「聊天」页的模型选择器里选择 <code className="text-zinc-300">workflow-local</code>（{status.modelId}）即可使用本地模型。
         </div>
       )}
 
