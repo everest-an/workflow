@@ -31,21 +31,27 @@ function writeLocalProvider(patch: Record<string, any>): void {
     merged.agents.defaults = merged.agents.defaults || {};
     merged.agents.defaults.model = merged.agents.defaults.model || {};
     merged.agents.defaults.model.primary = `workflow-local/${localId}`;
-    // Small local models run with an 8–16k context. The full coding tool
-    // catalog (~25k prompt tokens with memory recall) overflows before the first
-    // reply, so give the local agent the lean profile plus exec + Awareness.
+    // Small local models run with a 16–32k context. The full coding tool catalog
+    // (~25k prompt tokens) overflows before the first reply, and each extra tool
+    // gives a 3B model another chance to loop; keep only exec on top of the
+    // minimal profile. Auto-recall (cloud memory lookup, ~7–12s per turn) is
+    // turned off for the local model so simple replies are not blocked on network;
+    // turn capture still works.
     merged.agents.defaults.thinkingDefault = 'off';
     merged.tools = {
       ...(merged.tools || {}),
       profile: 'minimal',
-      alsoAllow: [
-        'exec',
-        'awareness_init',
-        'awareness_recall',
-        'awareness_lookup',
-        'awareness_record',
-        'awareness_get_agent_prompt',
-      ],
+      alsoAllow: ['exec'],
+    };
+    merged.plugins = merged.plugins || {};
+    merged.plugins.entries = merged.plugins.entries || {};
+    const memoryEntry = merged.plugins.entries['openclaw-memory'] || { enabled: true, config: {} };
+    merged.plugins.entries['openclaw-memory'] = {
+      ...memoryEntry,
+      config: {
+        ...(memoryEntry.config || {}),
+        autoRecall: false,
+      },
     };
   }
 

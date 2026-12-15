@@ -379,6 +379,11 @@ function publishConfig(next: AppConfig) {
 /** Sync relevant settings to ~/.openclaw/openclaw.json */
 async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) {
   if (!window.electronAPI) return;
+  // The bundled local model runs on a small VRAM/context budget: the coding tool
+  // catalog (~20k prompt tokens) and the 7–12s cloud memory auto-recall per turn
+  // make simple local chats feel broken. Keep it lean: minimal tools + exec only,
+  // and no auto-recall injection (explicit memory capture still works).
+  const localSelected = config.providerKey === 'workflow-local' || String(config.modelId || '').startsWith('workflow-local/');
 
   const openclawConfig: Record<string, any> = {
     gateway: {
@@ -392,13 +397,9 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
         memory: 'openclaw-memory',
       },
     },
-    // Ensure coding profile (includes browser, file ops, exec, web tools) and Awareness tools.
-    // The bundled local model runs on small VRAM budgets: the coding tool catalog
-    // alone can exceed 20k prompt tokens and overflow an 8–16k local context, so
-    // keep the lean profile (plus exec + Awareness tools) when it is selected.
     tools: {
-      profile: config.providerKey === 'workflow-local' ? 'minimal' : 'coding',
-      alsoAllow: DEFAULT_ALLOWED_TOOLS,
+      profile: localSelected ? 'minimal' : 'coding',
+      alsoAllow: localSelected ? ['exec'] : DEFAULT_ALLOWED_TOOLS,
     },
   };
 
@@ -409,7 +410,7 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
       'openclaw-memory': {
         enabled: true,
         config: {
-          autoRecall: config.autoRecall,
+          autoRecall: localSelected ? false : config.autoRecall,
           autoCapture: config.autoCapture,
           recallLimit: config.recallLimit,
           ...(config.memoryMode === 'local' ? { localUrl: 'http://127.0.0.1:37800' } : {}),
