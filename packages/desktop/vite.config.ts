@@ -13,6 +13,12 @@ export default defineConfig({
   build: {
     outDir: 'dist',
   },
+  server: {
+    watch: {
+      // Packaging output (release*, 8+ GB / 340k files) must never be watched in dev.
+      ignored: ['**/release/**', '**/release-*/**', '**/dist/**', '**/dist-electron/**'],
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

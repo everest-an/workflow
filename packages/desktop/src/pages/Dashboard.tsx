@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { ChevronDown, ChevronRight, Loader2, Copy, Check, X, Brain, Key, Wrench, Search, BookOpen, Save, Zap, CheckCircle2, Terminal, Paperclip } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -444,10 +444,9 @@ function useTypewriter(text: string, charsPerFrame = 3) {
 
 // --- Typewriter Message Component ---
 
-function TypewriterMessage({ content, isNew }: { content: string; isNew: boolean }) {
-  const { displayed, done } = useTypewriter(isNew ? content : '', 3);
-  const text = isNew ? displayed : content;
-
+// Memoized Markdown body: historical messages never re-parse unless their text changes,
+// and live reveals only parse Markdown once when the reveal finishes.
+const MarkdownMessageBody = memo(function MarkdownMessageBody({ text }: { text: string }) {
   return (
     <div className="chat-markdown prose prose-sm max-w-none dark:prose-invert">
       <ReactMarkdown
@@ -478,9 +477,28 @@ function TypewriterMessage({ content, isNew }: { content: string; isNew: boolean
       >
         {text}
       </ReactMarkdown>
-      {isNew && !done && <span className="animate-pulse text-brand-400 ml-0.5">▊</span>}
     </div>
   );
+});
+
+function TypewriterMessage({ content, isNew }: { content: string; isNew: boolean }) {
+  // Reveal long replies in roughly the same time as short ones instead of animating for 20s+.
+  const charsPerFrame = Math.max(3, Math.ceil(content.length / 45));
+  const { displayed, done } = useTypewriter(isNew ? content : '', charsPerFrame);
+
+  // While revealing, render plain text only (no Markdown parse or syntax highlight per frame).
+  if (isNew && !done) {
+    return (
+      <div className="chat-markdown prose prose-sm max-w-none dark:prose-invert">
+        <p className="mb-3 last:mb-0 leading-relaxed whitespace-pre-wrap">
+          {displayed}
+          <span className="animate-pulse text-brand-400 ml-0.5">▊</span>
+        </p>
+      </div>
+    );
+  }
+
+  return <MarkdownMessageBody text={content} />;
 }
 
 // --- Main Component ---
@@ -518,6 +536,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
   const [streamClosed, setStreamClosed] = useState(false);
   const streamingRef = useRef('');
   const streamChunkCountRef = useRef(0);
+  const streamFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const thinkingFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeRunRef = useRef(false);
   const [thinkingContent, setThinkingContent] = useState('');
   const thinkingRef = useRef('');
@@ -666,6 +686,89 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     const api = window.electronAPI as any;
     const cleanups: Array<() => void> = [];
 
+    // Streaming chunks can arrive dozens of times per second. Leading+trailing batch:
+    // the first chunk paints immediately, later chunks within 50 ms coalesce into one
+    // update (~20 FPS) so a 46-state Dashboard does not re-render per token.
+    const STREAM_FLUSH_MS = 50;
+    let lastStreamFlushAt = 0;
+    let lastThinkingFlushAt = 0;
+    let streamDirty = false;
+    let thinkingDirty = false;
+
+    const writeStreamingTrace = () => {
+      streamDirty = false;
+      setStreamingContent(streamingRef.current);
+      recordTraceEvent({
+        kind: 'stream',
+        label: t('chat.trace.streaming', 'Assistant streaming'),
+        detail: t('chat.trace.streamingDetail', '{0} chunk(s), {1} chars received')
+          .replace('{0}', String(streamChunkCountRef.current))
+          .replace('{1}', String(streamingRef.current.length)),
+        mergeKey: 'live-stream',
+      });
+    };
+    const writeThinkingTrace = () => {
+      thinkingDirty = false;
+      setThinkingContent(thinkingRef.current);
+      recordTraceEvent({
+        kind: 'thinking',
+        label: t('chat.trace.thinkingUpdated', 'Thinking updated'),
+        detail: thinkingRef.current,
+        raw: thinkingRef.current,
+        mergeKey: 'live-thinking',
+      });
+    };
+    const flushStreamingNow = () => {
+      if (streamFlushTimerRef.current) {
+        clearTimeout(streamFlushTimerRef.current);
+        streamFlushTimerRef.current = null;
+      }
+      lastStreamFlushAt = Date.now();
+      writeStreamingTrace();
+    };
+    const scheduleStreamingFlush = () => {
+      streamDirty = true;
+      if (streamFlushTimerRef.current) return;
+      const now = Date.now();
+      const wait = Math.max(0, STREAM_FLUSH_MS - (now - lastStreamFlushAt));
+      if (wait === 0) {
+        lastStreamFlushAt = now;
+        writeStreamingTrace();
+      }
+      streamFlushTimerRef.current = setTimeout(() => {
+        streamFlushTimerRef.current = null;
+        if (!streamDirty) return;
+        lastStreamFlushAt = Date.now();
+        writeStreamingTrace();
+      }, wait === 0 ? STREAM_FLUSH_MS : wait);
+    };
+    const scheduleThinkingFlush = () => {
+      thinkingDirty = true;
+      if (thinkingFlushTimerRef.current) return;
+      const now = Date.now();
+      const wait = Math.max(0, STREAM_FLUSH_MS - (now - lastThinkingFlushAt));
+      if (wait === 0) {
+        lastThinkingFlushAt = now;
+        writeThinkingTrace();
+      }
+      thinkingFlushTimerRef.current = setTimeout(() => {
+        thinkingFlushTimerRef.current = null;
+        if (!thinkingDirty) return;
+        lastThinkingFlushAt = Date.now();
+        writeThinkingTrace();
+      }, wait === 0 ? STREAM_FLUSH_MS : wait);
+    };
+    const clearPendingFlushes = () => {
+      if (streamFlushTimerRef.current) {
+        clearTimeout(streamFlushTimerRef.current);
+        streamFlushTimerRef.current = null;
+      }
+      if (thinkingFlushTimerRef.current) {
+        clearTimeout(thinkingFlushTimerRef.current);
+        thinkingFlushTimerRef.current = null;
+      }
+    };
+
     const cleanupChatEvent = api.onChatEvent?.((event: {
       stream?: string;
       phase?: string;
@@ -687,15 +790,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
         if (thinkingText) {
           const hadThinking = !!thinkingRef.current;
           thinkingRef.current = thinkingText;
-          setThinkingContent(thinkingText);
           if (!hadThinking) setLiveThinkingExpanded(true);
-          recordTraceEvent({
-            kind: 'thinking',
-            label: t('chat.trace.thinkingUpdated', 'Thinking updated'),
-            detail: thinkingText,
-            raw: thinkingText,
-            mergeKey: 'live-thinking',
-          });
+          scheduleThinkingFlush();
         }
         return;
       }
@@ -772,16 +868,9 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
       if (!activeRunRef.current) return;
       const hadThinking = !!thinkingRef.current;
       thinkingRef.current = text;
-      setThinkingContent(text);
       if (!hadThinking && text) setLiveThinkingExpanded(true);
       resetChatActivityTimeout();
-      recordTraceEvent({
-        kind: 'thinking',
-        label: t('chat.trace.thinkingUpdated', 'Thinking updated'),
-        detail: text,
-        raw: text,
-        mergeKey: 'live-thinking',
-      });
+      scheduleThinkingFlush();
     });
     if (typeof cleanupChatThinking === 'function') cleanups.push(cleanupChatThinking);
 
@@ -791,23 +880,16 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
       setStreamClosed(false);
       streamingRef.current += chunk;
       streamChunkCountRef.current += 1;
-      setStreamingContent(streamingRef.current);
-      // Switch to generating status when we start receiving text
-      setAgentStatus('generating');
+      // Switch to generating status when we start receiving text (bails out when already generating)
+      setAgentStatus((current) => (current === 'generating' ? current : 'generating'));
       resetChatActivityTimeout();
-      recordTraceEvent({
-        kind: 'stream',
-        label: t('chat.trace.streaming', 'Assistant streaming'),
-        detail: t('chat.trace.streamingDetail', '{0} chunk(s), {1} chars received')
-          .replace('{0}', String(streamChunkCountRef.current))
-          .replace('{1}', String(streamingRef.current.length)),
-        mergeKey: 'live-stream',
-      });
+      scheduleStreamingFlush();
     });
     if (typeof cleanupChatStream === 'function') cleanups.push(cleanupChatStream);
 
     const cleanupChatStreamEnd = api.onChatStreamEnd?.(() => {
       if (!activeRunRef.current) return;
+      flushStreamingNow();
       setStreamClosed(true);
       recordTraceEvent({
         kind: 'status',
@@ -822,6 +904,10 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     if (typeof cleanupChatStreamEnd === 'function') cleanups.push(cleanupChatStreamEnd);
 
     const cleanupChatStreamReset = api.onChatStreamReset?.(() => {
+      if (streamFlushTimerRef.current) {
+        clearTimeout(streamFlushTimerRef.current);
+        streamFlushTimerRef.current = null;
+      }
       streamingRef.current = '';
       streamChunkCountRef.current = 0;
       setStreamingContent('');
@@ -909,6 +995,7 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     if (typeof cleanupChatStatus === 'function') cleanups.push(cleanupChatStatus);
 
     return () => {
+      clearPendingFlushes();
       cleanups.forEach((cleanup) => cleanup());
     };
   }, [recordTraceEvent, resetChatActivityTimeout, t]);
@@ -1481,6 +1568,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     setAgentStatus('thinking');
     toolCallsRef.current = [];
     setActiveToolCalls([]);
+    if (streamFlushTimerRef.current) { clearTimeout(streamFlushTimerRef.current); streamFlushTimerRef.current = null; }
+    if (thinkingFlushTimerRef.current) { clearTimeout(thinkingFlushTimerRef.current); thinkingFlushTimerRef.current = null; }
     streamingRef.current = '';
     streamChunkCountRef.current = 0;
     setStreamingContent('');
@@ -1549,6 +1638,22 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
         ? t('chat.localFileChangeUnverified', 'WorkFlow did not verify this local file change. The agent answered as if it finished, but no completed tool result was recorded for the request, so the file was not confirmed on disk.')
         : (appendedWarnings.length > 0 ? `${baseResponseText}\n\n${appendedWarnings.join('\n\n')}` : baseResponseText);
 
+      // Fold any still-batched thinking update into the run trace before finalizing,
+      // otherwise the last <50ms of reasoning would be dropped from the message.
+      if (thinkingFlushTimerRef.current) {
+        clearTimeout(thinkingFlushTimerRef.current);
+        thinkingFlushTimerRef.current = null;
+        if (thinkingRef.current) {
+          recordTraceEvent({
+            kind: 'thinking',
+            label: t('chat.trace.thinkingUpdated', 'Thinking updated'),
+            detail: thinkingRef.current,
+            raw: thinkingRef.current,
+            mergeKey: 'live-thinking',
+          });
+        }
+      }
+
       const activeAgentId = options?.targetAgentId || config.selectedAgentId || 'main';
       const activeAgent = agents.find((a) => a.id === activeAgentId);
       const assistantMsg: Message = {
@@ -1589,6 +1694,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
       }
       activeRunRef.current = false;
       if (streamTimeoutRef.current) clearTimeout(streamTimeoutRef.current);
+      if (streamFlushTimerRef.current) { clearTimeout(streamFlushTimerRef.current); streamFlushTimerRef.current = null; }
+      if (thinkingFlushTimerRef.current) { clearTimeout(thinkingFlushTimerRef.current); thinkingFlushTimerRef.current = null; }
       toolCallsRef.current = [];
       setActiveToolCalls([]);
       streamingRef.current = '';
@@ -1764,11 +1871,30 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     attachFiles(files);
   };
 
-  const copyMessage = (msg: Message) => {
+  const copyMessage = useCallback((msg: Message) => {
     navigator.clipboard.writeText(msg.content);
     setCopiedId(msg.id);
     setTimeout(() => setCopiedId(null), 2000);
-  };
+  }, []);
+
+  const handleToggleLiveThinking = useCallback(() => setLiveThinkingExpanded((value) => !value), []);
+  const handleOpenModelSelector = useCallback(() => setShowModelSelector(true), []);
+  const handleDismissError = useCallback(() => {
+    if (streamTimeoutRef.current) clearTimeout(streamTimeoutRef.current);
+    if (streamFlushTimerRef.current) { clearTimeout(streamFlushTimerRef.current); streamFlushTimerRef.current = null; }
+    if (thinkingFlushTimerRef.current) { clearTimeout(thinkingFlushTimerRef.current); thinkingFlushTimerRef.current = null; }
+    streamingRef.current = '';
+    streamChunkCountRef.current = 0;
+    setStreamingContent('');
+    thinkingRef.current = '';
+    setThinkingContent('');
+    traceEventsRef.current = [];
+    setTraceEvents([]);
+    setAgentStatus('idle');
+    setLastErrorHint(null);
+    setLastGatewayStatusHint(null);
+    setGatewayCircuitHint(null);
+  }, []);
 
   const handleChannelReply = async () => {
     const text = channelReplyText.trim();
@@ -1992,9 +2118,9 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
                   emoji: resolveFallbackAgentEmoji(activeId),
                 };
           })()}
-          onToggleLiveThinking={() => setLiveThinkingExpanded((value) => !value)}
+          onToggleLiveThinking={handleToggleLiveThinking}
           onSelectProjectRoot={handleSelectProjectRoot}
-          onSelectModel={() => setShowModelSelector(true)}
+          onSelectModel={handleOpenModelSelector}
           onSuggestionSelect={setInput}
           onCopyMessage={copyMessage}
           onApproveTool={handleApproveTool}
@@ -2003,19 +2129,7 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
           errorHint={lastErrorHint}
           gatewayHint={lastGatewayStatusHint}
           gatewayCircuitHint={gatewayCircuitHint}
-          onDismissError={() => {
-            if (streamTimeoutRef.current) clearTimeout(streamTimeoutRef.current);
-            streamingRef.current = '';
-            setStreamingContent('');
-            thinkingRef.current = '';
-            setThinkingContent('');
-            traceEventsRef.current = [];
-            setTraceEvents([]);
-            setAgentStatus('idle');
-            setLastErrorHint(null);
-            setLastGatewayStatusHint(null);
-            setGatewayCircuitHint(null);
-          }}
+          onDismissError={handleDismissError}
           renderStreamingContent={renderStreamingContent}
           TypewriterMessage={TypewriterMessage}
           ThinkingBlock={ThinkingBlock}

@@ -133,7 +133,114 @@ function parseInlineMarkers(text: string): {
   };
 }
 
-export function ChatMessagesPane({
+type ParsedInlineMarkers = ReturnType<typeof parseInlineMarkers>;
+
+// Parsed markers are cached per message object (and validated against the text) so
+// re-renders of the list never re-run the regexes for unchanged historical messages.
+const parsedMessageCache = new WeakMap<Message, { content: string; parsed: ParsedInlineMarkers }>();
+function getParsedMessage(message: Message): ParsedInlineMarkers {
+  const cached = parsedMessageCache.get(message);
+  if (cached && cached.content === message.content) return cached.parsed;
+  const parsed = parseInlineMarkers(message.content);
+  parsedMessageCache.set(message, { content: message.content, parsed });
+  return parsed;
+}
+
+const UserMessageRow = React.memo(function UserMessageRow({ message }: { message: Message }) {
+  return (
+    <div className="flex justify-end group">
+      <div className="max-w-[78%]">
+        <div className="px-4 py-3 rounded-[18px] rounded-br-[6px] text-sm bg-brand-600 text-white shadow-md shadow-brand-900/30 leading-relaxed">
+          {message.files && message.files.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {message.files.map((file, index) => (
+                <span key={index} className="flex items-center gap-1 px-2 py-0.5 bg-black/20 rounded text-[10px]">
+                  <File size={10} /> {file.name}
+                </span>
+              ))}
+            </div>
+          )}
+          <span className="whitespace-pre-wrap">{message.content}</span>
+        </div>
+        <div className="text-right mt-1">
+          <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+const AssistantMessageRow = React.memo(function AssistantMessageRow({
+  message,
+  t,
+  agentName,
+  agentEmoji,
+  isNewest,
+  isCopied,
+  TypewriterMessage,
+  onCopyMessage,
+  onApproveTool,
+  onCopyApproval,
+  onStopRequest,
+}: {
+  message: Message;
+  t: (key: string, fallback?: string) => string;
+  agentName: string;
+  agentEmoji?: string;
+  isNewest: boolean;
+  isCopied: boolean;
+  TypewriterMessage: ({ content, isNew }: { content: string; isNew: boolean }) => React.ReactNode;
+  onCopyMessage: (message: Message) => void;
+  onApproveTool: (toolCall: ToolCallInfo) => void | Promise<void>;
+  onCopyApproval: (toolCall: ToolCallInfo) => void;
+  onStopRequest: () => void | Promise<void>;
+}) {
+  const parsed = getParsedMessage(message);
+  const mergedThinking = [message.thinking, parsed.thinking].filter(Boolean).join('\n\n') || undefined;
+  const mergedTools = [...(message.toolCalls || []), ...parsed.toolCalls];
+
+  return (
+    <div className="group -mx-3 px-3 py-3.5 rounded-2xl hover:bg-zinc-800/25 transition-all duration-200">
+      <div className="flex gap-3">
+        <AgentAvatar
+          name={message.agentName || agentName}
+          emoji={message.agentEmoji}
+          size={24}
+          fallback="logo"
+          className="mt-0.5 flex-shrink-0"
+        />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[11px] text-zinc-300 font-medium">{message.agentName || agentName}</span>
+            {message.model && <span className="text-[10px] text-zinc-600">{message.model.split('/').pop()}</span>}
+            <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          </div>
+
+          <ChatTracePanel
+            t={t}
+            thinking={mergedThinking}
+            toolCalls={mergedTools.length > 0 ? mergedTools : undefined}
+            traceEvents={message.traceEvents}
+            onApprove={onApproveTool}
+            onCopyApproval={onCopyApproval}
+            onStopRequest={onStopRequest}
+          />
+          <div className="text-sm text-zinc-200 leading-relaxed">
+            <TypewriterMessage content={parsed.clean} isNew={isNewest} />
+          </div>
+
+          <div className="mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-3">
+            <button onClick={() => onCopyMessage(message)} className="text-zinc-600 hover:text-zinc-300 text-[10px] flex items-center gap-1 transition-colors">
+              {isCopied ? <><Check size={10} /> {t('common.copied', 'Copied')}</> : <><Copy size={10} /> {t('common.copy', 'Copy')}</>}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+function ChatMessagesPaneInner({
   t,
   logoUrl,
   config,
@@ -254,72 +361,22 @@ export function ChatMessagesPane({
 
         {messages.map((message) => (
           message.role === 'user' ? (
-            <div key={message.id} className="flex justify-end group">
-              <div className="max-w-[78%]">
-                <div className="px-4 py-3 rounded-[18px] rounded-br-[6px] text-sm bg-brand-600 text-white shadow-md shadow-brand-900/30 leading-relaxed">
-                  {message.files && message.files.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-2">
-                      {message.files.map((file, index) => (
-                        <span key={index} className="flex items-center gap-1 px-2 py-0.5 bg-black/20 rounded text-[10px]">
-                          <File size={10} /> {file.name}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <span className="whitespace-pre-wrap">{message.content}</span>
-                </div>
-                <div className="text-right mt-1">
-                  <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-              </div>
-            </div>
+            <UserMessageRow key={message.id} message={message} />
           ) : (
-            <div key={message.id} className="group -mx-3 px-3 py-3.5 rounded-2xl hover:bg-zinc-800/25 transition-all duration-200">
-              <div className="flex gap-3">
-                <AgentAvatar
-                  name={message.agentName || currentAgent?.name || t('app.name', 'WorkFlow')}
-                  emoji={message.agentEmoji}
-                  size={24}
-                  fallback="logo"
-                  className="mt-0.5 flex-shrink-0"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] text-zinc-300 font-medium">{message.agentName || currentAgent?.name || t('app.name', 'WorkFlow')}</span>
-                    {message.model && <span className="text-[10px] text-zinc-600">{message.model.split('/').pop()}</span>}
-                    <span className="text-[10px] text-zinc-600">{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  </div>
-
-                  {(() => {
-                    const parsed = parseInlineMarkers(message.content);
-                    const mergedThinking = [message.thinking, parsed.thinking].filter(Boolean).join('\n\n') || undefined;
-                    const mergedTools = [...(message.toolCalls || []), ...parsed.toolCalls];
-                    return (
-                      <>
-                        <ChatTracePanel
-                          t={t}
-                          thinking={mergedThinking}
-                          toolCalls={mergedTools.length > 0 ? mergedTools : undefined}
-                          traceEvents={message.traceEvents}
-                          onApprove={onApproveTool}
-                          onCopyApproval={onCopyApproval}
-                          onStopRequest={onStopRequest}
-                        />
-                        <div className="text-sm text-zinc-200 leading-relaxed">
-                          <TypewriterMessage content={parsed.clean} isNew={message.id === newestMsgId} />
-                        </div>
-                      </>
-                    );
-                  })()}
-
-                  <div className="mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-3">
-                    <button onClick={() => onCopyMessage(message)} className="text-zinc-600 hover:text-zinc-300 text-[10px] flex items-center gap-1 transition-colors">
-                      {copiedId === message.id ? <><Check size={10} /> {t('common.copied', 'Copied')}</> : <><Copy size={10} /> {t('common.copy', 'Copy')}</>}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AssistantMessageRow
+              key={message.id}
+              message={message}
+              t={t}
+              agentName={currentAgent?.name || t('app.name', 'WorkFlow')}
+              agentEmoji={currentAgent?.emoji}
+              isNewest={message.id === newestMsgId}
+              isCopied={copiedId === message.id}
+              TypewriterMessage={TypewriterMessage}
+              onCopyMessage={onCopyMessage}
+              onApproveTool={onApproveTool}
+              onCopyApproval={onCopyApproval}
+              onStopRequest={onStopRequest}
+            />
           )
         ))}
 
@@ -428,3 +485,7 @@ export function ChatMessagesPane({
     </div>
   );
 }
+
+// Memoized so Dashboard re-renders that don't touch chat props skip the whole pane;
+// streaming updates still pass through (throttled to ~20 FPS) while rows skip via React.memo.
+export const ChatMessagesPane = React.memo(ChatMessagesPaneInner);

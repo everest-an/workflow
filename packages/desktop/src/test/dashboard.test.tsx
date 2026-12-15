@@ -503,8 +503,10 @@ describe('Dashboard (Chat)', () => {
       }
     });
 
-    // Check streaming content is shown (blinking cursor indicates streaming)
-    expect(screen.getByText('▊')).toBeInTheDocument();
+    // Streaming updates are batched (~50ms), so wait for the flush before asserting.
+    await waitFor(() => {
+      expect(screen.getByText('▊')).toBeInTheDocument();
+    });
 
     // Resolve the chat
     await act(async () => {
@@ -539,19 +541,25 @@ describe('Dashboard (Chat)', () => {
       thinkingCallback?.('step 1\nstep 2');
     });
 
-    expect(screen.getAllByText(THOUGHT_LABEL_RE).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getAllByText(THOUGHT_LABEL_RE).length).toBeGreaterThan(0);
+    });
 
     await act(async () => {
       fireEvent.click(screen.getAllByRole('button', { name: THOUGHT_LABEL_RE })[0]);
     });
 
-    expect(screen.getAllByText(/step 1\s*step 2/).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getAllByText(/step 1\s*step 2/).length).toBeGreaterThan(0);
+    });
 
     await act(async () => {
       statusCallback?.({ type: 'generating' });
     });
 
-    expect(screen.getAllByText(THOUGHT_LABEL_RE).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.getAllByText(THOUGHT_LABEL_RE).length).toBeGreaterThan(0);
+    });
 
     await act(async () => {
       resolveChat?.({ success: true, text: 'done', sessionId: 'test-session' });
@@ -675,6 +683,10 @@ describe('Dashboard (Chat)', () => {
     await waitFor(() => {
       expect(screen.getAllByText(TRACE_HEADER_RE).length).toBeGreaterThan(0);
       expect(screen.queryByText(/\[gw:tool\.exec\.started\]/)).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByText(THOUGHT_LABEL_RE).length).toBeGreaterThan(0);
     });
 
     await act(async () => {
@@ -974,8 +986,10 @@ describe('Dashboard (Chat)', () => {
       streamCallback?.('partial answer');
     });
 
-    expect(screen.getByText('▊')).toBeInTheDocument();
-    expect(screen.getByText(/partial answer/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('▊')).toBeInTheDocument();
+      expect(screen.getByText(/partial answer/)).toBeInTheDocument();
+    });
 
     await act(async () => {
       streamEndCallback?.();
