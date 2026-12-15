@@ -14,6 +14,13 @@ function parseJsonFileRaw<T = any>(filePath: string): T {
 }
 
 export function readJsonFileWithBom<T = any>(filePath: string): T {
+  // If in-memory state is ahead of disk (write happened, debounce not elapsed yet),
+  // serve the in-memory snapshot so a caller never reads back a stale file right
+  // after writing. Deep-cloned because callers take ownership of the result.
+  const cached = writeCache.get(filePath);
+  if (cached?.dirty && cached.data) {
+    return JSON.parse(JSON.stringify(cached.data)) as T;
+  }
   try {
     return parseJsonFileRaw<T>(filePath);
   } catch (err) {
@@ -115,15 +122,127 @@ export function restoreInvalidJsonFromBackupIfNeeded(filePath: string): Record<s
  */
 const DEFAULT_MIN_SIZE_RATIO = 0.4;
 
+// ---------------------------------------------------------------------------
+// In-memory write cache with debounced async flush.
+//
+// Why this exists: every mutation of openclaw.json used to run four *synchronous*
+// fs calls (existsSync + statSync + copyFileSync backup + writeFileSync + renameSync)
+// directly on the Electron main process. The main process owns the single event
+// loop, so each of those writes froze window input for the duration of the disk
+// I/O. Thirty-plus call sites did read-modify-write against the same ~48KB file,
+// so concurrent writers also clobbered each other's fields — which is why the
+// size-drop guard, backup merge and raw-text JSON repair below all had to exist.
+//
+// Now a write updates one in-memory record per path and returns immediately, so
+// every reader observes a single source of truth and racing writers compose
+// instead of overwrite. The file itself is flushed asynchronously after a short
+// debounce. The public signature stays synchronous, so call sites are unchanged.
+// ---------------------------------------------------------------------------
+
+interface WriteCacheEntry {
+  data: Record<string, any>;
+  /** True while in-memory state is ahead of what is on disk. */
+  dirty: boolean;
+  timer: ReturnType<typeof setTimeout> | null;
+  /** Byte size of the last persisted payload — lets the size guard skip stat(). */
+  lastSize: number;
+}
+
+const writeCache = new Map<string, WriteCacheEntry>();
+const FLUSH_DEBOUNCE_MS = 250;
+
+function getCacheEntry(filePath: string): WriteCacheEntry {
+  let entry = writeCache.get(filePath);
+  if (!entry) {
+    entry = { data: {}, dirty: false, timer: null, lastSize: 0 };
+    writeCache.set(filePath, entry);
+  }
+  return entry;
+}
+
+async function flushEntry(filePath: string): Promise<void> {
+  const entry = writeCache.get(filePath);
+  if (!entry || !entry.dirty) return;
+
+  // Snapshot before awaiting so a write arriving mid-flush marks itself dirty
+  // again instead of being lost.
+  const payload = JSON.stringify(entry.data, null, 2);
+  entry.dirty = false;
+  entry.lastSize = Buffer.byteLength(payload, 'utf8');
+
+  const tmpPath = filePath + '.tmp';
+  try {
+    await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+    await fs.promises.writeFile(tmpPath, payload, 'utf8');
+    await fs.promises.rename(tmpPath, filePath);
+    return;
+  } catch {
+    // Fall through to direct write: rename can fail on Windows when antivirus
+    // holds a handle on the target file.
+  }
+
+  try {
+    await fs.promises.writeFile(filePath, payload, 'utf8');
+  } catch (err) {
+    // Keep it dirty so the next write retries rather than silently dropping config.
+    entry.dirty = true;
+    console.warn(`[config-guard] Deferred write to ${path.basename(filePath)} failed:`, err);
+    return;
+  }
+  try { await fs.promises.unlink(tmpPath); } catch { /* ignore */ }
+}
+
+function scheduleFlush(filePath: string): void {
+  const entry = getCacheEntry(filePath);
+  if (entry.timer) clearTimeout(entry.timer);
+  entry.timer = setTimeout(() => {
+    entry.timer = null;
+    void flushEntry(filePath);
+  }, FLUSH_DEBOUNCE_MS);
+  // A pending config flush should never be the reason the process stays alive.
+  entry.timer.unref?.();
+}
+
+/**
+ * Synchronously flush every pending write. Call this from the app's quit/before-quit
+ * handler only — it is the one place where blocking is correct, because the process
+ * is about to disappear and unsaved config would be lost.
+ */
+export function flushPendingJsonWritesSync(): void {
+  for (const [filePath, entry] of writeCache.entries()) {
+    if (!entry.dirty) continue;
+    if (entry.timer) { clearTimeout(entry.timer); entry.timer = null; }
+
+    const payload = JSON.stringify(entry.data, null, 2);
+    const tmpPath = filePath + '.tmp';
+    try {
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(tmpPath, payload, 'utf8');
+      fs.renameSync(tmpPath, filePath);
+      entry.dirty = false;
+      continue;
+    } catch {
+      // fall through
+    }
+    try {
+      fs.writeFileSync(filePath, payload, 'utf8');
+      entry.dirty = false;
+    } catch (err) {
+      console.warn(`[config-guard] Final flush to ${path.basename(filePath)} failed:`, err);
+    }
+  }
+}
+
 /**
  * Safely write JSON to a file with backup and size-drop protection.
  *
- * 1. Creates a `.desktop-bak` backup of the existing file before writing.
- * 2. Rejects writes that shrink the file below `minSizeRatio` (default 40%),
+ * 1. Updates the in-memory record for this path immediately (single source of truth).
+ * 2. Rejects writes that shrink the payload below `minSizeRatio` (default 40%),
  *    logging a warning instead of silently truncating.
- * 3. Writes to a `.tmp` file first, then renames (atomic on most file systems).
+ * 3. Schedules a debounced async flush: write to `.tmp`, then rename (atomic).
  *
- * Cross-platform: works on Windows (NTFS), macOS (APFS/HFS+), Linux (ext4/xfs).
+ * The function returns synchronously and does no disk I/O on the hot path, so it
+ * is safe to call from IPC handlers without stalling the main-process event loop.
  */
 export function safeWriteJsonFile(
   filePath: string,
@@ -135,58 +254,50 @@ export function safeWriteJsonFile(
     skipSizeCheck?: boolean;
   },
 ): { written: boolean; reason?: string } {
+  const entry = getCacheEntry(filePath);
+
   const newContent = JSON.stringify(data, null, 2);
   const newSize = Buffer.byteLength(newContent, 'utf8');
 
-  const dir = path.dirname(filePath);
-  try { fs.mkdirSync(dir, { recursive: true }); } catch { /* dir may already exist */ }
-
-  // Size-drop protection: compare against existing file.
-  if (!options?.skipSizeCheck && fs.existsSync(filePath)) {
-    try {
-      const oldSize = fs.statSync(filePath).size;
-      const ratio = options?.minSizeRatio ?? DEFAULT_MIN_SIZE_RATIO;
-      if (oldSize > 0 && newSize / oldSize < ratio) {
-        // Only reject for non-trivial configs. Small files (< 500 bytes) can legitimately
-        // shrink by large ratios (e.g. deduplicating bindings from 3→1).
-        // The guard is designed to catch Gateway stripping desktop fields from
-        // a full config (~10KB → ~3KB), not small-file fluctuations.
-        if (oldSize >= 500) {
-          console.warn(
-            `[config-guard] Rejected write to ${path.basename(filePath)}: ` +
-            `size would drop from ${oldSize} to ${newSize} bytes ` +
-            `(ratio ${(newSize / oldSize).toFixed(2)} < threshold ${ratio}). ` +
-            `This usually means OpenClaw or an external process stripped desktop-specific fields.`,
-          );
-          return { written: false, reason: 'size-drop-rejected' };
-        }
+  // Size-drop protection. Baseline comes from the cache; the on-disk size is only
+  // stat'ed once per path (first write after process start).
+  if (!options?.skipSizeCheck) {
+    if (!entry.lastSize) {
+      try { entry.lastSize = fs.existsSync(filePath) ? fs.statSync(filePath).size : 0; } catch { entry.lastSize = 0; }
+    }
+    const oldSize = entry.lastSize;
+    const ratio = options?.minSizeRatio ?? DEFAULT_MIN_SIZE_RATIO;
+    if (oldSize > 0 && newSize / oldSize < ratio) {
+      // Only reject for non-trivial configs. Small files (< 500 bytes) can legitimately
+      // shrink by large ratios (e.g. deduplicating bindings from 3→1).
+      // The guard is designed to catch Gateway stripping desktop fields from
+      // a full config (~10KB → ~3KB), not small-file fluctuations.
+      if (oldSize >= 500) {
+        console.warn(
+          `[config-guard] Rejected write to ${path.basename(filePath)}: ` +
+          `size would drop from ${oldSize} to ${newSize} bytes ` +
+          `(ratio ${(newSize / oldSize).toFixed(2)} < threshold ${ratio}). ` +
+          `This usually means OpenClaw or an external process stripped desktop-specific fields.`,
+        );
+        return { written: false, reason: 'size-drop-rejected' };
       }
-    } catch {
-      // stat failed — proceed with write (file may have been deleted concurrently).
     }
   }
 
-  // Backup existing file before overwriting.
-  if (fs.existsSync(filePath)) {
-    const bakPath = filePath + '.desktop-bak';
+  // Backup once per debounce window instead of on every write.
+  if (!entry.dirty) {
     try {
-      fs.copyFileSync(filePath, bakPath);
+      if (fs.existsSync(filePath)) {
+        fs.copyFileSync(filePath, filePath + '.desktop-bak');
+      }
     } catch {
       // Best-effort backup; don't block the write.
     }
   }
 
-  // Atomic write: write to .tmp then rename.
-  const tmpPath = filePath + '.tmp';
-  try {
-    fs.writeFileSync(tmpPath, newContent, 'utf8');
-    fs.renameSync(tmpPath, filePath);
-  } catch {
-    // Fallback: direct write (rename can fail on Windows if antivirus locks the file).
-    fs.writeFileSync(filePath, newContent, 'utf8');
-    // Clean up tmp if it still exists.
-    try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
-  }
+  entry.data = data;
+  entry.dirty = true;
+  scheduleFlush(filePath);
 
   return { written: true };
 }

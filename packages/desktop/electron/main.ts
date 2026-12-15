@@ -92,7 +92,7 @@ import {
   stripLegacyWindowsOpenClawRiskyConfig,
   stripRedactedValues,
 } from './desktop-openclaw-config';
-import { readJsonFileWithBom, repairKnownInvalidOpenClawJsonText, restoreConfigFromBackupIfNeeded, restoreInvalidJsonFromBackupIfNeeded, safeWriteJsonFile } from './json-file';
+import { flushPendingJsonWritesSync, readJsonFileWithBom, repairKnownInvalidOpenClawJsonText, restoreConfigFromBackupIfNeeded, restoreInvalidJsonFromBackupIfNeeded, safeWriteJsonFile } from './json-file';
 
 // Must run before any OpenClaw/npm/daemon child is spawned.
 try {
@@ -2595,6 +2595,8 @@ const liveService = registerLiveHandlers({
 app.on('before-quit', () => {
   void workflowRecorder.shutdown();
   liveService.shutdown();
+  // Config writes are debounced in memory; flush them before the process dies.
+  try { flushPendingJsonWritesSync(); } catch (err) { console.warn('[config-guard] Final flush failed:', err); }
 });
 
 const { prefetchSchema } = registerOpenClawConfigHandlers({
