@@ -6,6 +6,7 @@ import Channels from './pages/Channels';
 import Models from './pages/Models';
 import Skills from './pages/Skills';
 import Recorder from './pages/Recorder';
+import Live from './pages/Live';
 import Automation from './pages/Automation';
 import Agents from './pages/Agents';
 import Settings from './pages/Settings';
@@ -337,6 +338,7 @@ export default function App() {
           {currentPage === 'models' && <div className="h-full overflow-y-auto"><Models /></div>}
           {currentPage === 'skills' && <div className="h-full overflow-y-auto"><Skills /></div>}
           {currentPage === 'recorder' && <div className="h-full overflow-y-auto"><Recorder /></div>}
+          {currentPage === 'live' && <div className="h-full overflow-y-auto"><Live /></div>}
           {currentPage === 'automation' && <div className="h-full overflow-y-auto"><Automation /></div>}
           {currentPage === 'agents' && <div className="h-full overflow-y-auto"><Agents onNavigate={setCurrentPage} /></div>}
           {currentPage === 'settings' && <div className="h-full overflow-y-auto"><Settings /></div>}

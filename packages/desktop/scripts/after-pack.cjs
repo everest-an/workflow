@@ -14,11 +14,18 @@ module.exports = async function afterPack(context) {
   const preload = path.join(__dirname, '..', 'resources', 'hide-console.cjs');
   const lockRecovery = path.join(__dirname, '..', 'resources', 'recover-gateway-lock.mjs');
   const recorderSource = path.join(__dirname, '..', 'resources', 'workflow-recorder');
+  const liveSource = path.join(__dirname, '..', 'resources', 'live');
   const copyRecorder = () => {
     if (!fs.existsSync(recorderSource)) return;
     const recorderTarget = path.join(target, 'workflow-recorder');
     fs.rmSync(recorderTarget, { recursive: true, force: true });
     fs.cpSync(recorderSource, recorderTarget, { recursive: true, force: true });
+  };
+  const copyLive = () => {
+    if (!fs.existsSync(liveSource)) return;
+    const liveTarget = path.join(target, 'live');
+    fs.rmSync(liveTarget, { recursive: true, force: true });
+    fs.cpSync(liveSource, liveTarget, { recursive: true, force: true });
   };
 
   if (process.env.WORKFLOW_SKIP_BUNDLED_RUNTIME === '1') {
@@ -27,6 +34,7 @@ module.exports = async function afterPack(context) {
     if (fs.existsSync(preload)) fs.copyFileSync(preload, path.join(target, 'hide-console.cjs'));
     if (fs.existsSync(lockRecovery)) fs.copyFileSync(lockRecovery, path.join(target, 'recover-gateway-lock.mjs'));
     copyRecorder();
+    copyLive();
     return;
   }
   const source = path.join(__dirname, '..', 'resources', 'runtime');
@@ -39,5 +47,6 @@ module.exports = async function afterPack(context) {
   if (fs.existsSync(preload)) fs.copyFileSync(preload, path.join(target, 'hide-console.cjs'));
   if (fs.existsSync(lockRecovery)) fs.copyFileSync(lockRecovery, path.join(target, 'recover-gateway-lock.mjs'));
   copyRecorder();
+  copyLive();
   console.log(`[afterPack] bundled runtime copied to ${target}`);
 };

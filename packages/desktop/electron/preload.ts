@@ -445,6 +445,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // handlers were removed. AI auto-spawns subagents inline in chat via
   // OpenClaw's native sessions_spawn tool — no dedicated mission APIs needed.
 
+  // WorkFlow Live (read-only screen assistant with voice)
+  liveStatus: () => ipcRenderer.invoke('live:status'),
+  liveContext: () => ipcRenderer.invoke('live:context'),
+  liveAsk: (input: { question: string; history?: Array<{ role: 'user' | 'assistant'; content: string }> }) => ipcRenderer.invoke('live:ask', input),
+  liveListen: (culture: string) => ipcRenderer.invoke('live:listen', culture),
+  liveSpeak: (text: string, voice: string, culture: string) => ipcRenderer.invoke('live:speak', text, voice, culture),
+  liveStopSpeak: () => ipcRenderer.invoke('live:stop-speak'),
+  liveSetKey: (key: string) => ipcRenderer.invoke('live:set-key', key),
+
   // Workflow Recorder (record real work -> SOP / workflow JSON / Skill)
   workflowRecorderStart: (options?: { name?: string; blocklist?: string[] }) => ipcRenderer.invoke('workflow-recorder:start', options),
   workflowRecorderStop: () => ipcRenderer.invoke('workflow-recorder:stop'),

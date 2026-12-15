@@ -30,4 +30,5 @@ release-test*/
 release-fast/
 release-latest/
 release-recorder/
+release-live/
 .mcp.json

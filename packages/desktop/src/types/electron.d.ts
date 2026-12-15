@@ -125,6 +125,57 @@ export interface RecorderArtifactsDto {
   artifactDir: string;
 }
 
+export interface LiveControlDto {
+  role: string;
+  name: string;
+  automationId: string;
+  value: string;
+  enabled: boolean;
+  bounds: number[] | null;
+}
+
+export interface LiveContextDto {
+  process: string;
+  title: string;
+  hwnd: number;
+  controls: LiveControlDto[];
+  error?: string;
+}
+
+export interface LiveVoiceDto {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface LiveStatusDto {
+  model: string;
+  hasKey: boolean;
+  keySource: string;
+  ttsReady: boolean;
+  voices: LiveVoiceDto[];
+  defaultVoice: string;
+}
+
+export interface LiveAskResultDto {
+  success: boolean;
+  reply?: string;
+  speechText?: string;
+  model?: string;
+  latencyMs?: number;
+  context?: { process: string; title: string; controlCount: number };
+  code?: string;
+  error?: string;
+}
+
+export interface LiveSpeakResultDto {
+  success: boolean;
+  chunks?: string[];
+  format?: string;
+  voice?: string;
+  error?: string;
+}
+
 export interface ElectronAPI {
   getPlatform: () => Promise<string>;
   openExternal: (url: string) => Promise<void>;
@@ -220,6 +271,15 @@ export interface ElectronAPI {
   openclawConfigWrite?: (dotPath: string, value: unknown) => Promise<{ success: boolean; error?: string }>;
   openclawConfigSchema?: () => Promise<{ success: boolean; schema?: Record<string, unknown>; error?: string }>;
   
+  // WorkFlow Live
+  liveStatus?: () => Promise<LiveStatusDto>;
+  liveContext?: () => Promise<{ success: boolean; context?: LiveContextDto; latencyMs?: number; error?: string }>;
+  liveAsk?: (input: { question: string; history?: Array<{ role: 'user' | 'assistant'; content: string }> }) => Promise<LiveAskResultDto>;
+  liveListen?: (culture: string) => Promise<{ success: boolean; text?: string; confidence?: number; culture?: string; error?: string }>;
+  liveSpeak?: (text: string, voice: string, culture: string) => Promise<LiveSpeakResultDto>;
+  liveStopSpeak?: () => Promise<{ success: boolean }>;
+  liveSetKey?: (key: string) => Promise<{ success: boolean; error?: string }>;
+
   // Workflow Recorder
   workflowRecorderStart?: (options?: { name?: string; blocklist?: string[] }) => Promise<{ success: boolean; session?: RecorderSessionDto; error?: string }>;
   workflowRecorderStop?: () => Promise<{ success: boolean; session?: RecorderSessionDto; error?: string }>;
