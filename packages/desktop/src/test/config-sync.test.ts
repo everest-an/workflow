@@ -36,6 +36,22 @@ describe('Config sync (useAppConfig)', () => {
     expect(stored.autoRecall).toBe(false);
   });
 
+  it('migrates legacy implicit cloud auto-recall off once, but keeps explicit v2 opt-in', () => {
+    const legacy = renderHook(() => useAppConfig());
+    expect(legacy.result.current.config.autoRecall).toBe(false);
+    expect(legacy.result.current.config.memoryRecallVersion).toBe(2);
+
+    act(() => {
+      legacy.result.current.updateConfig({ autoRecall: true });
+    });
+    expect(legacy.result.current.config.autoRecall).toBe(true);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).memoryRecallVersion).toBe(2);
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ language: 'en', autoRecall: true, memoryRecallVersion: 2 }));
+    const optedIn = renderHook(() => useAppConfig());
+    expect(optedIn.result.current.config.autoRecall).toBe(true);
+  });
+
   it('dispatches CustomEvent "awareness-config-changed" on updateConfig', () => {
     const handler = vi.fn();
     window.addEventListener('awareness-config-changed', handler);

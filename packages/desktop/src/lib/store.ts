@@ -45,11 +45,15 @@ export interface AppConfig {
   apiKey: string;
   baseUrl: string;
   providerProfiles: Record<string, ProviderProfile>;
-  // Memory
+  // Memory (autoRecall defaults OFF: local workspace markdown — AGENTS.md,
+  // MEMORY.md, memory/YYYY-MM-DD.md — is injected by OpenClaw for free, while
+  // cloud auto-recall adds 7–12s of network latency to every message)
   autoRecall: boolean;
   autoCapture: boolean;
   recallLimit: number;
   memoryMode: 'local' | 'cloud';
+  /** 2 = local-markdown-first default (legacy implicit cloud recall already migrated off) */
+  memoryRecallVersion?: number;
   // Privacy — which sources are allowed to save to memory (empty = all allowed)
   memoryBlockedSources: string[];
   // Token optimization
@@ -74,10 +78,11 @@ const DEFAULT_CONFIG: AppConfig = {
   apiKey: '',
   baseUrl: '',
   providerProfiles: {},
-  autoRecall: true,
+  autoRecall: false,
   autoCapture: true,
   recallLimit: 8,
   memoryMode: 'local',
+  memoryRecallVersion: 2,
   memoryBlockedSources: [],
   thinkingLevel: 'low',
   reasoningDisplay: 'on',
@@ -155,11 +160,17 @@ function normalizeConfig(raw: Partial<AppConfig>): AppConfig {
     raw.providerKey || DEFAULT_CONFIG.providerKey,
   );
 
+  const recallVersion = raw.memoryRecallVersion === 2 ? 2 : 1;
   const next: AppConfig = {
     ...DEFAULT_CONFIG,
     ...raw,
     providerKey: LEGACY_KEY_MAP[raw.providerKey || ''] || raw.providerKey || DEFAULT_CONFIG.providerKey,
     providerProfiles: migratedProfiles,
+    // Older installs implicitly had cloud auto-recall on (7–12s per message).
+    // Switch them to the local-markdown default once; an explicit toggle in
+    // Settings (writing version 2) is respected from then on.
+    autoRecall: recallVersion < 2 ? false : Boolean(raw.autoRecall ?? DEFAULT_CONFIG.autoRecall),
+    memoryRecallVersion: 2,
   };
 
   if (next.providerKey) {
