@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, ExternalLink, FolderOpen, KeyRound, Loader2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ExternalLink, FolderOpen, KeyRound, Loader2, Zap } from 'lucide-react';
 import { getProviderProfile, hasProviderCredentials } from '../../lib/store';
 import ProviderIcon from '../ProviderIcon';
 import appLogoUrl from '../../assets/svg.png';
@@ -32,6 +32,8 @@ export function DashboardHeader({
   onSelectModel,
   onOpenDashboard,
   dashboardOpening,
+  fastChatEnabled,
+  onToggleFastChat,
 }: {
   t: (key: string, fallback?: string) => string;
   logoUrl: string;
@@ -49,6 +51,8 @@ export function DashboardHeader({
   onSelectModel: (providerKey: string, modelId: string) => void;
   onOpenDashboard: () => void;
   dashboardOpening: boolean;
+  fastChatEnabled: boolean;
+  onToggleFastChat: () => void;
 }) {
   const currentProvider = allProviders.find((provider) => provider.key === config.providerKey);
   const currentModel = currentProvider?.models.find((model) => model.id === config.modelId);
@@ -76,6 +80,19 @@ export function DashboardHeader({
       </button>
 
       <div className="flex-1" />
+
+      <button
+        onClick={onToggleFastChat}
+        title={t('chat.fastModeHint', 'Fast mode: stream directly from the model (about 1s). Turn off to use the Agent tool pipeline.')}
+        className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] border transition-all duration-150 ${
+          fastChatEnabled
+            ? 'border-amber-400/50 bg-amber-400/10 text-amber-600 dark:text-amber-300'
+            : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/70 hover:border-zinc-200/80 dark:hover:border-zinc-700/50'
+        }`}
+      >
+        <Zap size={11} />
+        <span>{fastChatEnabled ? t('chat.fastOn', 'Fast') : t('chat.fastOff', 'Agent')}</span>
+      </button>
 
       <div className="relative">
         <button

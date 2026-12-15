@@ -328,6 +328,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => ipcRenderer.removeListener('local-model:provider-ready', listener);
   },
 
+  // Fast direct chat (streaming /chat/completions without the agent pipeline)
+  fastChatSend: (request: { requestId: string; providerKey: string; modelId: string; baseUrl?: string; apiKey?: string; messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>; maxTokens?: number }) => ipcRenderer.invoke('chat:fast-send', request),
+  fastChatAbort: (requestId: string) => ipcRenderer.invoke('chat:fast-abort', requestId),
+  onFastChatChunk: (callback: (chunk: { requestId: string; delta: string }) => void) => {
+    const listener = (_e: any, chunk: any) => callback(chunk);
+    ipcRenderer.on('chat:fast-chunk', listener);
+    return () => ipcRenderer.removeListener('chat:fast-chunk', listener);
+  },
+
   // Security audit
   securityCheck: () => ipcRenderer.invoke('security:check'),
 

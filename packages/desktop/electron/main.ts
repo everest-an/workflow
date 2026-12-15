@@ -60,6 +60,7 @@ import { registerMemoryHandlers } from './ipc/register-memory-handlers';
 import { registerOpenClawConfigHandlers } from './ipc/register-openclaw-config-handlers';
 import { registerWorkflowRecorderHandlers } from './ipc/register-workflow-recorder-handlers';
 import { registerLiveHandlers } from './ipc/register-live-handlers';
+import { registerFastChatHandlers } from './ipc/register-fast-chat-handlers';
 import { registerRuntimeHealthHandlers } from './ipc/register-runtime-health-handlers';
 import { registerSetupHandlers } from './ipc/register-setup-handlers';
 import { registerShellHandlers } from './ipc/register-shell-handlers';
@@ -2592,6 +2593,7 @@ const liveService = registerLiveHandlers({
   home: HOME,
   storageRoot: path.join(app.getPath('userData'), 'workflow-live'),
 });
+registerFastChatHandlers();
 app.on('before-quit', () => {
   void workflowRecorder.shutdown();
   liveService.shutdown();

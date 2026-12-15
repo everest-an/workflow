@@ -539,6 +539,18 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
   const streamFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const thinkingFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeRunRef = useRef(false);
+  // Fast direct-chat mode (default on when the IPC is available): streams one
+  // /chat/completions call with local markdown memory instead of the heavy
+  // gateway/agent pipeline. Toggle in the header switches back to the Agent.
+  const [fastChatEnabled, setFastChatEnabled] = useState<boolean>(() => {
+    try { return localStorage.getItem('awareness-fast-chat') !== '0'; } catch { return true; }
+  });
+  const fastChatEnabledRef = useRef(fastChatEnabled);
+  const activeFastRequestRef = useRef<string | null>(null);
+  useEffect(() => {
+    fastChatEnabledRef.current = fastChatEnabled;
+    try { localStorage.setItem('awareness-fast-chat', fastChatEnabled ? '1' : '0'); } catch { /* ignore */ }
+  }, [fastChatEnabled]);
   const [thinkingContent, setThinkingContent] = useState('');
   const thinkingRef = useRef('');
   const [traceEvents, setTraceEvents] = useState<ChatTraceEvent[]>([]);
@@ -1550,6 +1562,133 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     });
   }, [activeSessionId, updateSession]);
 
+  // Fast direct-chat path: one streaming /chat/completions call with local
+  // markdown memory, no gateway/agent prep. Streams via chat:fast-chunk and
+  // returns true when the reply was handled; false falls back to the Agent.
+  const executeFastChat = useCallback(async (
+    text: string,
+    options?: { userText?: string; files?: AttachedFile[] },
+  ): Promise<boolean> => {
+    const api = window.electronAPI as any;
+    if (!api?.fastChatSend) return false;
+    if ((options?.files?.length ?? 0) > 0) return false;
+    const providerKey = config.providerKey;
+    const modelId = config.modelId;
+    if (!providerKey || !modelId) return false;
+
+    const profile = config.providerProfiles?.[providerKey];
+    const requestId = `fast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const sessionId = activeSessionId;
+    const history = ((activeSession?.messages) || [])
+      .filter((m) => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim())
+      .slice(-12)
+      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+
+    activeFastRequestRef.current = requestId;
+    sendingRef.current = true;
+    setIsSending(true);
+    setAgentStatus('thinking');
+    streamingRef.current = '';
+    streamChunkCountRef.current = 0;
+    setStreamingContent('');
+    setStreamClosed(false);
+    thinkingRef.current = '';
+    setThinkingContent('');
+    toolCallsRef.current = [];
+    setActiveToolCalls([]);
+    traceEventsRef.current = [];
+    setTraceEvents([]);
+    setLastErrorHint(null);
+
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    let firstChunk = false;
+    const unsubscribe = api.onFastChatChunk?.((chunk: { requestId: string; delta: string }) => {
+      if (!chunk || chunk.requestId !== requestId) return;
+      streamingRef.current += chunk.delta;
+      streamChunkCountRef.current += 1;
+      if (!firstChunk) {
+        firstChunk = true;
+        setAgentStatus('generating');
+        setStreamClosed(false);
+      }
+      if (!flushTimer) {
+        flushTimer = setTimeout(() => {
+          flushTimer = null;
+          setStreamingContent(streamingRef.current);
+        }, 32);
+      }
+    });
+
+    let result: { success: boolean; text?: string; error?: string } | null = null;
+    try {
+      result = await api.fastChatSend({
+        requestId,
+        providerKey,
+        modelId,
+        baseUrl: profile?.baseUrl || config.baseUrl || undefined,
+        apiKey: profile?.apiKey || config.apiKey || undefined,
+        messages: [...history, { role: 'user', content: text }],
+      });
+    } catch (err: any) {
+      result = { success: false, error: err?.message || String(err) };
+    }
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    try { unsubscribe?.(); } catch { /* ignore */ }
+
+    // Stop button pressed mid-stream: handleStopActiveRequest already reset state.
+    if (activeFastRequestRef.current !== requestId) {
+      streamingRef.current = '';
+      setStreamingContent('');
+      return true;
+    }
+    activeFastRequestRef.current = null;
+
+    const finalText = String(result?.text ?? streamingRef.current ?? '').trim();
+    if (finalText.startsWith('[[AGENT]]')) {
+      // The model decided this needs real tools/actions: reset the fast preview
+      // and let the caller escalate to the Agent pipeline with the same message.
+      streamingRef.current = '';
+      setStreamingContent('');
+      setStreamClosed(false);
+      setAgentStatus('idle');
+      sendingRef.current = false;
+      setIsSending(false);
+      return false;
+    }
+    if (!result?.success || !finalText) {
+      // Failed before producing content: reset and let the caller try the Agent pipeline.
+      streamingRef.current = '';
+      setStreamingContent('');
+      setStreamClosed(false);
+      setAgentStatus('idle');
+      sendingRef.current = false;
+      setIsSending(false);
+      return false;
+    }
+
+    const assistantMsg: Message = {
+      id: `msg-${Date.now()}`,
+      role: 'assistant',
+      content: finalText,
+      timestamp: Date.now(),
+      model: config.modelId,
+    };
+    setNewestMsgId(assistantMsg.id);
+    updateSession(sessionId, (s) => ({ ...s, messages: [...s.messages, assistantMsg], updatedAt: Date.now() }));
+    trackUsage(config.providerKey, config.modelId, text, finalText);
+    streamingRef.current = '';
+    setStreamingContent('');
+    setStreamClosed(true);
+    setAgentStatus('idle');
+    activeRunRef.current = false;
+    sendingRef.current = false;
+    setIsSending(false);
+    return true;
+  }, [activeSession, activeSessionId, config, updateSession]);
+
   // Execute a single chat request (the actual send-and-wait logic)
   const executeChatRequest = useCallback(async (
     text: string,
@@ -1765,11 +1904,29 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
     // Mark as sending synchronously to prevent duplicate sends from rapid Enter presses
     sendingRef.current = true;
 
-    // Agent is idle — execute immediately
-    await executeChatRequest(trimmed, { userText, files: pendingFiles, targetAgentId: options?.targetAgentId });
+    // Fast path: direct model streaming when enabled, no attachments/agent target.
+    // `/agent <task>` forces the Agent pipeline without toggling the header button.
+    const forceAgent = /^\/agent\s+/i.test(trimmed);
+    const requestText = forceAgent ? trimmed.replace(/^\/agent\s+/i, '').trim() : trimmed;
+    const fastApi = window.electronAPI as any;
+    const fastEligible = !forceAgent
+      && !options?.targetAgentId
+      && pendingFiles.length === 0
+      && fastChatEnabledRef.current
+      && typeof fastApi?.fastChatSend === 'function';
+    if (fastEligible) {
+      const handled = await executeFastChat(requestText, { userText, files: pendingFiles });
+      if (handled) {
+        await processNextQueued();
+        return;
+      }
+    }
+
+    // Agent is idle — execute immediately (also used when fast mode escalates)
+    await executeChatRequest(requestText, { userText, files: pendingFiles, targetAgentId: options?.targetAgentId });
     // After this run completes, drain any messages that were queued during execution
     await processNextQueued();
-  }, [addUserMessageToSession, attachedFiles, canSendMessage, executeChatRequest, processNextQueued]);
+  }, [addUserMessageToSession, attachedFiles, canSendMessage, executeChatRequest, executeFastChat, processNextQueued]);
 
   const canSendCurrentMessage = canSendMessage(input);
 
@@ -1825,6 +1982,22 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
   }, []);
 
   const handleStopActiveRequest = useCallback(async () => {
+    const fastRequestId = activeFastRequestRef.current;
+    if (fastRequestId) {
+      activeFastRequestRef.current = null;
+      void (window.electronAPI as any)?.fastChatAbort?.(fastRequestId);
+      activeRunRef.current = false;
+      messageQueueRef.current = [];
+      setQueuedCount(0);
+      sendingRef.current = false;
+      setIsSending(false);
+      if (streamFlushTimerRef.current) { clearTimeout(streamFlushTimerRef.current); streamFlushTimerRef.current = null; }
+      streamingRef.current = '';
+      setStreamingContent('');
+      setStreamClosed(true);
+      setAgentStatus('idle');
+      return;
+    }
     await (window.electronAPI as any)?.chatAbort?.(activeSessionId);
     activeRunRef.current = false;
     // Clear queued messages — user explicitly stopped, so don't process pending queue
@@ -2074,6 +2247,8 @@ export default function Dashboard({ isActive = true, onNavigate, pendingChannelI
           }}
           onOpenDashboard={() => { void openDashboard('chat-dashboard'); }}
           dashboardOpening={isOpening('chat-dashboard')}
+          fastChatEnabled={fastChatEnabled}
+          onToggleFastChat={() => setFastChatEnabled((value) => !value)}
         />
         {/* Channel conversation view (when a channel session is selected) */}
         {activeChannelKey ? (

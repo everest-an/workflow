@@ -314,6 +314,10 @@ export interface ElectronAPI {
   liveSpeak?: (text: string, voice: string, culture: string) => Promise<LiveSpeakResultDto>;
   liveStopSpeak?: () => Promise<{ success: boolean }>;
   liveSetKey?: (key: string) => Promise<{ success: boolean; error?: string }>;
+  // Fast direct chat (streaming model call without the OpenClaw agent pipeline)
+  fastChatSend?: (request: { requestId: string; providerKey: string; modelId: string; baseUrl?: string; apiKey?: string; messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>; maxTokens?: number }) => Promise<{ success: boolean; text?: string; error?: string }>;
+  fastChatAbort?: (requestId: string) => Promise<{ success: boolean }>;
+  onFastChatChunk?: (callback: (chunk: { requestId: string; delta: string }) => void) => (() => void);
 
   // Workflow Recorder
   workflowRecorderStart?: (options?: { name?: string; blocklist?: string[] }) => Promise<{ success: boolean; session?: RecorderSessionDto; error?: string }>;
