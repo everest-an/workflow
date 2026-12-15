@@ -2,7 +2,7 @@
  * Shared app config store — persists to localStorage + syncs to openclaw.json via IPC
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useSyncExternalStore, useCallback, useEffect, useRef, useState } from 'react';
 
 const STORAGE_KEY = 'awareness-claw-config';
 
@@ -336,13 +336,43 @@ function loadConfig(): AppConfig {
   return cachedConfig;
 }
 
-function saveConfig(config: AppConfig) {
-  const raw = JSON.stringify(config);
-  localStorage.setItem(STORAGE_KEY, raw);
-  // Refresh the cache eagerly for the config we just wrote, then notify instances.
+// --- Single shared snapshot -------------------------------------------------
+// Every useAppConfig() caller used to keep its own useState copy plus its own
+// 'awareness-config-changed' listener. With 21 call sites that meant 21 state
+// copies, 21 listeners and 21 loadConfig() runs per change — and, worse, 21
+// different object identities, which invalidated every downstream useMemo and
+// useEffect keyed on `config`. There is now one module-level snapshot published
+// through useSyncExternalStore: a change notifies React once and every consumer
+// reads the same reference.
+
+let configListeners = new Set<() => void>();
+
+/**
+ * localStorage remains the single source of truth. loadConfig() already caches
+ * by raw-string comparison, so this is one getItem + string compare when nothing
+ * changed, and returns the exact same object reference — which is precisely the
+ * stability useSyncExternalStore requires. Keeping the read here (instead of a
+ * separate module-level snapshot) means an external localStorage clear, or a
+ * fresh test fixture, is still observed correctly.
+ */
+function readSharedConfig(): AppConfig {
+  return loadConfig();
+}
+
+function subscribeConfig(listener: () => void): () => void {
+  configListeners.add(listener);
+  return () => { configListeners.delete(listener); };
+}
+
+/** Publish a new snapshot, warm the module cache, and notify consumers once. */
+function publishConfig(next: AppConfig) {
+  const raw = JSON.stringify(next);
+  cachedConfig = next;
   cachedConfigRaw = raw;
-  cachedConfig = config;
-  // Notify all useAppConfig instances to re-read (fixes language switch not updating Sidebar)
+  localStorage.setItem(STORAGE_KEY, raw);
+  for (const listener of configListeners) listener();
+  // Legacy DOM event kept for non-hook consumers (e.g. useDynamicProviders),
+  // which subscribe by event rather than through the React store.
   window.dispatchEvent(new CustomEvent('awareness-config-changed'));
 }
 
@@ -470,28 +500,19 @@ async function syncToOpenClaw(config: AppConfig, providers: ModelProviderDef[]) 
   await window.electronAPI.saveConfig(openclawConfig);
 }
 
-// React hook — all instances share state via CustomEvent
+// React hook — every instance reads the same module-level snapshot.
 export function useAppConfig() {
-  const [config, setConfigState] = useState<AppConfig>(loadConfig);
+  const config = useSyncExternalStore(subscribeConfig, readSharedConfig, readSharedConfig);
   const configRef = useRef<AppConfig>(config);
-
-  // Listen for config changes from other components (e.g. Settings → Sidebar language sync)
-  useEffect(() => {
-    const handler = () => setConfigState(loadConfig());
-    window.addEventListener('awareness-config-changed', handler);
-    return () => window.removeEventListener('awareness-config-changed', handler);
-  }, []);
-
-  useEffect(() => {
-    configRef.current = config;
-  }, [config]);
+  // Keep the ref current during render so applyConfig never reads a stale value,
+  // even if it is invoked from an event handler before effects flush.
+  configRef.current = config;
 
   const applyConfig = useCallback((updater: (prev: AppConfig) => AppConfig): AppConfig => {
     const prev = normalizeConfig(configRef.current);
     const next = updater(prev);
     configRef.current = next;
-    saveConfig(next);
-    setConfigState(next);
+    publishConfig(next);
     return next;
   }, []);
 

@@ -1,19 +1,32 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import SetupWizard from './pages/Setup';
 import Dashboard from './pages/Dashboard';
-import Memory from './pages/Memory';
-import Channels from './pages/Channels';
-import Models from './pages/Models';
-import Skills from './pages/Skills';
-import Recorder from './pages/Recorder';
-import Live from './pages/Live';
-import Automation from './pages/Automation';
-import Agents from './pages/Agents';
-import Settings from './pages/Settings';
 import Sidebar, { type Page } from './components/Sidebar';
 import UpdateBanner from './components/UpdateBanner';
 import { GlobalScanStatusBar } from './components/GlobalScanStatusBar';
 import { useAppConfig } from './lib/store';
+
+// Secondary pages are code-split. They are not needed to paint the first chat
+// screen, so bundling all of them into the entry chunk only delayed startup.
+// Dashboard stays a static import on purpose: it is always mounted so that an
+// in-flight chat survives tab switches, and lazy-loading it would unmount it.
+const Memory = lazy(() => import('./pages/Memory'));
+const Channels = lazy(() => import('./pages/Channels'));
+const Models = lazy(() => import('./pages/Models'));
+const Skills = lazy(() => import('./pages/Skills'));
+const Recorder = lazy(() => import('./pages/Recorder'));
+const Live = lazy(() => import('./pages/Live'));
+const Automation = lazy(() => import('./pages/Automation'));
+const Agents = lazy(() => import('./pages/Agents'));
+const Settings = lazy(() => import('./pages/Settings'));
+
+function PageFallback() {
+  return (
+    <div className="h-full flex items-center justify-center text-xs text-zinc-500">
+      <span className="animate-pulse">Loading…</span>
+    </div>
+  );
+}
 
 const SETUP_COMPLETED_AT_KEY = 'awareness-claw-setup-completed-at';
 const POST_SETUP_RUNTIME_GRACE_MS = 3 * 60 * 1000;
@@ -332,16 +345,18 @@ export default function App() {
             <Dashboard isActive={currentPage === 'chat'} onNavigate={setCurrentPage}
               pendingChannelId={pendingChannelId} onChannelOpened={() => setPendingChannelId(null)} />
           </div>
-          {currentPage === 'memory' && <div className="h-full overflow-y-auto"><Memory /></div>}
-          {currentPage === 'channels' && <div className="h-full overflow-y-auto"><Channels onNavigate={setCurrentPage}
-            onOpenChannelChat={(channelId) => { setPendingChannelId(channelId); setCurrentPage('chat'); }} /></div>}
-          {currentPage === 'models' && <div className="h-full overflow-y-auto"><Models /></div>}
-          {currentPage === 'skills' && <div className="h-full overflow-y-auto"><Skills /></div>}
-          {currentPage === 'recorder' && <div className="h-full overflow-y-auto"><Recorder /></div>}
-          {currentPage === 'live' && <div className="h-full overflow-y-auto"><Live /></div>}
-          {currentPage === 'automation' && <div className="h-full overflow-y-auto"><Automation /></div>}
-          {currentPage === 'agents' && <div className="h-full overflow-y-auto"><Agents onNavigate={setCurrentPage} /></div>}
-          {currentPage === 'settings' && <div className="h-full overflow-y-auto"><Settings /></div>}
+          <Suspense fallback={<PageFallback />} key={currentPage}>
+            {currentPage === 'memory' && <div className="h-full overflow-y-auto"><Memory /></div>}
+            {currentPage === 'channels' && <div className="h-full overflow-y-auto"><Channels onNavigate={setCurrentPage}
+              onOpenChannelChat={(channelId) => { setPendingChannelId(channelId); setCurrentPage('chat'); }} /></div>}
+            {currentPage === 'models' && <div className="h-full overflow-y-auto"><Models /></div>}
+            {currentPage === 'skills' && <div className="h-full overflow-y-auto"><Skills /></div>}
+            {currentPage === 'recorder' && <div className="h-full overflow-y-auto"><Recorder /></div>}
+            {currentPage === 'live' && <div className="h-full overflow-y-auto"><Live /></div>}
+            {currentPage === 'automation' && <div className="h-full overflow-y-auto"><Automation /></div>}
+            {currentPage === 'agents' && <div className="h-full overflow-y-auto"><Agents onNavigate={setCurrentPage} /></div>}
+            {currentPage === 'settings' && <div className="h-full overflow-y-auto"><Settings /></div>}
+          </Suspense>
         </main>
       </div>
 
