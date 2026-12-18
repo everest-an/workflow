@@ -131,8 +131,25 @@ jobs:
           if [ "$NOTARIZE" = "1" ]; then
             echo "--- notarize"
             ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/MiroMax-notarize.zip"
+            SUBMIT_JSON="$RUNNER_TEMP/notary-submit.json"
             xcrun notarytool submit "$RUNNER_TEMP/MiroMax-notarize.zip" \
-              --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+              --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --wait --output-format json > "$SUBMIT_JSON" || true
+            SUB_ID=$(jq -r '.id // empty' "$SUBMIT_JSON")
+            STATUS=$(jq -r '.status // empty' "$SUBMIT_JSON")
+            echo "notary id=$SUB_ID status=$STATUS"
+            if [ -n "$SUB_ID" ]; then
+              xcrun notarytool log "$SUB_ID" \
+                --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+                "$RUNNER_TEMP/notary-log.json" > /dev/null 2>&1 || true
+              echo "--- notary log issues"
+              jq -r '.issues[]? | "ISSUE: " + (.message // "") + " | " + (.path // "")' "$RUNNER_TEMP/notary-log.json" 2>/dev/null | head -n 40 || true
+              jq -r '.message // empty' "$RUNNER_TEMP/notary-log.json" 2>/dev/null || true
+            fi
+            if [ "$STATUS" != "Accepted" ]; then
+              echo "::error::notarization status: $STATUS"
+              exit 1
+            fi
             echo "--- staple"
             xcrun stapler staple "$APP"
             xcrun stapler validate "$APP"
