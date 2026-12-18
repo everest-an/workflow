@@ -110,17 +110,23 @@ jobs:
           PLIST
 
           FRAMEWORKS="$APP/Contents/Frameworks"
+          echo "--- sign every Mach-O file (deepest paths first)"
+          find "$APP" -type f -print | awk '{ print length($0) "\t" $0 }' | sort -rn | cut -f2- | while IFS= read -r f; do
+            if file -b "$f" | grep -q 'Mach-O'; then
+              codesign --force --options runtime --timestamp --sign "$IDENTITY" "$f" >/dev/null
+            fi
+          done
           echo "--- frameworks"
           for fw in "$FRAMEWORKS/"*.framework; do
             [ -d "$fw" ] || continue
             echo "sign framework: $fw"
-            codesign --force --deep --options runtime --timestamp --sign "$IDENTITY" "$fw"
+            codesign --force --options runtime --timestamp --sign "$IDENTITY" "$fw"
           done
           echo "--- helper apps"
           for h in "$FRAMEWORKS/"*.app; do
             [ -d "$h" ] || continue
             echo "sign helper: $h"
-            codesign --force --deep --options runtime --timestamp --entitlements "$RUNNER_TEMP/inherit.plist" --sign "$IDENTITY" "$h"
+            codesign --force --options runtime --timestamp --entitlements "$RUNNER_TEMP/inherit.plist" --sign "$IDENTITY" "$h"
           done
           echo "--- main app"
           codesign --force --options runtime --timestamp --entitlements "$RUNNER_TEMP/entitlements.plist" --sign "$IDENTITY" "$APP"
@@ -158,8 +164,24 @@ jobs:
           fi
 
           ARCH="${{ matrix.arch }}"
+          STAGE="out/stage-${ARCH}"
+          mkdir -p "$STAGE"
+          ditto "$APP" "$STAGE/MiroMax.app"
+          cat > "$STAGE/README-mac-${ARCH}.txt" <<'TXT'
+          MiroMax 电脑版（macOS）v0.1.0
+
+          此安装包已使用 Apple Developer ID 签名，并通过 Apple 公证（Notarized）。
+          1) 解压后把 MiroMax.app 拖进「应用程序」文件夹，双击即可打开（首次打开系统校验可能需要几秒）。
+          2) 首次使用请按界面提示，在 系统设置 → 隐私与安全性 中开启：
+             - 辅助功能（驾驶模式：控制鼠标与键盘）
+             - 屏幕录制（看屏幕）
+             - 麦克风（语音输入）
+          3) 模型：在「模型与语音设置」里填写模型服务地址与视觉模型（Ollama 或 OpenAI 兼容接口）。
+          4) 语音转文字：任意 OpenAI 兼容的 Whisper 服务（默认 http://127.0.0.1:8178）。
+          MIROMAX · https://miromax.cn
+          TXT
           OUT="out/MiroMax-0.1.0-mac-${ARCH}.zip"
-          ditto -c -k --keepParent "$APP" "$OUT"
+          ditto -c -k "$STAGE" "$OUT"
           ls -la out
 
       - name: Upload signed MiroMax package
